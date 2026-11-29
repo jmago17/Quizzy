@@ -89,9 +89,10 @@ struct GamesLanguageChecks {
 
     @MainActor static func localizedMetadataChecks() {
         let expected: [PuzzleKind: String] = [
-            .quartiles: "Quartiles", .wordsearch: "Word Search", .crossword: "Crossword",
-            .maze: "Maze", .wordle: "Wordle", .anygram: "Anygram", .hashtag: "Hashtag",
-            .murdle: "Murdle", .murdoku: "Murdoku", .minicross: "Mini Crossword", .decoder: "Decoder"
+            // Nombres propios desde 2026-11-18/20 (marcas ajenas fuera): Trocitos/Snippets, Palabro, Elemental, Sabueso/Sleuth.
+            .quartiles: "Snippets", .wordsearch: "Word Search", .crossword: "Crossword",
+            .maze: "Maze", .wordle: "Palabro", .anygram: "Anygram", .hashtag: "Hashtag",
+            .murdle: "Elemental", .murdoku: "Sleuth", .minicross: "Mini Crossword", .decoder: "Decoder"
         ]
         let original = AppLanguage.selected(in: testDefaults)
         defer { AppLanguage.setSelection(original, in: testDefaults) }

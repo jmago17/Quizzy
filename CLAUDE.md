@@ -576,3 +576,6 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   vacía como recordatorio y no se envía. Hook DEBUG para capturas: `NR_WORDLE_FIXTURE=1` (+ `NR_WORDLE_TYPE=…`).
   El Palabro del reloj nunca lo hizo (entrada de texto del sistema). Verificado: build iOS y captura con «PA» escrito
   sobre la casilla de una V verde. **Sin verificar:** teclado físico de iPad y VoiceOver de la casilla con la sugerencia.
+  - De paso: `Tests/GamesLanguage` reventaba (SIGTRAP) desde el cambio de nombres del 2026-11-18/20 porque aún esperaba los
+    títulos ingleses «Quartiles/Wordle/Murdle/Murdoku». Actualizado a Snippets/Palabro/Elemental/Sleuth; vuelve a pasar.
+    Para ver qué `precondition` falla: compilar con `-Onone` (con `-O` el mensaje desaparece).
