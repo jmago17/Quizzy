@@ -579,3 +579,10 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   - De paso: `Tests/GamesLanguage` reventaba (SIGTRAP) desde el cambio de nombres del 2026-11-18/20 porque aún esperaba los
     títulos ingleses «Quartiles/Wordle/Murdle/Murdoku». Actualizado a Snippets/Palabro/Elemental/Sleuth; vuelve a pasar.
     Para ver qué `precondition` falla: compilar con `-Onone` (con `-O` el mensaje desaparece).
+- 2026-11-29 — **Goteras (reloj): el fontanero va por puestos.** Josu: «hay que ir muy fino con la posición». Antes la Corona lo
+  movía en continuo y el cubo recogía a ±11 pt de la junta. Ahora hay 6 puestos (bidón, 4 juntas, bidón): la Corona elige el
+  puesto (con histéresis de 0,12 de puesto para que no baile en la frontera) y el fontanero se desliza solo (560 pt/s) hasta
+  quedar justo debajo; margen de recogida 14 pt. Ritmo de las gotas sin tocar. `Tests/Leaks/run.py` (14 comprobaciones:
+  colocación exacta en cada puesto en 41 y 49 mm, y 24 min de piloto sin perder gotas). **Sin verificar:** en reloj real —
+  sobre todo cómo se siente que los clics de la Corona (del sistema) no coincidan con los cambios de puesto, y si ahora es
+  demasiado fácil (el piloto no pierde ninguna; antes de esto no se midió).

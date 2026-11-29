@@ -5,6 +5,9 @@
 //  de los extremos. Una gota que llega al suelo, o que cae en el cubo lleno, cuesta una vida (3).
 //  Las gotas avisan: crecen en la junta antes de soltarse. Con el tiempo caen más y más rápido.
 //  Puntos: 1 por gota recogida; al vaciar, 2 / 5 / 9 según lleve 1 / 2 / 3 (compensa llenarlo).
+//  Desde el 2026-11-29 el fontanero va por PUESTOS (bidón, 4 juntas, bidón): la Corona elige el
+//  puesto y él se desliza solo hasta quedar justo debajo. Antes la Corona lo movía en continuo y
+//  había que afinar a ±11 pt (Josu: «hay que ir muy fino con la posición»).
 //  Dibujos propios (formas en Canvas). Bucle y pantallas: `WatchArcadeStage`.
 //
 
@@ -73,6 +76,10 @@ final class LeakWorld: ArcadeWorld {
     private var time: CGFloat = 0
     private var spawnT: CGFloat = 1
     private var pour: CGFloat = 0, pourLeft = true
+    private var slot = 0                      // 0 = bidón izq., 1…4 = juntas, 5 = bidón der.
+    private(set) var caught = 0, missed = 0   // para el test
+    var plumberX: CGFloat { px }
+    private static let slots = 6
     private(set) var score = 0
 
     // El lienzo llega hasta el borde inferior y las esquinas de la pantalla son redondas: con el
@@ -81,12 +88,15 @@ final class LeakWorld: ArcadeWorld {
     private static let barrelInset: CGFloat = 15
     private var bucketTop: CGFloat { floorY - 33 }
     private func x(_ col: Int) -> CGFloat { size.width * Self.columns[col] }
-    private var atBarrel: Bool { px < Self.barrelInset + 9 || px > size.width - Self.barrelInset - 9 }
+    private func slotX(_ k: Int) -> CGFloat {
+        k <= 0 ? Self.barrelInset + 2 : (k >= Self.slots - 1 ? size.width - Self.barrelInset - 2 : x(k - 1))
+    }
+        private var atBarrel: Bool { px < Self.barrelInset + 9 || px > size.width - Self.barrelInset - 9 }
 
     func reset(size: CGSize) {
         self.size = size
         drops = []; puddles = []; sparks = []
-        px = size.width / 2; fill = 0; lives = 3; time = 0; score = 0; spawnT = 1; pour = 0
+        slot = 2; px = slotX(2); fill = 0; caught = 0; missed = 0; lives = 3; time = 0; score = 0; spawnT = 1; pour = 0
     }
 
     func resize(_ size: CGSize) { self.size = size }
@@ -95,7 +105,11 @@ final class LeakWorld: ArcadeWorld {
         guard size.width > 0, lives > 0 else { return .none }
         var event = ArcadeEvent.none
         time += dt
-        px = Self.barrelInset + 2 + input * (size.width - 2 * Self.barrelInset - 4)
+        // Puesto elegido, con un poco de histéresis para que no baile en la frontera entre dos.
+        let raw = min(CGFloat(Self.slots) - 0.001, max(0, input * CGFloat(Self.slots)))
+        if raw < CGFloat(slot) - 0.12 || raw > CGFloat(slot + 1) + 0.12 { slot = Int(raw) }
+        let target = slotX(slot)
+        px += max(-560 * dt, min(560 * dt, target - px))
         pour = max(0, pour - dt)
         Spark.step(&sparks, dt: dt)
         for i in puddles.indices { puddles[i].life -= dt }
@@ -125,10 +139,10 @@ final class LeakWorld: ArcadeWorld {
             let before = drops[i].y
             drops[i].y += speed * dt
             let dx = x(drops[i].col)
-            if before < bucketTop + 6, drops[i].y >= bucketTop, abs(dx - px) < 11 {
+            if before < bucketTop + 6, drops[i].y >= bucketTop, abs(dx - px) < 14 {
                 drops.remove(at: i)
                 if fill < Self.capacity {
-                    fill += 1; score += 1
+                    fill += 1; score += 1; caught += 1
                     Spark.burst(&sparks, at: CGPoint(x: px, y: bucketTop), color: WatchLeaks.water, count: 3)
                     if event == .none { event = .bonus }
                 } else {
@@ -140,6 +154,7 @@ final class LeakWorld: ArcadeWorld {
             }
         }
         if let at = lost {
+            missed += 1
             puddles.append(Puddle(x: at, life: 1.6))
             Spark.burst(&sparks, at: CGPoint(x: at, y: floorY - 2), color: WatchLeaks.water, count: 10)
             lives -= 1
@@ -240,13 +255,16 @@ final class LeakWorld: ArcadeWorld {
 
     func autopilot() -> CGFloat {
         let falling = drops.filter { $0.grow >= 1 }.max { $0.y < $1.y }
+        func at(_ k: Int) -> CGFloat { (CGFloat(k) + 0.5) / CGFloat(Self.slots) }
         // Lleno: a vaciar. Con algo y sin gotas en el aire: también.
-        if fill >= Self.capacity || (fill > 0 && falling == nil) { return px < size.width / 2 ? 0 : 1 }
+        if fill >= Self.capacity || (fill > 0 && falling == nil) { return at(px < size.width / 2 ? 0 : Self.slots - 1) }
         guard let d = falling ?? drops.first else { return 0.5 }
-        return (x(d.col) - Self.barrelInset - 2) / max(1, size.width - 2 * Self.barrelInset - 4)
+        return at(d.col + 1)
     }
 }
 
+#if os(watchOS)
 struct WatchLeaksView: View {
     var body: some View { WatchArcadeStage(info: WatchLeaks.info, world: LeakWorld()) }
 }
+#endif
