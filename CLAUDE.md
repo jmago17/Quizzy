@@ -570,3 +570,9 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     **Sin verificar:** nada en reloj real ni con la Corona — sobre todo la dificultad para una persona (el piloto no muere
     nunca; la velocidad tope llega a los 43 s y a partir de ahí no aprieta más), si la noche se ve bien en la pantalla real,
     y el desierto en simulador (solo en el render del test).
+- 2026-11-29 — **Palabro (iPhone): las verdes ya no se ponen solas.** Josu: «las letras que ya están verdes, no me obligues a
+  usarlas». Antes (desde el primer commit) cada fila nueva empezaba con las verdes puestas, el cursor las saltaba y el borrado
+  no podía quitarlas. Ahora se escribe libre (5 letras cualesquiera); la verde conocida se ve en gris claro en su casilla
+  vacía como recordatorio y no se envía. Hook DEBUG para capturas: `NR_WORDLE_FIXTURE=1` (+ `NR_WORDLE_TYPE=…`).
+  El Palabro del reloj nunca lo hizo (entrada de texto del sistema). Verificado: build iOS y captura con «PA» escrito
+  sobre la casilla de una V verde. **Sin verificar:** teclado físico de iPad y VoiceOver de la casilla con la sugerencia.

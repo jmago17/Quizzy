@@ -89,6 +89,17 @@ struct WordleGame: View {
                     guesses.forEach { absorbKeyStates(from: $0) }
                 }
             }
+            #if DEBUG
+            // NR_WORDLE_FIXTURE=1: un intento con verdes en la 1.ª y 4.ª casilla, y NR_WORDLE_TYPE lo que se
+            // está escribiendo en la fila siguiente. Solo para capturas (el intento no tiene por qué existir).
+            if guesses.isEmpty, ProcessInfo.processInfo.environment["NR_WORDLE_FIXTURE"] == "1" {
+                var g = Array(puzzle.answer)
+                for i in [1, 2, 4] { g[i] = g[i] == "Z" ? "X" : "Z" }
+                guesses = [String(g)]
+                guesses.forEach { absorbKeyStates(from: $0) }
+                current = ProcessInfo.processInfo.environment["NR_WORDLE_TYPE"] ?? ""
+            }
+            #endif
             revealedRows = guesses.count
             claimHardwareKeyboardFocus()
         }
@@ -264,10 +275,13 @@ struct WordleGame: View {
         let revealed = row < revealedRows
         let result = revealed ? evaluate(guesses[row])[col] : nil
 
-        return Text(ch)
+        // Fila en curso: la letra verde ya conocida, en gris claro, como recordatorio (no se envía).
+        let ghost = row == guesses.count && ch.isEmpty && !finished ? knownLetters[col].map(String.init) ?? "" : ""
+
+        return Text(ch.isEmpty ? ghost : ch)
             .font(.system(size: side * 0.46, weight: .bold))
             // Volumen: la letra entra con un pequeño rebote al teclearla.
-            .scaleEffect(ch.isEmpty ? 0.5 : 1)
+            .scaleEffect(ch.isEmpty && ghost.isEmpty ? 0.5 : 1)
             .animation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.55), value: ch)
             .frame(width: side, height: side)
             // Ficha con volumen: apagada mientras no se comprueba; encendida con el color del resultado
@@ -289,7 +303,7 @@ struct WordleGame: View {
                         .accessibilityHidden(true)
                 }
             }
-            .foregroundStyle(result == nil ? Color.primary : Color.white)
+            .foregroundStyle(result != nil ? Color.white : (ch.isEmpty ? Color.primary.opacity(0.22) : Color.primary))
             .rotation3DEffect(.degrees(revealed && !reduceMotion ? 0 : 0), axis: (1, 0, 0))
             .animation(reduceMotion ? nil : PZAnim.reveal.delay(Double(col) * 0.08), value: revealedRows)
             .accessibilityLabel(accessibilityText(row: row, col: col, ch: ch, result: result))
@@ -403,10 +417,10 @@ struct WordleGame: View {
     // MARK: Input
 
     /// Letters confirmed in place by an earlier guess, keyed by position.
-    /// Once Wordle has told the player a letter is right, re-typing it every
-    /// row is busywork, and deleting it throws away a known fact — so the
-    /// green letters are carried into the next guess and held there.
-    private var lockedLetters: [Int: Character] {
+    /// Solo se SUGIEREN: la fila en curso las muestra en gris claro en sus casillas vacías, pero el
+    /// jugador escribe lo que quiera. Hasta el 2026-11-29 se ponían solas y no se podían borrar, y Josu
+    /// no quería que le obligaran a usarlas (a veces conviene gastar esa casilla en probar otra letra).
+    private var knownLetters: [Int: Character] {
         var out: [Int: Character] = [:]
         let answer = Array(puzzle.answer)
         for guess in guesses {
@@ -417,55 +431,15 @@ struct WordleGame: View {
         return out
     }
 
-    /// The guess in progress, with locked letters forced into their slots.
-    private var lockedPrefix: String {
-        let locks = lockedLetters
-        guard !locks.isEmpty else { return current }
-        var chars = Array(current)
-        while chars.count < 5 { chars.append(" ") }
-        for (i, ch) in locks where i < 5 { chars[i] = ch }
-        return String(chars).replacingOccurrences(of: " ", with: "")
-    }
-
     private func tap(_ x: String) {
-        guard !finished else { return }
-        var chars = Array(current)
-        let locks = lockedLetters
-        // Skip over positions the player has already nailed down.
-        var index = chars.count
-        while let locked = locks[index], index < 5 {
-            chars.append(locked)
-            index += 1
-        }
-        guard chars.count < 5 else { current = String(chars); return }
-        chars.append(Character(x))
-        index = chars.count
-        while let locked = locks[index], index < 5 {
-            chars.append(locked)
-            index += 1
-        }
-        current = String(chars)
+        guard !finished, current.count < 5 else { return }
+        current.append(Character(x))
         PZHaptics.tick()
     }
 
-    /// Deletes the last letter the player actually chose, stepping over any
-    /// locked ones so a confirmed letter can never be erased.
     private func deleteLast() {
         guard !current.isEmpty else { return }
-        let locks = lockedLetters
-        var chars = Array(current)
-        while let last = chars.indices.last {
-            let wasLocked = locks[last] != nil
-            chars.removeLast()
-            if !wasLocked { break }
-        }
-        // Re-apply any locks that sit at the start of the remaining prefix.
-        var index = chars.count
-        while let locked = locks[index], index < 5 {
-            chars.append(locked)
-            index += 1
-        }
-        current = String(chars)
+        current.removeLast()
         PZHaptics.tick()
     }
 
@@ -533,16 +507,7 @@ struct WordleGame: View {
 
         let guess = current
         guesses.append(guess)
-        // Start the next row with the confirmed letters already in place.
         current = ""
-        var seeded = ""
-        let locks = lockedLetters
-        var index = 0
-        while let locked = locks[index], index < 5 {
-            seeded.append(locked)
-            index += 1
-        }
-        current = seeded
         absorbKeyStates(from: guess)
         // Persist immediately so leaving mid-round never loses progress.
         progress.setFound(puzzle.id, guesses)
