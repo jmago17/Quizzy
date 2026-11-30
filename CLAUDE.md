@@ -633,3 +633,6 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     venta (sin pagar) y del hub sin pagar («0 de 11») y pagado («0 de 12»). **Sin verificar:** una compra real o de sandbox
     (no hay producto), que la compra del iPhone llegue al reloj, la tarjeta con candado (queda bajo el pliegue, sin captura),
     la lista de arcades del reloj con candados (no capturada) y nada tocando.
+- 2026-11-30 — **Build 75 en TestFlight público** (workflow externo, `5bf527e`, con Kuizzy completo): añadido a «Internal» y
+  «Público» con `--submit`; `APPROVED` e `IN_BETA_TESTING` externo al momento (misma versión 0.1.1 ya aprobada). Los testers
+  externos ya ven candados; la compra en sandbox depende del acuerdo de apps de pago (sin comprobar).
