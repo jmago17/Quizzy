@@ -618,13 +618,17 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     `Quizzy/App/KuizzyPaywall.swift` (sale con el motivo concreto) y `QuizzyWatch/WatchPassView.swift`; entrada en Ajustes.
     `PuzzleProgress.todaysKinds` (contador «x de n», racha, «Siguiente», tarjeta destacada) excluye el misterio con candado:
     sin pagar el día son 11 (ES) / 10 (EN). La tarjeta del misterio bloqueado se ve con candado y abre la venta.
-  - Compra local en Xcode: `StoreKit/Kuizzy.storekit` (precio de prueba 2,99) enlazado en el scheme `Quizzy` (Run).
+  - Compra local en Xcode: `StoreKit/Kuizzy.storekit` (1,99, sin En familia, igual que ASC) enlazado en el scheme `Quizzy` (Run).
     Ganchos DEBUG: `NR_PASS=0|1` / `QW_PASS=0|1` fuerzan sin pagar/pagado; `NR_PAYWALL=1` abre la venta al arrancar.
   - Test nuevo `python3 Tests/FreeTier/run.py` (alternancia, lista del día, rotación de arcades). `Tests/GamesLanguage`
     incluye `FreeTier` y comprueba 10 sin pagar / 11 pagando en inglés.
-  - **PENDIENTE (bloquea cobrar):** el producto NO existe aún en App Store Connect (falta que Josu fije el precio; propuesto
-    1,99–2,99 €, él planteó 0,99) y comprobar el acuerdo de apps de pago. Hasta entonces, en TestFlight los candados salen y
-    «Desbloquear» dice que la tienda no responde. Ojo: un build público desde `main` dejaría a los testers externos con candados.
+  - **Producto en App Store Connect (creado por API el 2026-11-30, mismo día):** IAP `6840964474`, no consumible,
+    `com.maromeapps.quizzies.full`, **1,99 €** (base España; Apple calcula el resto; neto estimado 1,39 €), en los 175
+    territorios + nuevos, SIN «En familia» (no se puede quitar después; decisión mía, se puede activar en la web), textos
+    es-ES/en-US (máx. 55 caracteres de descripción), nota y captura de revisión → `READY_TO_SUBMIT`. Se revisa junto con la
+    primera versión que se envíe a la App Store (hay que añadirlo a ese envío). `asc iap setup` falla en la localización
+    (usa la API v1): crear versión con `asc iap versions create` y luego `asc iap versions localizations create`.
+    El build 73 (TestFlight interno) ya lleva el código. Sin comprobar: acuerdo de apps de pago firmado (no se ve por la API).
   - Verificado: builds iOS y reloj, tests FreeTier/GamesLanguage/Decoder/Arrows/Trocitos, capturas en iPhone 18 Pro de la
     venta (sin pagar) y del hub sin pagar («0 de 11») y pagado («0 de 12»). **Sin verificar:** una compra real o de sandbox
     (no hay producto), que la compra del iPhone llegue al reloj, la tarjeta con candado (queda bajo el pliegue, sin captura),

@@ -3,8 +3,8 @@
   "nonRenewingSubscriptions" : [],
   "products" : [
     {
-      "displayPrice" : "2.99",
-      "familyShareable" : true,
+      "displayPrice" : "1.99",
+      "familyShareable" : false,
       "internalID" : "4B1F6C2E-0000-4E1E-9C55-2C1D2F7A9B11",
       "localizations" : [
         {
