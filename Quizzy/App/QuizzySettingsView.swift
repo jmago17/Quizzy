@@ -8,10 +8,23 @@ struct QuizzySettingsView: View {
     @AppStorage("decoder.hdr.enabled") private var decoderHDR = true
     @Environment(\.dismiss) private var dismiss
     @State private var confirmingReset = false
+    @State private var showingPass = false
+    @ObservedObject private var pass = KuizzyPass.shared
 
     var body: some View {
         NavigationStack {
             Form {
+                Section {
+                    Button { showingPass = true } label: {
+                        LabeledContent(AppLanguage.text("Kuizzy completo", "Kuizzy Complete"),
+                                       value: pass.unlocked ? AppLanguage.text("Desbloqueado", "Unlocked") : pass.priceText)
+                    }
+                    if !pass.unlocked {
+                        Button(AppLanguage.text("Restaurar compras", "Restore purchases")) { Task { await pass.restore() } }
+                            .disabled(pass.busy)
+                    }
+                }
+                .listRowBackground(PZColor.surface)
                 Section(AppLanguage.text("Idioma de los juegos", "Games language")) {
                     Picker(AppLanguage.text("Idioma", "Language"), selection: $languageSelection) {
                         Text(AppLanguage.text("Sistema", "System")).tag("system")
@@ -43,6 +56,8 @@ struct QuizzySettingsView: View {
                     Button(AppLanguage.text("Hecho", "Done")) { dismiss() }
                 }
             }
+            .sheet(isPresented: $showingPass) { KuizzyPaywall() }
+            .task { await pass.loadProduct() }
             .confirmationDialog(AppLanguage.text("¿Borrar todo el progreso?", "Clear all progress?"),
                                 isPresented: $confirmingReset, titleVisibility: .visible) {
                 Button(AppLanguage.text("Borrar", "Clear"), role: .destructive) {

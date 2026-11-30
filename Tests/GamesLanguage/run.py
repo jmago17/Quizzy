@@ -40,6 +40,9 @@ sources.append(core('PuzzleModels.swift').replace('UserDefaults(suiteName: "quiz
 sources.append(core('DecoderCore.swift'))  # PuzzleKind.decoder: seed salt, stats ids, DecoderStore wipe
 sources += [core(n) for n in ['WordleModel.swift','MazeModel.swift','PuzzleGenerator.swift','MiniCrossword.swift','PuzzleStats.swift','PuzzleSnapshotStore.swift','AnygramPrefetch.swift','AnygramDefaultData.swift']]
 sources.append(core('EnglishPuzzleLexicon.swift'))
+# Kuizzy completo (2026-11-30): PuzzleStats cuenta los diarios de hoy con `FreeTier` (solo las reglas, sin StoreKit).
+_pass=(root/'Quizzy/Support/KuizzyPass.swift').read_text()
+sources.append(_pass[_pass.index('enum FreeTier'):_pass.index('/// Estado de la compra.')])
 for name, types in [('CasualPuzzleGames.swift',['struct HashtagPuzzle','private enum HashtagBank']),('MurdleGame.swift',['struct MurdlePuzzle','struct MurdokuPuzzle'])]:
     text=(games/name).read_text()
     sources += [block(text,t) for t in types]

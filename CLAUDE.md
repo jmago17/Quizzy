@@ -605,4 +605,27 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   - Verificado: tests, builds, capturas en iPhone 18 Pro y en Watch 46 mm temporal (borrado). En el reloj 6×7 dejaba casillas
     de 20 pt: pasado a 6×6 usando también la franja de abajo. **Sin verificar:** nada tocando (simulador sin toque): ni la
     animación de salida y choque en marcha (solo el código), ni la puntería en el reloj real (toca la flecha más cercana a
-    menos de 0,75 casillas), la hoja de resultado, la pista, VoiceOver ni el modo claro.
+    menos de 0,75 casillas), la hoja de resultado, la pista, VoiceOver ni el modo claro.- 2026-11-30 — **Monetización: «Kuizzy completo», pago único** (decisión de Josu tras hablarlo: gratis los diarios, el
+  resto de pago; arcades 1 al día; Elemental y Sabueso intercalados). Descartado antes, con Josu: «4 juegos aleatorios al día»
+  (castiga al enganchado y rompe la racha) y el tope por número de juegos (al enganchado a uno o dos no le empuja a pagar).
+  - Gratis: el diario de cada juego; de los dos misterios solo uno al día (Elemental días pares, Sabueso impares, por
+    `PuzzleSeed.dayIndex`); un arcade del reloj al día (rota, el mismo para todos; va primero y pone «Gratis hoy»); en el
+    iPhone Escuadrón es el único arcade y queda gratis. De pago: los dos misterios cada día, «Jugar otro»/«Generar otro»
+    (resultado, menú de tarjeta, botón +, «Siguiente caso» de Sabueso, «Jugar otro» del reloj), Decoder Infinito y el resto de arcades.
+  - Código: `Quizzy/Support/KuizzyPass.swift` (compartido con el reloj): `FreeTier` = reglas puras + caché
+    `kuizzy.pass.unlocked` en `UserDefaults.standard`; `KuizzyPass` = StoreKit 2 (producto no consumible
+    `com.maromeapps.quizzies.full`, `Transaction.updates`, `currentEntitlements`, compra, `AppStore.sync`). Pantallas de venta:
+    `Quizzy/App/KuizzyPaywall.swift` (sale con el motivo concreto) y `QuizzyWatch/WatchPassView.swift`; entrada en Ajustes.
+    `PuzzleProgress.todaysKinds` (contador «x de n», racha, «Siguiente», tarjeta destacada) excluye el misterio con candado:
+    sin pagar el día son 11 (ES) / 10 (EN). La tarjeta del misterio bloqueado se ve con candado y abre la venta.
+  - Compra local en Xcode: `StoreKit/Kuizzy.storekit` (precio de prueba 2,99) enlazado en el scheme `Quizzy` (Run).
+    Ganchos DEBUG: `NR_PASS=0|1` / `QW_PASS=0|1` fuerzan sin pagar/pagado; `NR_PAYWALL=1` abre la venta al arrancar.
+  - Test nuevo `python3 Tests/FreeTier/run.py` (alternancia, lista del día, rotación de arcades). `Tests/GamesLanguage`
+    incluye `FreeTier` y comprueba 10 sin pagar / 11 pagando en inglés.
+  - **PENDIENTE (bloquea cobrar):** el producto NO existe aún en App Store Connect (falta que Josu fije el precio; propuesto
+    1,99–2,99 €, él planteó 0,99) y comprobar el acuerdo de apps de pago. Hasta entonces, en TestFlight los candados salen y
+    «Desbloquear» dice que la tienda no responde. Ojo: un build público desde `main` dejaría a los testers externos con candados.
+  - Verificado: builds iOS y reloj, tests FreeTier/GamesLanguage/Decoder/Arrows/Trocitos, capturas en iPhone 18 Pro de la
+    venta (sin pagar) y del hub sin pagar («0 de 11») y pagado («0 de 12»). **Sin verificar:** una compra real o de sandbox
+    (no hay producto), que la compra del iPhone llegue al reloj, la tarjeta con candado (queda bajo el pliegue, sin captura),
+    la lista de arcades del reloj con candados (no capturada) y nada tocando.

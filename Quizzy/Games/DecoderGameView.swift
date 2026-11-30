@@ -1044,6 +1044,8 @@ struct DecoderGameView: View {
 
     let initial: DecoderGame
     @State private var mode: Mode = .entry
+    /// Infinito es de pago (Kuizzy completo, 2026-11-30).
+    @State private var paywall: PaywallRequest?
     @State private var entry: DecoderPlay
     @State private var infRound = DecoderInfiniteRound.fresh(level: 1, serial: 0, seed: 1)   // placeholder until loaded
     @State private var infLevel = 1
@@ -1224,6 +1226,7 @@ struct DecoderGameView: View {
         }
         .pzRules(.decoder, now: nowLines)
         .sheet(item: $result) { PZResultSheet(result: $0) }
+        .sheet(item: $paywall) { KuizzyPaywall(reason: $0.reason) }
         .onAppear { restore(); haptics.prepare() }
         .onDisappear { haptics.stop(); flashTask?.cancel(); noticeTask?.cancel(); persistAll() }
         .onReceive(tick) { _ in
@@ -1254,6 +1257,12 @@ struct DecoderGameView: View {
     /// loading Infinito) hangs off `.onChange(of: mode)`.
     private func selectMode(_ target: Mode) {
         guard target != mode else { return }
+        if target == .infinite, !KuizzyPass.shared.unlocked {
+            paywall = PaywallRequest(reason: AppLanguage.text(
+                "Infinito es parte de Kuizzy completo: niveles sin fin, cada uno más difícil.",
+                "Infinite is part of Kuizzy Complete: endless levels, each harder than the last."))
+            return
+        }
         mode = target                      // the click is played in .onChange(of: mode)
         announce(target == .entry ? entryTitle : AppLanguage.text("Infinito", "Infinite"))
     }

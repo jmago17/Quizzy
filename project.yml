@@ -59,6 +59,8 @@ targets:
       - path: QuizzyWatch
       # Modelos y reglas compartidos con iOS (Foundation pura; guardas `os(iOS) || os(watchOS)`).
       - path: Quizzy/Support/AppLanguage.swift
+      # Kuizzy completo (2026-11-30): compra y reglas de lo gratis, compartidas.
+      - path: Quizzy/Support/KuizzyPass.swift
       - path: Quizzy/Games/PuzzleModels.swift
       - path: Quizzy/Games/PuzzleGenerator.swift
       - path: Quizzy/Games/PuzzleTiming.swift
@@ -112,5 +114,7 @@ schemes:
         Quizzy: all
     run:
       config: Debug
+      # Compra local en Xcode (Run): producto de prueba de «Kuizzy completo». Desde 2026-11-30.
+      storeKitConfiguration: StoreKit/Kuizzy.storekit
     archive:
       config: Release

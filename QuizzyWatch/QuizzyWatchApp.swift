@@ -15,6 +15,7 @@ struct QuizzyWatchApp: App {
     var body: some Scene {
         WindowGroup {
             WatchHomeView().environmentObject(hub)
+                .task { KuizzyPass.shared.start() }
         }
     }
 }
@@ -245,6 +246,9 @@ struct WatchHomeView: View {
     @ObservedObject private var progress = PuzzleProgress.shared
     @Environment(\.scenePhase) private var phase
     @State private var path = NavigationPath()
+    /// Kuizzy completo (2026-11-30): un arcade gratis al día; los demás, con candado.
+    @ObservedObject private var pass = KuizzyPass.shared
+    @State private var passRequest: WatchPassRequest?
     @AppStorage(WatchJump.bestKey, store: PuzzleProgress.shared.defaults) private var jumpBest = 0
     @AppStorage(WatchAliens.info.bestKey, store: PuzzleProgress.shared.defaults) private var aliensBest = 0
     @AppStorage(WatchPlanes.info.bestKey, store: PuzzleProgress.shared.defaults) private var planesBest = 0
@@ -262,11 +266,22 @@ struct WatchHomeView: View {
                     NavigationLink(value: kind) { row(kind) }
                         .listRowBackground(WTheme.surface.clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous)))
                 }
-                ForEach(WatchArcade.allCases, id: \.self) { game in
-                    NavigationLink(value: game) { arcadeRow(game) }
-                        .listRowBackground(WTheme.surface.clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous)))
+                ForEach(arcades, id: \.self) { game in
+                    Group {
+                        if arcadeLocked(game) {
+                            Button {
+                                passRequest = WatchPassRequest(reason: AppLanguage.text(
+                                    "Hoy el arcade gratis es \(freeArcade.title). Con Kuizzy completo, todos cuando quieras.",
+                                    "Today's free arcade is \(freeArcade.title). Kuizzy Complete unlocks them all."))
+                            } label: { arcadeRow(game) }
+                        } else {
+                            NavigationLink(value: game) { arcadeRow(game) }
+                        }
+                    }
+                    .listRowBackground(WTheme.surface.clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous)))
                 }
             }
+            .sheet(item: $passRequest) { WatchPassView(reason: $0.reason) }
             .navigationTitle("Kuizzy")
             .navigationDestination(for: PuzzleKind.self) { kind in
                 WatchGameScreen(kind: kind)
@@ -321,6 +336,18 @@ struct WatchHomeView: View {
         .padding(.vertical, 2)
     }
 
+    /// El arcade gratis de hoy (rota cada día, el mismo para todos).
+    private var freeArcade: WatchArcade {
+        WatchArcade.allCases[FreeTier.freeArcadeIndex(day: PuzzleSeed.dayIndex(), count: WatchArcade.allCases.count)]
+    }
+
+    /// Sin pagar, el gratis de hoy va primero.
+    private var arcades: [WatchArcade] {
+        pass.unlocked ? WatchArcade.allCases : [freeArcade] + WatchArcade.allCases.filter { $0 != freeArcade }
+    }
+
+    private func arcadeLocked(_ game: WatchArcade) -> Bool { !pass.unlocked && game != freeArcade }
+
     private func arcadeRow(_ game: WatchArcade) -> some View {
         let best: Int
         switch game {
@@ -340,12 +367,21 @@ struct WatchHomeView: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
                 Text(game.title).font(.system(.body, design: .rounded).weight(.semibold))
-                Text(best > 0 ? AppLanguage.text("Récord: \(best)", "Best: \(best)") : game.blurb)
+                Text(arcadeSubtitle(game, best: best))
                     .font(.caption2).foregroundStyle(WTheme.inkSecondary)
             }
             Spacer(minLength: 0)
+            if arcadeLocked(game) {
+                Image(systemName: "lock.fill").font(.caption2).foregroundStyle(WTheme.inkSecondary)
+            }
         }
+        .opacity(arcadeLocked(game) ? 0.7 : 1)
         .padding(.vertical, 2)
+    }
+
+    private func arcadeSubtitle(_ game: WatchArcade, best: Int) -> String {
+        if !pass.unlocked, game == freeArcade { return AppLanguage.text("Gratis hoy", "Free today") }
+        return best > 0 ? AppLanguage.text("Récord: \(best)", "Best: \(best)") : game.blurb
     }
 
     private func status(_ kind: PuzzleKind, puzzle: WatchPuzzle?, done: Bool) -> String {
@@ -360,6 +396,7 @@ struct WatchHomeView: View {
 struct WatchGameScreen: View {
     let kind: PuzzleKind
     @EnvironmentObject private var hub: WatchHub
+    @State private var passRequest: WatchPassRequest?
 
     var body: some View {
         Group {
@@ -374,10 +411,19 @@ struct WatchGameScreen: View {
             }
         }
         .containerBackground(WTheme.color(kind).gradient.opacity(0.35), for: .navigation)
+        .sheet(item: $passRequest) { WatchPassView(reason: $0.reason) }
     }
 
     @ViewBuilder private func content(_ puzzle: WatchPuzzle) -> some View {
-        let another = { hub.playAnother(kind) }
+        // «Jugar otro» es de pago (2026-11-30): sin pagar, sale la pantalla de venta.
+        let another = {
+            if KuizzyPass.shared.unlocked { hub.playAnother(kind) }
+            else {
+                passRequest = WatchPassRequest(reason: AppLanguage.text(
+                    "El \(kind.title) de hoy es gratis. Para jugar otro, Kuizzy completo.",
+                    "Today's \(kind.title) is free. Play another with Kuizzy Complete."))
+            }
+        }
         switch puzzle {
         case .wordle(let p): WatchPalabroView(puzzle: p, onAnother: another)
         case .anygram(let p): WatchAnygramView(puzzle: p, onAnother: another)

@@ -16,6 +16,7 @@ struct QuizzyApp: App {
             .environment(\.locale, AppLanguage.resolve(languageSelection).locale)
             .tint(PZColor.accent)
             .preferredColorScheme(.dark)
+            .task { KuizzyPass.shared.start() }
         }
     }
 

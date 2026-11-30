@@ -83,14 +83,20 @@ extension PuzzleProgress {
         return language == .english && kind != .maze && kind != .arrows ? "en-" + base : base
     }
 
-    /// How many of today's offered puzzles are finished.
+    /// Los diarios que cuentan hoy: los ofrecidos menos el misterio con candado si no se ha pagado
+    /// (`FreeTier`, desde 2026-11-30). Contador, racha y «Siguiente» van sobre esta lista.
+    var todaysKinds: [PuzzleKind] {
+        FreeTier.todays(PuzzleKind.offered(in: AppLanguage.current), day: PuzzleSeed.dayIndex(), unlocked: FreeTier.unlocked)
+    }
+
+    /// How many of today's puzzles are finished.
     var doneCount: Int {
-        PuzzleKind.offered(in: AppLanguage.current).filter { isDoneToday($0) }.count
+        todaysKinds.filter { isDoneToday($0) }.count
     }
 
     /// The next unfinished puzzle after `kind`, wrapping around.
     func nextPending(after kind: PuzzleKind) -> PuzzleKind? {
-        let all = PuzzleKind.offered(in: AppLanguage.current)
+        let all = todaysKinds
         guard let i = all.firstIndex(of: kind) else { return firstPending }
         let rotated = Array(all[(i + 1)...]) + Array(all[..<i])
         return rotated.first { !isDoneToday($0) }
@@ -98,7 +104,7 @@ extension PuzzleProgress {
 
     /// First unfinished puzzle of the day, for the featured card.
     var firstPending: PuzzleKind? {
-        PuzzleKind.offered(in: AppLanguage.current).first { !isDoneToday($0) }
+        todaysKinds.first { !isDoneToday($0) }
     }
 
     /// Best (fastest) recorded time for a kind.
@@ -130,7 +136,7 @@ extension PuzzleProgress {
 
     /// Records a "clean sweep" day once all offered games are done.
     func noteDayIfComplete() {
-        guard doneCount == PuzzleKind.offered(in: AppLanguage.current).count else { return }
+        guard doneCount == todaysKinds.count else { return }
         var log = defaults.stringArray(forKey: Self.languageKey("newsraider.puzzleFullDays", language: AppLanguage.current)) ?? []
         guard !log.contains(todayKey) else { return }
         log.append(todayKey)

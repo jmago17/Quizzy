@@ -81,6 +81,9 @@ struct PuzzlesScreen: View {
     @State private var generationToken = UUID()
     @State private var generationLanguage = AppLanguage.current
     @ObservedObject private var progress = PuzzleProgress.shared
+    /// «Kuizzy completo» (2026-11-30): candados y pantalla de venta.
+    @ObservedObject private var pass = KuizzyPass.shared
+    @State private var paywall: PaywallRequest?
     @State private var generated: [PuzzleKind: AnyPuzzle] = [:]
     @State private var generating = Set<PuzzleKind>()
     /// "Jugar otro" pedido desde la hoja de resultado y aún generándose: se muestra un aviso
@@ -126,9 +129,10 @@ struct PuzzlesScreen: View {
                         if let item = puzzle(kind) {
                             Button { open(item, kind: kind) } label: {
                                 PZGameCard(kind: kind,
-                                           subtitle: rowSubtitle(kind, item),
+                                           subtitle: isLocked(kind) ? lockedSubtitle : rowSubtitle(kind, item),
                                            state: progress.state(kind),
-                                           generating: generating.contains(kind))
+                                           generating: generating.contains(kind),
+                                           locked: isLocked(kind))
                             }
                             .buttonStyle(.plain)
                             .contextMenu { cardMenu(kind, item) }
@@ -185,6 +189,7 @@ struct PuzzlesScreen: View {
             }
         }
         .sheet(item: $completedResult) { PZResultSheet(result: $0) }
+        .sheet(item: $paywall) { KuizzyPaywall(reason: $0.reason) }
         .onReceive(NotificationCenter.default.publisher(for: .pzNewSameGame)) { note in
             guard let rawValue = note.object as? String,
                   let kind = PuzzleKind(rawValue: rawValue),
@@ -219,6 +224,8 @@ struct PuzzlesScreen: View {
                 route = item
             }
             if ProcessInfo.processInfo.environment["NR_GAME"] == "planes" { arcadeOpen = true }
+            // NR_PAYWALL=1 abre la pantalla de venta (capturas); NR_PASS=0/1 fuerza sin pagar/pagado.
+            if ProcessInfo.processInfo.environment["NR_PAYWALL"] == "1" { newPuzzle(.wordle) }
             #endif
         }
         .alert(AppLanguage.text("No se pudo generar", "Could not generate puzzle"), isPresented: .constant(error != nil)) {
@@ -235,7 +242,7 @@ struct PuzzlesScreen: View {
             }
             Divider()
             Button(AppLanguage.text("Renovar todos", "Generate all again"), systemImage: "arrow.clockwise") {
-                offered.forEach { newPuzzle($0) }
+                if pass.unlocked { offered.forEach { newPuzzle($0) } } else { newPuzzle(featured) }
             }
             #if DEBUG
             Divider()
@@ -298,7 +305,7 @@ struct PuzzlesScreen: View {
 
     private var progressHeader: some View {
         let done = progress.doneCount
-        let total = offered.count
+        let total = progress.todaysKinds.count
         let streak = progress.streak
         return VStack(alignment: .leading, spacing: PZSpace.md) {
             // Date and streak share the eyebrow line, so the metric below it
@@ -326,7 +333,7 @@ struct PuzzlesScreen: View {
             // One segment per puzzle: reads as "8 puzzles" at a glance and
             // gives the header some editorial texture.
             HStack(spacing: 3) {
-                ForEach(offered) { kind in
+                ForEach(progress.todaysKinds) { kind in
                     Capsule()
                         .fill(progress.isDoneToday(kind) ? PZ.color(kind) : PZColor.hairline)
                         .frame(height: 4)
@@ -339,8 +346,23 @@ struct PuzzlesScreen: View {
         .padding(.top, PZSpace.lg)
     }
 
+    private func isLocked(_ kind: PuzzleKind) -> Bool {
+        FreeTier.isLocked(kind, day: PuzzleSeed.dayIndex(), unlocked: pass.unlocked)
+    }
+
+    private var lockedSubtitle: String {
+        AppLanguage.text("Gratis mañana · hoy con Kuizzy completo", "Free tomorrow · today with Kuizzy Complete")
+    }
+
     private func open(_ item: AnyPuzzle, kind: PuzzleKind) {
         guard offered.contains(kind) else { return }
+        if isLocked(kind) {
+            let free = FreeTier.freeMystery(day: PuzzleSeed.dayIndex())
+            paywall = PaywallRequest(reason: AppLanguage.text(
+                "Hoy el misterio gratis es \(free.title). Con Kuizzy completo tienes \(kind.title) también, todos los días.",
+                "Today's free mystery is \(free.title). Kuizzy Complete gives you \(kind.title) too, every day."))
+            return
+        }
         // Match on the puzzle actually built for today when we have it: the
         // seed-derived id misses generators that retry with a new seed.
         let dailyID = progress.todaysPuzzleID(kind)
@@ -507,6 +529,13 @@ struct PuzzlesScreen: View {
     }
 
     private func newPuzzle(_ kind: PuzzleKind, openWhenReady: Bool = false) {
+        // Partidas fuera del diario: de pago (2026-11-30).
+        guard pass.unlocked else {
+            paywall = PaywallRequest(reason: AppLanguage.text(
+                "El \(kind.title) de hoy es gratis. Para jugar otro, y todos los que quieras, desbloquea Kuizzy completo.",
+                "Today's \(kind.title) is free. To play another, as many as you like, unlock Kuizzy Complete."))
+            return
+        }
         guard offered.contains(kind) else { return }
         let language = AppLanguage.current
         let token = generationToken
@@ -836,6 +865,8 @@ struct PZGameCard: View {
     let subtitle: String
     let state: PuzzleState
     let generating: Bool
+    /// Misterio que hoy no es el gratis (`FreeTier`): candado en vez de estado.
+    var locked = false
 
     var body: some View {
         let _ = languageSelection
@@ -859,7 +890,12 @@ struct PZGameCard: View {
                     .lineLimit(1)
             }
             Spacer(minLength: PZSpace.sm)
-            if generating {
+            if locked {
+                Image(systemName: "lock.fill")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(PZColor.inkSecondary)
+                    .accessibilityHidden(true)
+            } else if generating {
                 ProgressView().controlSize(.small)
             } else {
                 PZStateBadge(kind: kind, state: state)
@@ -874,8 +910,9 @@ struct PZGameCard: View {
         .frame(minHeight: 72)
         .pzCard(PZRadius.card)
         .accessibilityElement(children: .combine)
-        .accessibilityValue(state.label)
-        .accessibilityHint(state.hint)
+        .accessibilityValue(locked ? AppLanguage.text("Bloqueado hoy", "Locked today") : state.label)
+        .accessibilityHint(locked ? AppLanguage.text("Ver Kuizzy completo", "See Kuizzy Complete") : state.hint)
+        .opacity(locked ? 0.72 : 1)
     }
 }
 #endif

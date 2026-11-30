@@ -75,9 +75,14 @@ struct GamesLanguageChecks {
             progress.markDone(id)
             progress.rememberTodaysPuzzleID(id, kind: kind)
         }
+        // Kuizzy completo (2026-11-30): sin pagar, un misterio está con candado y el día son 10 (EN); pagando, 11.
+        UserDefaults.standard.set(false, forKey: FreeTier.unlockedKey)
+        precondition(progress.todaysKinds.count == 10 && progress.doneCount == 10 && progress.firstPending == nil)
+        UserDefaults.standard.set(true, forKey: FreeTier.unlockedKey)
         precondition(progress.doneCount == 11 && progress.firstPending == nil)
         progress.noteDayIfComplete()
         precondition(progress.streak >= 1)
+        UserDefaults.standard.removeObject(forKey: FreeTier.unlockedKey)
         precondition(progress.found(enID) == ["EXISTING-ENGLISH"] && !progress.isDone(enID))
         AppLanguage.setSelection("es", in: testDefaults)
         precondition(PuzzleKind.offered(in: .spanish).contains(.quartiles))

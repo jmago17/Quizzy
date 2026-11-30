@@ -170,7 +170,7 @@ struct PZResultSheet: View {
                 PZPendingNav.request(.pzNewSameGame, result.kind.rawValue)
                 dismiss()
             } label: {
-                Label(AppLanguage.text("Jugar otro \(result.kind.title)", "Play another \(result.kind.title)"), systemImage: "arrow.clockwise")
+                Label(AppLanguage.text("Jugar otro \(result.kind.title)", "Play another \(result.kind.title)"), systemImage: FreeTier.unlocked ? "arrow.clockwise" : "lock.fill")
                     .pzPill(PZ.color(result.kind), wide: true)
             }
             .buttonStyle(.plain)
