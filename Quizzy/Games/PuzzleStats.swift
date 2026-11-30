@@ -78,8 +78,9 @@ extension PuzzleProgress {
         case .minicross:  base = "minicross-d\(PuzzleSeed.dayIndex())"
         case .ladder:     base = "ladder-\(seed)"
         case .decoder:    base = DecoderGame.idPrefix + "\(seed)"
+        case .arrows:     base = "arrows-\(seed)"
         }
-        return language == .english && kind != .maze ? "en-" + base : base
+        return language == .english && kind != .maze && kind != .arrows ? "en-" + base : base
     }
 
     /// How many of today's offered puzzles are finished.

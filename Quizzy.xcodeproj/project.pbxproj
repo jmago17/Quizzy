@@ -11,6 +11,7 @@
 		06185A10EE913F5B05F493E9 /* MurdleGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07A86C5D85E163FE524111E8 /* MurdleGame.swift */; };
 		0784C968444A972E8C1EEE02 /* MazeModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EE02A968205CD9E3E54855B /* MazeModel.swift */; };
 		07B749F2C296B2F24DB3B640 /* puzzles.json in Resources */ = {isa = PBXBuildFile; fileRef = 862F97087A8F53AD1D9A1BF9 /* puzzles.json */; };
+		0C4D94A502EBA84D77B21927 /* ArrowsModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00D38566F2A5054514C2258A /* ArrowsModel.swift */; };
 		1247561D34233CD033F1871B /* WatchSafeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1B8AC9B1DE3A5CB79B31C23 /* WatchSafeView.swift */; };
 		13A4E112239E8943C6BB4B20 /* QuartilesGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = 575BBF76FD7B8BBE108EF8CC /* QuartilesGame.swift */; };
 		1449DF4EA9965E16311375BD /* CasualPuzzleGames.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E7CACAF629504F91DDB88D7 /* CasualPuzzleGames.swift */; };
@@ -30,8 +31,11 @@
 		4CF05F1CD61FDE16631E321D /* PuzzleGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85429906C99A8786AE5176E8 /* PuzzleGenerator.swift */; };
 		5049F3205F4883BEA061B5DD /* QuizzyWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 614E2BAC7BB07B9FF83017D1 /* QuizzyWatchApp.swift */; };
 		516F51AA6AEA5E3E81F89FDC /* WatchArcade.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E9B76F02B9429334B349DD1 /* WatchArcade.swift */; };
+		5B75442FC155E283C161ACB4 /* ArrowsGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE909C635A284FD8E5DA1E67 /* ArrowsGame.swift */; };
 		61F3BCE14802B9CDBD819C22 /* WatchMazeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E592FF157C263DA6705FAD60 /* WatchMazeView.swift */; };
 		63F66DDE61BDBD2E5EEC3F7C /* MazeModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EE02A968205CD9E3E54855B /* MazeModel.swift */; };
+		665D468DF6BA5D5CC954A17F /* ArrowsBoard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0B0403F733C46A7DFF98C3E /* ArrowsBoard.swift */; };
+		6A19F16385778EC615657089 /* ArrowsModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00D38566F2A5054514C2258A /* ArrowsModel.swift */; };
 		6D3288D7A366B7A8A6D5D580 /* AnygramDefaultData.swift in Sources */ = {isa = PBXBuildFile; fileRef = F195A13656D1370F855535D5 /* AnygramDefaultData.swift */; };
 		6F22252E8258778FE371B338 /* PuzzleModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C3BE70B74BCDE639A2B7668 /* PuzzleModels.swift */; };
 		73BD5E7AA0A0ED3EC834BB64 /* HostDesign.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EC82E59A1B3EDDBF6D295A7 /* HostDesign.swift */; };
@@ -80,7 +84,9 @@
 		EF70FFD3E88D3564556FB730 /* AppLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D74277D3E897057B23C7421 /* AppLanguage.swift */; };
 		F39DC3FF3A249CF40C157AE6 /* WordleModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D6364423E6526E66FC5EBBE /* WordleModel.swift */; };
 		F4482699C4162CED22EEE53F /* WordSearchGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = 467423C8BE999C32D45CD0D2 /* WordSearchGame.swift */; };
+		F48E378EE697F51AEC4B17B9 /* WatchArrowsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D86B7AB3918E333152A504C /* WatchArrowsView.swift */; };
 		F7CEEABA9EB1751777CAE7A7 /* MiniCrossword.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65CAADAE5288AD289B5CB2ED /* MiniCrossword.swift */; };
+		F931835964D69431B576F629 /* ArrowsBoard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0B0403F733C46A7DFF98C3E /* ArrowsBoard.swift */; };
 		F94279E7FD156D5053BC84BA /* DecoderCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B37399FC8DB8DA46D8FC1A6C /* DecoderCore.swift */; };
 		FA145F37D7C693810739E429 /* WatchSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4400D6FD9F8D9D13B2A54D27 /* WatchSupport.swift */; };
 		FABF9AFC85085544BBBEC944 /* WatchTurretView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B05AF7F9EA6395B9969DB2A0 /* WatchTurretView.swift */; };
@@ -112,6 +118,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		00D38566F2A5054514C2258A /* ArrowsModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArrowsModel.swift; sourceTree = "<group>"; };
 		050F89CE51471C557796D851 /* QuizzyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuizzyApp.swift; sourceTree = "<group>"; };
 		07A86C5D85E163FE524111E8 /* MurdleGame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MurdleGame.swift; sourceTree = "<group>"; };
 		0B7BFD54DB46ED769E4078CF /* PuzzleTiming.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PuzzleTiming.swift; sourceTree = "<group>"; };
@@ -142,6 +149,7 @@
 		63081AD8C16B813C0B4C6FFF /* WatchAnygramView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchAnygramView.swift; sourceTree = "<group>"; };
 		64F6DBBFBD1C8E201B7652AC /* PZRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PZRules.swift; sourceTree = "<group>"; };
 		65CAADAE5288AD289B5CB2ED /* MiniCrossword.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiniCrossword.swift; sourceTree = "<group>"; };
+		6D86B7AB3918E333152A504C /* WatchArrowsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchArrowsView.swift; sourceTree = "<group>"; };
 		77F424B57393C61142DFAA39 /* CrosswordGame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrosswordGame.swift; sourceTree = "<group>"; };
 		78F811762FB29E84E49EC8E4 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		7B013A502A43F40714E2916C /* PZResultSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PZResultSheet.swift; sourceTree = "<group>"; };
@@ -163,9 +171,11 @@
 		D5D21E1B6E28C976777E523C /* MurdokuCaseUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MurdokuCaseUI.swift; sourceTree = "<group>"; };
 		D9087334214533F8FB49EF42 /* PuzzleDesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PuzzleDesignSystem.swift; sourceTree = "<group>"; };
 		DDE54F1A9F4DA9C61BDA08E8 /* DecoderGameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DecoderGameView.swift; sourceTree = "<group>"; };
+		DE909C635A284FD8E5DA1E67 /* ArrowsGame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArrowsGame.swift; sourceTree = "<group>"; };
 		DEE711DBEA2B6D7C3A4A36A5 /* playable_words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = playable_words.json; sourceTree = "<group>"; };
 		DF5791D7A4939B0936590EFC /* WatchLeaksView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchLeaksView.swift; sourceTree = "<group>"; };
 		E592FF157C263DA6705FAD60 /* WatchMazeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchMazeView.swift; sourceTree = "<group>"; };
+		F0B0403F733C46A7DFF98C3E /* ArrowsBoard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArrowsBoard.swift; sourceTree = "<group>"; };
 		F0B558CF6D454B9EDC2CC05B /* WatchBubblesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchBubblesView.swift; sourceTree = "<group>"; };
 		F195A13656D1370F855535D5 /* AnygramDefaultData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnygramDefaultData.swift; sourceTree = "<group>"; };
 		F1B8AC9B1DE3A5CB79B31C23 /* WatchSafeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchSafeView.swift; sourceTree = "<group>"; };
@@ -190,6 +200,9 @@
 				FC7FE8133C048C55BAAB3364 /* Data */,
 				F195A13656D1370F855535D5 /* AnygramDefaultData.swift */,
 				595C5F0F175E39DD26890AED /* AnygramPrefetch.swift */,
+				F0B0403F733C46A7DFF98C3E /* ArrowsBoard.swift */,
+				DE909C635A284FD8E5DA1E67 /* ArrowsGame.swift */,
+				00D38566F2A5054514C2258A /* ArrowsModel.swift */,
 				2E7CACAF629504F91DDB88D7 /* CasualPuzzleGames.swift */,
 				77F424B57393C61142DFAA39 /* CrosswordGame.swift */,
 				B37399FC8DB8DA46D8FC1A6C /* DecoderCore.swift */,
@@ -258,6 +271,7 @@
 				BC8611FB9A08130DCBB636CB /* WatchAliensView.swift */,
 				63081AD8C16B813C0B4C6FFF /* WatchAnygramView.swift */,
 				1E9B76F02B9429334B349DD1 /* WatchArcade.swift */,
+				6D86B7AB3918E333152A504C /* WatchArrowsView.swift */,
 				F0B558CF6D454B9EDC2CC05B /* WatchBubblesView.swift */,
 				AB43149F4D80847867CC2C70 /* WatchDecoderView.swift */,
 				F351C52592753EAA95066A46 /* WatchDriftView.swift */,
@@ -416,6 +430,9 @@
 				94482512A2B0051B0B732427 /* AnygramDefaultData.swift in Sources */,
 				C7B6E7C9C4691B3E7759E9A8 /* AnygramPrefetch.swift in Sources */,
 				EB152D9CAB609C3214EF387A /* AppLanguage.swift in Sources */,
+				F931835964D69431B576F629 /* ArrowsBoard.swift in Sources */,
+				5B75442FC155E283C161ACB4 /* ArrowsGame.swift in Sources */,
+				6A19F16385778EC615657089 /* ArrowsModel.swift in Sources */,
 				1449DF4EA9965E16311375BD /* CasualPuzzleGames.swift in Sources */,
 				1DD1F4EECE4F07CAB14AD49C /* CrosswordGame.swift in Sources */,
 				F94279E7FD156D5053BC84BA /* DecoderCore.swift in Sources */,
@@ -458,6 +475,8 @@
 				6D3288D7A366B7A8A6D5D580 /* AnygramDefaultData.swift in Sources */,
 				ADA87DACD0BDB59D9AEF9FFB /* AnygramPrefetch.swift in Sources */,
 				EF70FFD3E88D3564556FB730 /* AppLanguage.swift in Sources */,
+				665D468DF6BA5D5CC954A17F /* ArrowsBoard.swift in Sources */,
+				0C4D94A502EBA84D77B21927 /* ArrowsModel.swift in Sources */,
 				93A01DDACB0D58CBCE5A891D /* DecoderCore.swift in Sources */,
 				D94E4DECCCD96ADCA71D021E /* EnglishPuzzleLexicon.swift in Sources */,
 				0784C968444A972E8C1EEE02 /* MazeModel.swift in Sources */,
@@ -470,6 +489,7 @@
 				152765EAE3A16FDFA7FB2B61 /* WatchAliensView.swift in Sources */,
 				3C7C658554527E028692D434 /* WatchAnygramView.swift in Sources */,
 				B1820563F1EA74E4BA8A57F6 /* WatchArcade.swift in Sources */,
+				F48E378EE697F51AEC4B17B9 /* WatchArrowsView.swift in Sources */,
 				B63522342F69C0197862D664 /* WatchBubblesView.swift in Sources */,
 				3DC4C512C08302D4A308FEF1 /* WatchDecoderView.swift in Sources */,
 				8D1479AE20714B79DE245138 /* WatchDriftView.swift in Sources */,

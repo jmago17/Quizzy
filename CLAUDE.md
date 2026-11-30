@@ -586,3 +586,23 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   colocación exacta en cada puesto en 41 y 49 mm, y 24 min de piloto sin perder gotas). **Sin verificar:** en reloj real —
   sobre todo cómo se siente que los clics de la Corona (del sistema) no coincidan con los cambios de puesto, y si ahora es
   demasiado fácil (el piloto no pierde ninguna; antes de esto no se midió).
+- 2026-11-30 — **Juego nuevo: Flechazo (iPhone y reloj)**, pedido como «el juego arrow puzzle». Mecánica del género «arrow
+  escape» (no copia de ninguna app concreta): flechas con forma de línea con codos; tocar una la lanza por su punta y sale
+  entera si el camino hasta el borde está libre; si no, choca (la que estorba se enciende en rojo), vuelve y suma 5 s. Hay que
+  vaciar el tablero. Nombre ES «Flechazo», EN «Fly Out»; dibujo propio. `PuzzleKind.arrows` (diario, semilla con sal 281,
+  sin idioma como el laberinto: id `arrows-<seed>` igual en ES y EN). Ahora son **12** juegos en el catálogo: el día completo
+  exige uno más.
+  - Ficheros: `ArrowsModel.swift` (reglas y generador, sin UI) y `ArrowsBoard.swift` (dibujo, animaciones, toque), los dos
+    compartidos con el reloj (`project.yml`); `ArrowsGame.swift` (iPhone, 9×12, flechas de hasta 8 casillas, pista = una
+    flecha libre parpadeando) y `WatchArrowsView.swift` (reloj, 6×6, hasta 5; id «w-arrows-»). Progreso en
+    `PuzzleProgress.found`: índices de las que salieron y una «x» por choque.
+  - Generador con solución garantizada: cada flecha se coloca solo apuntando a un camino libre en ese momento; sacarlas en
+    orden inverso siempre funciona. Además sacar una flecha nunca empeora el tablero (no hay callejones). Dificultad: punta
+    hacia el camino más largo y casi nunca pegada al borde mirando fuera. Medido: ~80 % del tablero cubierto, ~31 % (iPhone)
+    y ~36 % (reloj) de flechas libres al empezar (antes de esos dos ajustes, 50 %).
+  - `Tests/Arrows/run.py` (12 comprobaciones, 300 tableros por tamaño). `Tests/GamesLanguage` actualizado a 12 juegos.
+    Hooks DEBUG: `NR_GAME=arrows`, `NR_ARROWS_LEFT=n` (deja n flechas), `QW_GAME=arrows`.
+  - Verificado: tests, builds, capturas en iPhone 18 Pro y en Watch 46 mm temporal (borrado). En el reloj 6×7 dejaba casillas
+    de 20 pt: pasado a 6×6 usando también la franja de abajo. **Sin verificar:** nada tocando (simulador sin toque): ni la
+    animación de salida y choque en marcha (solo el código), ni la puntería en el reloj real (toca la flecha más cercana a
+    menos de 0,75 casillas), la hoja de resultado, la pista, VoiceOver ni el modo claro.

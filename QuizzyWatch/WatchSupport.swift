@@ -39,6 +39,7 @@ enum WTheme {
         case .wordle:    return Color(hex: 0x9BAA63)
         case .anygram:   return Color(hex: 0x3FD3C6)
         case .decoder:   return Color(hex: 0xD18A5E)
+        case .arrows:    return Color(hex: 0xE07AA8)
         default:         return Color(hex: 0x8FC2F2)
         }
     }

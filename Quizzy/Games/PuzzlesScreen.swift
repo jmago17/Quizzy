@@ -23,6 +23,7 @@ enum PZ {
     static let minicross   = Color(light: "1F5F73", dark: "6FB3C7")
     static let ladder      = Color(light: "6B4C2A", dark: "B08A5A")
     static let decoder     = Color(light: "7A3B1E", dark: "D18A5E")
+    static let arrows      = Color(light: "8A2F5B", dark: "E07AA8")
 
     // MARK: Puzzle grid
     //
@@ -56,6 +57,7 @@ enum PZ {
         case .minicross:  return minicross
         case .ladder:     return ladder
         case .decoder:    return decoder
+        case .arrows:     return arrows
         }
     }
 }
@@ -389,7 +391,7 @@ struct PuzzlesScreen: View {
         case .quartiles:  return fallback?.quartiles.first.map(AnyPuzzle.q)
         case .wordsearch: return fallback?.wordsearch.first.map(AnyPuzzle.w)
         case .crossword:  return fallback?.crossword.first.map(AnyPuzzle.c)
-        case .maze, .wordle, .trivia, .numbers, .anygram, .hashtag, .murdle, .murdoku, .minicross, .ladder, .decoder: return nil
+        case .maze, .wordle, .trivia, .numbers, .anygram, .hashtag, .murdle, .murdoku, .minicross, .ladder, .decoder, .arrows: return nil
         }
     }
 
@@ -415,6 +417,7 @@ struct PuzzlesScreen: View {
         case .murdoku:    return .k(MurdokuPuzzle.generate(seed: seed, language: language))
         case .trivia, .numbers, .ladder: return nil   // retirados: solo se conservan los case para decodificar datos antiguos
         case .decoder:    return .r(DecoderGame.make(seed: seed, spanish: language == .spanish))
+        case .arrows:     return .f(ArrowPuzzle.generate(seed: seed, rows: 12, cols: 9, maxLen: 8))
         }
     }
 
@@ -600,6 +603,7 @@ struct PuzzlesScreen: View {
             case .k(let p): MurdokuGame(puzzle: p)
             case .x(let p): CrosswordGame(puzzle: p)
             case .r(let g): DecoderGameView(game: g)
+            case .f(let p): ArrowsGame(puzzle: p)
             }
         }
         .id(item.id) // cada partida es una vista nueva: no hereda el estado de la anterior del mismo juego
@@ -632,6 +636,7 @@ enum AnyPuzzle: Identifiable, Sendable, Hashable {
     case k(MurdokuPuzzle)
     case x(CrosswordPuzzle)
     case r(DecoderGame)
+    case f(ArrowPuzzle)
     var id: String {
         switch self {
         case .q(let p): return p.id
@@ -645,6 +650,7 @@ enum AnyPuzzle: Identifiable, Sendable, Hashable {
         case .k(let p): return p.id
         case .x(let p): return p.id
         case .r(let g): return g.id
+        case .f(let p): return p.id
         }
     }
     var subtitle: String {
@@ -660,6 +666,7 @@ enum AnyPuzzle: Identifiable, Sendable, Hashable {
         case .k(let p): return AppLanguage.text("\(p.size) × \(p.size) · \(p.suspects.count) sospechosos", "\(p.size) × \(p.size) · \(p.suspects.count) suspects")
         case .x(let p): return AppLanguage.text("\(p.entries.count) palabras cruzadas", "\(p.entries.count) crossing words")
         case .r:        return AppLanguage.text("4 casillas · 6 colores · 7 intentos", "4 slots · 6 colours · 7 attempts")
+        case .f(let p): return AppLanguage.text("\(p.arrows.count) flechas", "\(p.arrows.count) arrows")
         }
     }
     static func == (a: AnyPuzzle, b: AnyPuzzle) -> Bool { a.id == b.id }

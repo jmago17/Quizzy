@@ -114,6 +114,7 @@ enum WatchPuzzle: Identifiable {
     case anygram(AnygramPuzzle)
     case maze(MazePuzzle)
     case decoder(DecoderGame)
+    case arrows(ArrowPuzzle)
 
     var id: String {
         switch self {
@@ -121,13 +122,14 @@ enum WatchPuzzle: Identifiable {
         case .anygram(let p): return p.id
         case .maze(let p): return p.id
         case .decoder(let g): return g.id
+        case .arrows(let p): return p.id
         }
     }
 }
 
 @MainActor
 final class WatchHub: ObservableObject {
-    static let kinds: [PuzzleKind] = [.wordle, .anygram, .maze, .decoder]
+    static let kinds: [PuzzleKind] = [.wordle, .anygram, .maze, .decoder, .arrows]
 
     @Published private(set) var puzzles: [PuzzleKind: WatchPuzzle] = [:]
     @Published private(set) var preparing: Set<PuzzleKind> = []
@@ -159,6 +161,8 @@ final class WatchHub: ObservableObject {
             puzzles[kind] = .maze(Self.watchMaze(seed: seed))
         case .decoder:
             puzzles[kind] = .decoder(DecoderGame.make(seed: seed, spanish: lang == .spanish))
+        case .arrows:
+            puzzles[kind] = .arrows(Self.watchArrows(seed: seed))
         case .anygram:
             if case .anygram(let p)? = PuzzleSnapshotStore.load(kind: kind, language: lang, day: day, defaults: defaults) {
                 puzzles[kind] = .anygram(p)
@@ -189,6 +193,8 @@ final class WatchHub: ObservableObject {
             puzzles[kind] = .maze(Self.watchMaze(seed: seed))
         case .decoder:
             puzzles[kind] = .decoder(DecoderGame.make(seed: seed, spanish: lang == .spanish))
+        case .arrows:
+            puzzles[kind] = .arrows(Self.watchArrows(seed: seed))
         case .anygram:
             if let ready = AnygramPrefetch.take(language: lang, defaults: PuzzleProgress.shared.defaults) {
                 puzzles[kind] = .anygram(ready)
@@ -216,6 +222,11 @@ final class WatchHub: ObservableObject {
 
     /// Laberinto del reloj: 8×10 (el del iPhone es 12×16, ilegible en la muñeca). Id propio («w-»)
     /// para no confundirse nunca con el del iPhone.
+    /// Flechazo del reloj: 6×6 (el del iPhone es 9×12; 6×7 dejaba casillas de 20 pt) y flechas de hasta 5 casillas (8 en el iPhone). Id propio («w-»).
+    static func watchArrows(seed: UInt64) -> ArrowPuzzle {
+        ArrowPuzzle.generate(seed: seed, rows: 6, cols: 6, maxLen: 5, idPrefix: "w-arrows-")
+    }
+
     static func watchMaze(seed: UInt64) -> MazePuzzle {
         let m = MazePuzzle.generate(seed: seed, cols: 8, rows: 10)
         return MazePuzzle(id: "w-" + m.id, walls: m.walls, cols: m.cols, rows: m.rows,
@@ -280,7 +291,7 @@ struct WatchHomeView: View {
         .onAppear {
             hub.refreshIfNeeded()
             #if DEBUG
-            // Capturas en simulador sin tocar: QW_GAME=wordle|anygram|maze|decoder|jump|aliens|planes|bubbles|leaks|ink|safe|drift|turret abre ese juego.
+            // Capturas en simulador sin tocar: QW_GAME=wordle|anygram|maze|decoder|arrows|jump|aliens|planes|bubbles|leaks|ink|safe|drift|turret abre ese juego.
             if path.isEmpty, let raw = ProcessInfo.processInfo.environment["QW_GAME"] {
                 if let game = WatchArcade(rawValue: raw) { path.append(game) }
                 else if let kind = PuzzleKind(rawValue: raw), hub.offered.contains(kind) { path.append(kind) }
@@ -372,6 +383,7 @@ struct WatchGameScreen: View {
         case .anygram(let p): WatchAnygramView(puzzle: p, onAnother: another)
         case .maze(let p): WatchMazeView(puzzle: p, onAnother: another)
         case .decoder(let g): WatchDecoderView(seedGame: g, onAnother: another)
+        case .arrows(let p): WatchArrowsView(puzzle: p, onAnother: another)
         }
     }
 }

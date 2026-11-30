@@ -91,7 +91,7 @@ enum PuzzleSeed {
                                                                 from: effectiveDate(date))
         let day = UInt64((c.year ?? 0) * 10_000 + (c.month ?? 0) * 100 + (c.day ?? 0))
         let salt: UInt64
-        switch kind { case .quartiles: salt=11; case .wordsearch: salt=29; case .crossword: salt=47; case .maze: salt=71; case .wordle: salt=89; case .trivia: salt=101; case .numbers: salt=173; case .anygram: salt=191; case .hashtag: salt=211; case .murdle: salt=233; case .murdoku: salt=241; case .minicross: salt=251; case .ladder: salt=271; case .decoder: salt=DecoderGame.dailySalt }
+        switch kind { case .quartiles: salt=11; case .wordsearch: salt=29; case .crossword: salt=47; case .maze: salt=71; case .wordle: salt=89; case .trivia: salt=101; case .numbers: salt=173; case .anygram: salt=191; case .hashtag: salt=211; case .murdle: salt=233; case .murdoku: salt=241; case .minicross: salt=251; case .ladder: salt=271; case .decoder: salt=DecoderGame.dailySalt; case .arrows: salt=281 }
         return day &* 131 &+ salt
     }
     static func random() -> UInt64 { UInt64.random(in: 1...UInt64.max) }

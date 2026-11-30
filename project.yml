@@ -70,6 +70,9 @@ targets:
       - path: Quizzy/Games/DecoderCore.swift
       - path: Quizzy/Games/WordleModel.swift
       - path: Quizzy/Games/MazeModel.swift
+      # Flechazo (2026-11-30): reglas y tablero compartidos.
+      - path: Quizzy/Games/ArrowsModel.swift
+      - path: Quizzy/Games/ArrowsBoard.swift
       # Listas de palabras (Palabro, Anygram y el léxico común).
       - path: Quizzy/Games/Data/puzzle_words.json
         buildPhase: resources

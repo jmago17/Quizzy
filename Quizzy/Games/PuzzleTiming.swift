@@ -39,6 +39,9 @@ enum PuzzleTiming {
             return 10 * 60
         case .decoder:
             return 3 * 60
+        case .arrows:
+            // Unos 5 s por flecha (buscar la libre y tocarla).
+            return max(60, Double(itemCount) * 5)
         case .ladder:
             return max(45, Double(itemCount) * 25)
         }
