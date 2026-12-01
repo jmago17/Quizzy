@@ -8,6 +8,8 @@
 //  Desde el 2026-11-29 el fontanero va por PUESTOS (bidón, 4 juntas, bidón): la Corona elige el
 //  puesto y él se desliza solo hasta quedar justo debajo. Antes la Corona lo movía en continuo y
 //  había que afinar a ±11 pt (Josu: «hay que ir muy fino con la posición»).
+//  2026-12-01: los puestos repartidos en la Corona continua hacían pasarse al siguiente (inercia y
+//  clics del sistema que no coincidían). Ahora la Corona va por pasos: un clic = un puesto.
 //  Dibujos propios (formas en Canvas). Bucle y pantallas: `WatchArcadeStage`.
 //
 
@@ -80,6 +82,7 @@ final class LeakWorld: ArcadeWorld {
     private(set) var caught = 0, missed = 0   // para el test
     var plumberX: CGFloat { px }
     private static let slots = 6
+    static var crownSteps: Int? { slots }
     private(set) var score = 0
 
     // El lienzo llega hasta el borde inferior y las esquinas de la pantalla son redondas: con el
@@ -105,9 +108,10 @@ final class LeakWorld: ArcadeWorld {
         guard size.width > 0, lives > 0 else { return .none }
         var event = ArcadeEvent.none
         time += dt
-        // Puesto elegido, con un poco de histéresis para que no baile en la frontera entre dos.
-        let raw = min(CGFloat(Self.slots) - 0.001, max(0, input * CGFloat(Self.slots)))
-        if raw < CGFloat(slot) - 0.12 || raw > CGFloat(slot + 1) + 0.12 { slot = Int(raw) }
+        // Puesto elegido. Con la Corona por pasos `input` llega exacto (k/5); al arrastrar con el dedo
+        // es continuo, y la histéresis evita que baile en la frontera entre dos puestos.
+        let raw = min(CGFloat(Self.slots - 1), max(0, input * CGFloat(Self.slots - 1)))
+        if abs(raw - CGFloat(slot)) > 0.62 { slot = Int(raw.rounded()) }
         let target = slotX(slot)
         px += max(-560 * dt, min(560 * dt, target - px))
         pour = max(0, pour - dt)
@@ -255,7 +259,7 @@ final class LeakWorld: ArcadeWorld {
 
     func autopilot() -> CGFloat {
         let falling = drops.filter { $0.grow >= 1 }.max { $0.y < $1.y }
-        func at(_ k: Int) -> CGFloat { (CGFloat(k) + 0.5) / CGFloat(Self.slots) }
+        func at(_ k: Int) -> CGFloat { CGFloat(k) / CGFloat(Self.slots - 1) }
         // Lleno: a vaciar. Con algo y sin gotas en el aire: también.
         if fill >= Self.capacity || (fill > 0 && falling == nil) { return at(px < size.width / 2 ? 0 : Self.slots - 1) }
         guard let d = falling ?? drops.first else { return 0.5 }

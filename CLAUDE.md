@@ -664,3 +664,13 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   - Verificado: tests (todos), builds iOS y reloj, capturas en iPhone 18 Pro del nivel 1 (5×6, 10 flechas) y del 10
     (10×13, 29 flechas). **Sin verificar:** nada tocando: ni el paso de nivel en marcha (aviso, animación), ni perder las
     3 vidas y la hoja de resultado, ni el reloj (no hay simulador de reloj; solo compila), ni VoiceOver.
+- 2026-12-01 — **Goteras (reloj): la Corona va por pasos, un clic = un puesto.** Josu, tras probar el arreglo del 29/11: «ha ido a
+  peor; es muy fácil pasarse y acabar en el siguiente». Causa (por lectura, no medida en el reloj): los 6 puestos se repartían
+  en la Corona continua (≈0,4 de recorrido cada uno, histéresis de solo 0,12), la Corona sigue girando por inercia al soltarla y
+  los clics del sistema no coincidían con los cambios de puesto. Arreglo: `ArcadeWorld.crownSteps` (nuevo, `nil` por defecto
+  = continuo como siempre); con valor, `WatchArcadeStage` usa `digitalCrownRotation(... through: n-1, by: 1)` (como Decoder) y
+  `input` llega como k/(n-1). Goteras pone 6: cada clic del sistema es un puesto. Arrastrar con el dedo sigue siendo continuo
+  (histéresis: cambia a 0,62 de puesto). Los demás arcades, sin cambios.
+  - `Tests/Leaks/run.py`: 32 comprobaciones (clic k → puesto k, arrastre, histéresis, 24 min de piloto: 0 y 3 gotas perdidas).
+  - Verificado: tests y build iOS con el reloj embebido. **Sin verificar:** en el reloj real, que un clic por puesto se sienta
+    bien (si cuesta demasiado girar, la alternativa es menos detentes por vuelta, no volver a continuo) y la dificultad.

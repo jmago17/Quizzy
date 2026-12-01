@@ -34,6 +34,9 @@ protocol ArcadeWorld: AnyObject {
     static var crownWraps: Bool { get }
     /// `false`: sin los clics del sistema al girar (el juego da los suyos, uno por posición).
     static var crownHaptics: Bool { get }
+    /// Con valor: la Corona va por pasos (un clic = una posición, 0…n-1) y `input` llega como k/(n-1).
+    /// Goteras (2026-12-01): en continuo, con inercia, el fontanero se pasaba de puesto.
+    static var crownSteps: Int? { get }
     /// `true`: el juego quiere saber cuándo se apoya y se levanta el dedo (`press`); entonces el
     /// arrastre ya no mueve la Corona ni hay `tap()`.
     static var usesPress: Bool { get }
@@ -45,6 +48,7 @@ extension ArcadeWorld {
     func press(_ down: Bool) {}
     static var crownWraps: Bool { false }
     static var crownHaptics: Bool { true }
+    static var crownSteps: Int? { nil }
     static var usesPress: Bool { false }
 }
 
@@ -196,9 +200,12 @@ enum ArcadeHUD {
     /// siendo demasiado sensible, 2026-11-21): la Corona recorre 0…crownSpan y el juego usa 0…1.
     static let crownSpan: Double = 2.5
 
-    static func crown(_ position: Binding<Double>) -> Binding<Double> {
-        Binding(get: { position.wrappedValue * crownSpan }, set: { position.wrappedValue = $0 / crownSpan })
+    static func crown(_ position: Binding<Double>, steps: Int? = nil) -> Binding<Double> {
+        let span = crownRange(steps: steps)
+        return Binding(get: { position.wrappedValue * span }, set: { position.wrappedValue = $0 / span })
     }
+    /// Recorrido de la Corona: `crownSpan` en continuo; con pasos, uno por posición (0…n-1).
+    static func crownRange(steps: Int?) -> Double { steps.map { Double(max(1, $0 - 1)) } ?? crownSpan }
 }
 
 // MARK: - Medidor (DEBUG)
@@ -311,7 +318,9 @@ struct WatchArcadeStage<World: ArcadeWorld>: View {
         .navigationTitle("")
         .focusable()
         .focused($crownFocus)
-        .digitalCrownRotation(ArcadeHUD.crown($crown), from: 0, through: ArcadeHUD.crownSpan, sensitivity: .low, isContinuous: World.crownWraps, isHapticFeedbackEnabled: World.crownHaptics)
+        .digitalCrownRotation(ArcadeHUD.crown($crown, steps: World.crownSteps), from: 0, through: ArcadeHUD.crownRange(steps: World.crownSteps),
+                              by: World.crownSteps == nil ? nil : 1, sensitivity: .low, isContinuous: World.crownWraps,
+                              isHapticFeedbackEnabled: World.crownHaptics)
         .onChange(of: scene) { _, new in if new != .active { clock.last = nil } }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(info.title)
