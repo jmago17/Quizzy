@@ -179,6 +179,37 @@ struct ArrowsBoard: View {
     }
 }
 
+/// Récord de la partida sin fin (niveles superados), por dispositivo: el del reloj va aparte porque sus tableros son otros.
+@MainActor
+enum ArrowsRecord {
+    private static func key(_ watch: Bool) -> String { watch ? "arrows.endless.best.watch" : "arrows.endless.best" }
+    static func best(watch: Bool) -> Int { PuzzleProgress.shared.defaults.integer(forKey: key(watch)) }
+    /// Apunta el resultado; `true` si es récord nuevo.
+    @discardableResult
+    static func note(_ cleared: Int, watch: Bool) -> Bool {
+        guard cleared > best(watch: watch) else { return false }
+        PuzzleProgress.shared.defaults.set(cleared, forKey: key(watch))
+        return true
+    }
+}
+
+/// Las 3 vidas como corazones (lleno = queda).
+struct ArrowsLives: View {
+    let lives: Int
+    var size: CGFloat = 15
+    var body: some View {
+        HStack(spacing: size * 0.2) {
+            ForEach(0..<ArrowsEndless.lives, id: \.self) { k in
+                Image(systemName: k < lives ? "heart.fill" : "heart")
+                    .font(.system(size: size, weight: .semibold))
+                    .foregroundStyle(k < lives ? ArrowsPalette.danger : .secondary)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(AppLanguage.text("\(lives) vidas", "\(lives) lives"))
+    }
+}
+
 extension ArrowsBoard {
     /// Accesibilidad: describe una flecha («flecha 3, 4 casillas, sale hacia arriba desde fila 2, columna 5»).
     static func describe(_ p: ArrowPuzzle, _ i: Int) -> String {

@@ -64,7 +64,7 @@ enum PuzzleKind: String, CaseIterable, Identifiable, Sendable {
         case .minicross:  return AppLanguage.text("Rejilla entrelazada que cambia cada día", "An interlocking grid that changes daily")
         case .ladder:     return "Cambia una letra en cada peldaño"
         case .decoder:    return AppLanguage.text("Descifra el código de colores en siete intentos", "Crack the colour code in seven attempts")
-        case .arrows:     return AppLanguage.text("Saca todas las flechas sin que choquen", "Clear every arrow without crashing")
+        case .arrows:     return AppLanguage.text("Niveles sin fin; tres choques y se acaba", "Endless levels; three crashes and you are out")
         }
     }
     var symbol: String {
@@ -102,7 +102,7 @@ enum PuzzleKind: String, CaseIterable, Identifiable, Sendable {
         case .minicross:  return AppLanguage.text("Medio", "Medium")
         case .ladder:     return AppLanguage.text("Medio", "Medium")
         case .decoder:    return AppLanguage.text("Medio", "Medium")
-        case .arrows:     return AppLanguage.text("Fácil", "Easy")
+        case .arrows:     return AppLanguage.text("Creciente", "Rising")
         }
     }
 }

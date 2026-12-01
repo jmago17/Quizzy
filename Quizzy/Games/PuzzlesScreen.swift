@@ -377,7 +377,8 @@ struct PuzzlesScreen: View {
             didWin: true,
             headline: AppLanguage.text("Juego de hoy completado", "Today's game completed"),
             detail: AppLanguage.text("Ya has terminado el \(kind.title) diario. Puedes jugar otro distinto.", "You have finished today's \(kind.title). You can play another puzzle."),
-            metrics: best.map { [(AppLanguage.text("Récord", "Best time"), PuzzleTiming.clock($0))] } ?? [],
+            metrics: kind == .arrows ? [(AppLanguage.text("Récord", "Best"), AppLanguage.text("\(ArrowsRecord.best(watch: false)) niveles", "\(ArrowsRecord.best(watch: false)) levels"))]
+                : best.map { [(AppLanguage.text("Récord", "Best time"), PuzzleTiming.clock($0))] } ?? [],
             shareText: AppLanguage.text("NewsRaider \(kind.title) · juego diario completado", "NewsRaider \(kind.title) · daily puzzle completed")
         )
     }
@@ -385,6 +386,13 @@ struct PuzzlesScreen: View {
     private func rowSubtitle(_ kind: PuzzleKind, _ item: AnyPuzzle) -> String {
         if generating.contains(kind) { return AppLanguage.text("Generando…", "Generating…") }
         switch progress.state(kind) {
+        case .done where kind == .arrows:
+            let best = ArrowsRecord.best(watch: false)
+            return best > 0 ? AppLanguage.text("Hecho · récord \(best) niveles", "Done · best \(best) levels") : AppLanguage.text("Hecho", "Done")
+        case .started where kind == .arrows:
+            let id = progress.dailyID(kind: kind, seed: PuzzleSeed.daily(kind: kind))
+            let level = ArrowsSession.level(fromSaved: progress.found(id)) ?? 1
+            return AppLanguage.text("En curso · nivel \(level)", "In progress · level \(level)")
         case .done:
             if let best = progress.best(kind) {
                 return AppLanguage.text("Hecho · récord \(PuzzleTiming.clock(best))", "Done · best \(PuzzleTiming.clock(best))")
@@ -439,7 +447,7 @@ struct PuzzlesScreen: View {
         case .murdoku:    return .k(MurdokuPuzzle.generate(seed: seed, language: language))
         case .trivia, .numbers, .ladder: return nil   // retirados: solo se conservan los case para decodificar datos antiguos
         case .decoder:    return .r(DecoderGame.make(seed: seed, spanish: language == .spanish))
-        case .arrows:     return .f(ArrowPuzzle.generate(seed: seed, rows: 12, cols: 9, maxLen: 8))
+        case .arrows:     return .f(ArrowsEndless.board(level: 1, seed: seed, watch: false))
         }
     }
 
@@ -695,7 +703,7 @@ enum AnyPuzzle: Identifiable, Sendable, Hashable {
         case .k(let p): return AppLanguage.text("\(p.size) × \(p.size) · \(p.suspects.count) sospechosos", "\(p.size) × \(p.size) · \(p.suspects.count) suspects")
         case .x(let p): return AppLanguage.text("\(p.entries.count) palabras cruzadas", "\(p.entries.count) crossing words")
         case .r:        return AppLanguage.text("4 casillas · 6 colores · 7 intentos", "4 slots · 6 colours · 7 attempts")
-        case .f(let p): return AppLanguage.text("\(p.arrows.count) flechas", "\(p.arrows.count) arrows")
+        case .f:        return AppLanguage.text("Sin fin · 3 vidas", "Endless · 3 lives")
         }
     }
     static func == (a: AnyPuzzle, b: AnyPuzzle) -> Bool { a.id == b.id }

@@ -1,45 +1,52 @@
 #if os(iOS)
 //
-//  ArrowsGame.swift — Flechazo en el iPhone (2026-11-30). Reglas: `ArrowsModel.swift`; tablero: `ArrowsBoard.swift`.
-//  Tablero 9×12. Cada choque suma 5 s; la pista (bombilla) señala una flecha libre y suma lo de siempre.
+//  ArrowsGame.swift — Flechazo en el iPhone. Reglas: `ArrowsModel.swift`; tablero: `ArrowsBoard.swift`.
+//  Desde 2026-12-01 es una partida sin fin: niveles cada vez más grandes y enrevesados (de 5×6 a 10×13) y
+//  3 vidas en total; cada choque quita una. Puntuación = niveles superados. Pista: una por nivel, gratis.
 //
 
 import SwiftUI
-import Combine
 
 struct ArrowsGame: View {
     @AppStorage(AppLanguage.storageKey) private var languageSelection = "system"
+    /// Nivel 1 de la partida: su id es el que guarda el progreso y su semilla da los niveles siguientes.
     let puzzle: ArrowPuzzle
     @ObservedObject private var progress = PuzzleProgress.shared
-    @State private var run: ArrowsRun
+    @State private var session: ArrowsSession
     @State private var flights: [ArrowFlight] = []
     @State private var hint: Int?
-    @State private var elapsed = 0
+    @State private var hintUsedLevel = 0
     @State private var finished = false
+    @State private var changingLevel = false
     @State private var result: PZResult?
     @State private var toast: PZToast?
 
-    static let crashPenalty = 5
-    private let tick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
-
     init(puzzle: ArrowPuzzle) {
         self.puzzle = puzzle
-        _run = State(initialValue: ArrowsRun(puzzle: puzzle))
+        _session = State(initialValue: ArrowsSession(seed: puzzle.seed, watch: false))
     }
+
+    private var run: ArrowsRun { session.run }
+    private var board: ArrowPuzzle { session.puzzle }
 
     var body: some View {
         let _ = languageSelection
         VStack(spacing: PZSpace.md) {
-            HStack {
+            HStack(alignment: .bottom) {
+                PZStat(label: AppLanguage.text("Nivel", "Level"), value: "\(session.level)")
+                Spacer()
                 PZStat(label: AppLanguage.text("Flechas", "Arrows"), value: "\(run.left)")
                 Spacer()
-                PZStat(label: AppLanguage.text("Choques", "Crashes"), value: "\(run.mistakes)")
-                Spacer()
-                PZStat(label: AppLanguage.text("Tiempo", "Time"), value: PuzzleTiming.clock(TimeInterval(elapsed)), alignment: .trailing)
+                VStack(alignment: .trailing, spacing: PZSpace.xxs) {
+                    Text(AppLanguage.text("Vidas", "Lives")).pzLabelStyle()
+                    ArrowsLives(lives: session.lives, size: 17).frame(height: 28)
+                }
             }
             .padding(.horizontal, PZSpace.xl)
 
             ArrowsBoard(run: run, flights: flights, hint: hint) { tap($0) }
+                .id(session.level)
+                .transition(.scale(scale: 0.92).combined(with: .opacity))
                 .padding(PZSpace.md)
                 .background {
                     RoundedRectangle(cornerRadius: 18)
@@ -50,17 +57,20 @@ struct ArrowsGame: View {
                 }
                 .padding(.horizontal, PZSpace.lg)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(PuzzleKind.arrows.title)
-                .accessibilityValue(AppLanguage.text("Quedan \(run.left) flechas", "\(run.left) arrows left"))
+                .accessibilityLabel(AppLanguage.text("\(PuzzleKind.arrows.title), nivel \(session.level)", "\(PuzzleKind.arrows.title), level \(session.level)"))
+                .accessibilityValue(AppLanguage.text("Quedan \(run.left) flechas y \(session.lives) vidas", "\(run.left) arrows and \(session.lives) lives left"))
                 .accessibilityActions {
                     // VoiceOver: una acción por flecha que queda (el dibujo no se puede recorrer casilla a casilla).
-                    ForEach(puzzle.arrows.indices.filter { !run.removed.contains($0) }, id: \.self) { i in
-                        Button(ArrowsBoard.describe(puzzle, i)) { tap(i) }
+                    ForEach(board.arrows.indices.filter { !run.removed.contains($0) }, id: \.self) { i in
+                        Button(ArrowsBoard.describe(board, i)) { tap(i) }
                     }
                 }
 
-            Text(AppLanguage.text("Toca una flecha: sale si su camino está libre", "Tap an arrow: it leaves if its path is clear"))
+            Text(AppLanguage.text("Toca una flecha: sale si su camino está libre. Cada choque, una vida.",
+                                  "Tap an arrow: it leaves if its path is clear. Each crash costs a life."))
                 .font(.footnote).foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, PZSpace.xl)
             Spacer(minLength: 0)
         }
         .padding(.top, PZSpace.md)
@@ -69,42 +79,45 @@ struct ArrowsGame: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button(AppLanguage.text("Reiniciar", "Restart"), systemImage: "arrow.clockwise") {
+                Button(AppLanguage.text("Empezar de nuevo", "Start over"), systemImage: "arrow.clockwise") {
                     progress.reset(puzzle.id)
-                    run = ArrowsRun(puzzle: puzzle)
-                    flights = []; hint = nil; elapsed = 0; finished = false; result = nil
+                    session = ArrowsSession(seed: puzzle.seed, watch: false)
+                    flights = []; hint = nil; hintUsedLevel = 0; finished = false; changingLevel = false; result = nil
                     pzHaptic()
                 }
-                .accessibilityHint(AppLanguage.text("Vuelve a poner todas las flechas y el tiempo a cero", "Put every arrow back and reset the time"))
+                .accessibilityHint(AppLanguage.text("Vuelve al nivel 1 con las 3 vidas", "Back to level 1 with 3 lives"))
             }
             ToolbarItem(placement: .topBarTrailing) {
-                PZHintButton(kind: .arrows, isAvailable: !finished, used: progress.hintsUsed(puzzle.id)) { showHint() }
+                let available = !finished && !changingLevel && hintUsedLevel != session.level
+                Button { showHint() } label: {
+                    Image(systemName: available ? "lightbulb.fill" : "lightbulb")
+                        .foregroundStyle(available ? PZ.arrows : PZColor.inkTertiary)
+                }
+                .disabled(!available)
+                .accessibilityLabel(AppLanguage.text("Pista", "Hint"))
+                .accessibilityHint(AppLanguage.text("Señala una flecha que puede salir. Una por nivel.", "Points out an arrow that can leave. One per level."))
             }
         }
         .pzRules(.arrows)
         .pzToast($toast)
         .onAppear {
-            elapsed = progress.elapsed(puzzle.id)
             finished = progress.isDone(puzzle.id)
-            run = ArrowsRun(puzzle: puzzle, saved: progress.found(puzzle.id))
+            session = ArrowsSession(seed: puzzle.seed, watch: false, saved: progress.found(puzzle.id))
             #if DEBUG
-            // NR_ARROWS_LEFT=n: deja n flechas (las últimas de la solución), para capturas.
+            // NR_ARROWS_LEVEL=n: salta al nivel n; NR_ARROWS_LEFT=n: deja n flechas. Para capturas.
+            if let n = Int(ProcessInfo.processInfo.environment["NR_ARROWS_LEVEL"] ?? ""), session.level == 1 { session.debugJump(to: n) }
             if let n = Int(ProcessInfo.processInfo.environment["NR_ARROWS_LEFT"] ?? ""), run.order.isEmpty {
-                for i in puzzle.solution.dropLast(n) { _ = run.tap(i) }
+                for i in board.solution.dropLast(n) { session.debugFree(i) }
             }
             #endif
-        }
-        .onReceive(tick) { _ in
-            guard !finished else { return }
-            elapsed += 1
-            if elapsed % 5 == 0 { progress.setElapsed(puzzle.id, elapsed) }
+            if session.over, !finished { finish() }
         }
         .sheet(item: $result) { PZResultSheet(result: $0) }
     }
 
     private func tap(_ i: Int) {
-        guard !finished else { return }
-        let outcome = run.tap(i)
+        guard !finished, !changingLevel else { return }
+        let outcome = session.tap(i)
         let now = Date()
         switch outcome {
         case .freed:
@@ -113,20 +126,22 @@ struct ArrowsGame: View {
             PZHaptics.tick()
         case .blocked(let by, let free):
             launch(ArrowFlight(arrow: i, kind: .bump(free: free, blocker: by), start: now))
-            elapsed += Self.crashPenalty
-            toast = PZToast(text: AppLanguage.text("¡Choque! +\(Self.crashPenalty) s", "Crash! +\(Self.crashPenalty) s"), kind: .error)
+            toast = PZToast(text: session.over
+                            ? AppLanguage.text("¡Choque! Sin vidas", "Crash! No lives left")
+                            : AppLanguage.text("¡Choque! Quedan \(session.lives)", "Crash! \(session.lives) left"),
+                            kind: .error)
             PZHaptics.error()
         case .none:
             return
         }
-        progress.setFound(puzzle.id, run.saved)
-        progress.setElapsed(puzzle.id, elapsed)
-        if run.solved { complete() }
+        progress.setFound(puzzle.id, session.saved)
+        if session.over { finish() }
+        else if run.solved { nextLevel() }
     }
 
     private func launch(_ f: ArrowFlight) {
         flights.append(f)
-        let id = f.id, wait = f.duration(puzzle)
+        let id = f.id, wait = f.duration(board)
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(wait))
             flights.removeAll { $0.id == id }
@@ -136,35 +151,50 @@ struct ArrowsGame: View {
     private func showHint() {
         guard let i = run.freeArrow() else { return }
         progress.addHint(puzzle.id)
-        elapsed += PZHintButton.penalty
-        progress.setElapsed(puzzle.id, elapsed)
+        hintUsedLevel = session.level
         hint = i
     }
 
-    private func complete() {
+    /// Nivel vacío: se ve salir la última flecha, aviso, y el siguiente tablero (más grande).
+    private func nextLevel() {
+        changingLevel = true
+        let done = session.level
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(0.6))
+            PZHaptics.success()
+            toast = PZToast(text: AppLanguage.text("Nivel \(done) superado", "Level \(done) cleared"), kind: .success)
+            try? await Task.sleep(for: .seconds(0.5))
+            withAnimation(.spring(duration: 0.4)) {
+                session.advance()
+                flights = []
+                hint = nil
+            }
+            progress.setFound(puzzle.id, session.saved)
+            changingLevel = false
+        }
+    }
+
+    private func finish() {
         finished = true
-        let avg = PuzzleTiming.average(kind: .arrows, itemCount: puzzle.arrows.count)
-        progress.setElapsed(puzzle.id, elapsed)
-        progress.recordTime(TimeInterval(elapsed), kind: .arrows, puzzleID: puzzle.id)
+        let cleared = session.cleared, reached = session.level
+        let record = ArrowsRecord.note(cleared, watch: false)
+        let best = ArrowsRecord.best(watch: false)
         progress.markDone(puzzle.id)
         progress.noteDayIfComplete()
-        let mistakes = run.mistakes
         Task { @MainActor in
-            // Que se vea salir la última flecha antes de la hoja de resultado.
-            try? await Task.sleep(for: .seconds(0.7))
-            PZHaptics.success()
+            // Que se vea el choque antes de la hoja de resultado.
+            try? await Task.sleep(for: .seconds(0.8))
             result = PZResult(
                 kind: .arrows,
-                didWin: true,
-                headline: mistakes == 0 ? AppLanguage.text("¡Sin un choque!", "Not a single crash!") : AppLanguage.text("¡Tablero limpio!", "Board cleared!"),
-                detail: PuzzleTiming.comparison(elapsed: TimeInterval(elapsed), average: avg.seconds, personal: avg.personal, kind: .arrows),
+                didWin: cleared > 0,
+                headline: record && cleared > 0 ? AppLanguage.text("¡Récord! \(cleared) niveles", "New best! \(cleared) levels")
+                                                : AppLanguage.text("Sin vidas en el nivel \(reached)", "Out of lives on level \(reached)"),
+                detail: AppLanguage.text("Cada nivel es más grande y enrevesado que el anterior.", "Each level is bigger and trickier than the last."),
                 metrics: [
-                    (AppLanguage.text("Flechas", "Arrows"), "\(puzzle.arrows.count)"),
-                    (AppLanguage.text("Choques", "Crashes"), "\(mistakes)"),
-                    (AppLanguage.text("Tiempo", "Time"), PuzzleTiming.clock(TimeInterval(elapsed)))
+                    (AppLanguage.text("Superados", "Cleared"), "\(cleared)"),
+                    (AppLanguage.text("Récord", "Best"), "\(best)")
                 ],
-                shareText: AppLanguage.text("Flechazo · \(puzzle.arrows.count) flechas · \(mistakes) choques · \(PuzzleTiming.clock(TimeInterval(elapsed)))",
-                                            "Fly Out · \(puzzle.arrows.count) arrows · \(mistakes) crashes · \(PuzzleTiming.clock(TimeInterval(elapsed)))"))
+                shareText: AppLanguage.text("Flechazo · \(cleared) niveles superados", "Fly Out · \(cleared) levels cleared"))
         }
     }
 }

@@ -31,6 +31,8 @@ struct ArrowPuzzle: Identifiable, Sendable {
     }
 
     let id: String
+    /// Semilla con la que se generó (la partida sin fin saca de ella los niveles siguientes).
+    let seed: UInt64
     let rows: Int, cols: Int
     let arrows: [Arrow]
     /// Orden de colocación invertido: una solución (se usa para la pista y los tests).
@@ -69,8 +71,31 @@ struct ArrowPuzzle: Identifiable, Sendable {
         !removed.contains(i) && blocker(of: i, removed: removed, map: map) == nil
     }
 
+    /// Rondas para vaciar el tablero sacando a la vez todas las libres en cada ronda. Cuantas más,
+    /// más cadenas de «esta tapa a esa» hay que leer: es la medida de dificultad de la partida sin fin.
+    func depth() -> Int {
+        let map = occupancy()
+        var removed = Set<Int>(), rounds = 0
+        while removed.count < arrows.count {
+            let free = arrows.indices.filter { isFree($0, removed: removed, map: map) }
+            guard !free.isEmpty else { return Int.max }
+            removed.formUnion(free)
+            rounds += 1
+        }
+        return rounds
+    }
+
+    /// Parte de las flechas que salen a la primera.
+    func freeAtStart() -> Double {
+        guard !arrows.isEmpty else { return 0 }
+        let map = occupancy()
+        return Double(arrows.indices.filter { isFree($0, removed: [], map: map) }.count) / Double(arrows.count)
+    }
+
     /// `rows`×`cols`, flechas de 2…`maxLen` casillas. `fill` = parte del tablero que se intenta cubrir.
-    static func generate(seed: UInt64, rows: Int, cols: Int, maxLen: Int = 5, fill: Double = 0.93, idPrefix: String = "arrows-") -> ArrowPuzzle {
+    /// `edge` (0…1) = cuánto se evita que la punta quede cerca del borde mirando fuera (más = más difícil).
+    static func generate(seed: UInt64, rows: Int, cols: Int, maxLen: Int = 5, fill: Double = 0.93, edge: Double = 0,
+                         idPrefix: String = "arrows-", idSuffix: String = "") -> ArrowPuzzle {
         var rng = SeededGenerator(seed: seed)
         var owner = Array(repeating: Array(repeating: -1, count: cols), count: rows)
         var placed: [(cells: [GridCell], dir: Dir)] = []
@@ -95,8 +120,11 @@ struct ArrowPuzzle: Identifiable, Sendable {
             let dirs = rng.shuffled(Dir.allCases).sorted { reach($0) + rng.int(3) > reach($1) }
             for dir in dirs {
                 // Punta pegada al borde mirando fuera = sale a la primera y no tiene gracia: casi nunca.
-                if reach(dir) == 0, rng.int(10) < 8 { continue }
-                if reach(dir) == 1, rng.int(10) < 5 { continue }
+                // `edge` endurece esto en los niveles altos (y evita también la punta a dos del borde).
+                let r = reach(dir)
+                if r == 0, rng.int(100) < 80 + Int(18 * edge) { continue }
+                if r == 1, rng.int(100) < 50 + Int(40 * edge) { continue }
+                if r == 2, edge > 0, rng.int(100) < Int(50 * edge) { continue }
                 // Camino libre hasta el borde.
                 var ray: Set<GridCell> = []
                 var c = GridCell(row: head.row + dir.dr, col: head.col + dir.dc)
@@ -148,9 +176,108 @@ struct ArrowPuzzle: Identifiable, Sendable {
             tints[i] = (0..<Self.tints).map { ($0 + start) % Self.tints }.first { !used.contains($0) } ?? start
         }
         let arrows = placed.enumerated().map { Arrow(cells: $0.element.cells, dir: $0.element.dir, tint: tints[$0.offset]) }
-        return ArrowPuzzle(id: idPrefix + "\(seed)", rows: rows, cols: cols, arrows: arrows,
+        return ArrowPuzzle(id: idPrefix + "\(seed)" + idSuffix, seed: seed, rows: rows, cols: cols, arrows: arrows,
                            solution: Array(arrows.indices.reversed()))
     }
+}
+
+/// Partida sin fin (desde 2026-12-01, pedido de Josu: «más complejo, e infinito, hasta que el usuario haga 3
+/// fallos»). Niveles cada vez más grandes y enrevesados, todos sacados de la semilla de la partida (el diario es
+/// el mismo para todos); 3 choques en total y se acaba. Puntuación = niveles superados.
+enum ArrowsEndless {
+    static let lives = 3
+
+    /// Tamaño del nivel `level` (desde 1). iPhone: de 5×6 a 10×13; reloj: de 4×4 a 6×6 (más no se puede tocar).
+    static func shape(level: Int, watch: Bool) -> (rows: Int, cols: Int, maxLen: Int) {
+        let l = max(1, level)
+        if watch {
+            let steps: [(Int, Int, Int)] = [(4, 4, 3), (5, 5, 4), (5, 5, 4), (6, 6, 5)]
+            return steps[min(l, steps.count) - 1]
+        }
+        let steps: [(Int, Int, Int)] = [(6, 5, 4), (7, 6, 5), (8, 6, 5), (9, 7, 6), (10, 7, 6), (11, 8, 7), (12, 9, 8), (12, 9, 8), (13, 10, 8)]
+        return steps[min(l, steps.count) - 1]
+    }
+
+    /// Cuánto se evita el borde (0…1): sube con el nivel y llega al máximo en el 12.
+    static func edge(level: Int) -> Double { min(1, Double(max(0, level - 1)) / 11) }
+
+    /// De cuántos tableros candidatos se elige el más enrevesado (más rondas, menos libres al empezar).
+    static func candidates(level: Int, watch: Bool) -> Int { min(watch ? 6 : 5, 1 + max(0, level - 1) / 2) }
+
+    /// El tablero del nivel `level` de la partida con semilla `seed`. El nivel 1 lleva el id de la partida
+    /// (`arrows-<seed>`, el que guarda el progreso); los siguientes, `-L<n>`.
+    static func board(level: Int, seed: UInt64, watch: Bool) -> ArrowPuzzle {
+        let (rows, cols, maxLen) = shape(level: level, watch: watch)
+        let prefix = watch ? "w-arrows-" : "arrows-"
+        var best: ArrowPuzzle?
+        var bestScore = (Int.min, Double.infinity)
+        for k in 0..<candidates(level: level, watch: watch) {
+            // Semilla propia de cada nivel y candidato; el id sigue siendo el de la partida.
+            let s = level == 1 && k == 0 ? seed : seed &+ UInt64(level) &* 0x9E37_79B9_7F4A_7C15 &+ UInt64(k) &* 0xBF58_476D_1CE4_E5B9
+            let p = ArrowPuzzle.generate(seed: s, rows: rows, cols: cols, maxLen: maxLen, edge: edge(level: level), idPrefix: prefix)
+            let score = (p.depth(), p.freeAtStart())
+            if score.0 > bestScore.0 || (score.0 == bestScore.0 && score.1 < bestScore.1) { best = p; bestScore = score }
+        }
+        let p = best!
+        return ArrowPuzzle(id: prefix + "\(seed)" + (level == 1 ? "" : "-L\(level)"), seed: seed, rows: p.rows, cols: p.cols,
+                           arrows: p.arrows, solution: p.solution)
+    }
+}
+
+/// Estado de una partida sin fin. Se guarda en `PuzzleProgress.found` del id de la partida como
+/// `["L<nivel>", "c<choques>", índices de las flechas que han salido en este nivel…]`.
+struct ArrowsSession: Sendable {
+    let seed: UInt64
+    let watch: Bool
+    private(set) var level: Int
+    private(set) var crashes: Int
+    private(set) var run: ArrowsRun
+
+    init(seed: UInt64, watch: Bool, saved: [String] = []) {
+        self.seed = seed
+        self.watch = watch
+        let lvl = saved.first { $0.hasPrefix("L") }.flatMap { Int($0.dropFirst()) } ?? 1
+        level = max(1, lvl)
+        crashes = min(ArrowsEndless.lives, saved.first { $0.hasPrefix("c") }.flatMap { Int($0.dropFirst()) } ?? 0)
+        // Partidas guardadas con el formato de antes (un solo tablero, sin «L»): se empieza de cero.
+        let current = saved.first?.hasPrefix("L") == true ? saved.filter { Int($0) != nil } : []
+        run = ArrowsRun(puzzle: ArrowsEndless.board(level: level, seed: seed, watch: watch), saved: current)
+    }
+
+    /// Nivel guardado, sin generar el tablero (para el subtítulo del hub).
+    static func level(fromSaved saved: [String]) -> Int? {
+        saved.first { $0.hasPrefix("L") }.flatMap { Int($0.dropFirst()) }
+    }
+
+    var saved: [String] { ["L\(level)", "c\(crashes)"] + run.order.map(String.init) }
+    var lives: Int { max(0, ArrowsEndless.lives - crashes) }
+    var over: Bool { lives == 0 }
+    /// Niveles superados (la puntuación).
+    var cleared: Int { run.solved ? level : level - 1 }
+    var puzzle: ArrowPuzzle { run.puzzle }
+
+    mutating func tap(_ i: Int) -> ArrowsRun.Outcome {
+        guard !over, !run.solved else { return .none }
+        let out = run.tap(i)
+        if case .blocked = out { crashes += 1 }
+        return out
+    }
+
+    /// Tras vaciar el tablero: el nivel siguiente.
+    mutating func advance() {
+        guard run.solved, !over else { return }
+        level += 1
+        run = ArrowsRun(puzzle: ArrowsEndless.board(level: level, seed: seed, watch: watch))
+    }
+
+    #if DEBUG
+    /// Para capturas: saltar a un nivel.
+    mutating func debugJump(to n: Int) {
+        level = max(1, n)
+        run = ArrowsRun(puzzle: ArrowsEndless.board(level: level, seed: seed, watch: watch))
+    }
+    mutating func debugFree(_ i: Int) { _ = run.tap(i) }
+    #endif
 }
 
 /// Partida en curso, sin UI: qué flechas han salido y cuántos choques. Se guarda como lista de

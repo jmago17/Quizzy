@@ -636,3 +636,31 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
 - 2026-11-30 — **Build 75 en TestFlight público** (workflow externo, `5bf527e`, con Kuizzy completo): añadido a «Internal» y
   «Público» con `--submit`; `APPROVED` e `IN_BETA_TESTING` externo al momento (misma versión 0.1.1 ya aprobada). Los testers
   externos ya ven candados; la compra en sandbox depende del acuerdo de apps de pago (sin comprobar).
+- 2026-12-01 — Notas «Qué probar» (ES/EN) puestas en el build 75 (`asc builds test-notes update`): qué es gratis, qué
+  desbloquea Kuizzy completo, probar compra (sandbox, no cobra), candados fuera en iPhone y reloj, «Restaurar compras».
+- 2026-12-01 — **Distribución: solo EE. UU. y países de habla hispana** (dicho por Josu). El IAP `6840964474` pasado de 175
+  territorios a 19: USA, ESP, MEX, ARG, COL, CHL, PER, VEN, ECU, GTM, BOL, DOM, HND, PRY, SLV, NIC, CRI, PAN, URY; sin
+  territorios nuevos automáticos (Cuba y Guinea Ecuatorial no están en la App Store; Puerto Rico va dentro de USA).
+  **La app aún no tiene disponibilidad configurada** en ASC (`asc pricing availability view` → «no availability
+  configured»): hay que crearla con esos mismos 19 antes de enviar a la App Store.
+- 2026-12-01 — **Flechazo sin fin** (pedido de Josu: «más complejo, e infinito, niveles infinitos, hasta que el usuario haga
+  3 fallos»). El diario (y «Jugar otro») es ahora una partida sin fin: niveles cada vez más grandes y enrevesados, todos
+  sacados de la semilla de la partida (el diario es igual para todos); 3 vidas para toda la partida, cada choque quita una
+  (ya no suma tiempo). Puntuación = niveles superados; récord por dispositivo (`arrows.endless.best[.watch]` en
+  `PuzzleProgress.defaults`). Se marca hecho al perder la última vida. Sin reloj ni `recordTime` (el tiempo ya no compara).
+  - Modelo (`ArrowsModel.swift`): `ArrowsEndless` (tamaños: iPhone 5×6 → 10×13 en el nivel 9; reloj 4×4 → 6×6 en el 4;
+    `edge` 0→1 hasta el nivel 12 evita puntas cerca del borde; se elige entre hasta 5 (iPhone) / 6 (reloj) candidatos el
+    de más rondas y menos libres), `ArrowsSession` (nivel, choques, flechas fuera del nivel actual; se guarda en `found`
+    como `["L<n>", "c<k>", índices…]`; el formato antiguo sin «L» empieza de cero). `ArrowPuzzle.seed`, `depth()`
+    (rondas sacando todas las libres a la vez) y `freeAtStart()`. Id del nivel 1 = el de siempre (`arrows-<seed>`,
+    `w-arrows-<seed>`); los demás `-L<n>` (no se guardan por separado).
+  - Medido (40 partidas): rondas iPhone 3,4 (N1) → 7,5 (N9+), libres al empezar 40 % → 22 %; reloj 2,6 → 5,3,
+    47 % → 21 %. Generar un nivel: ≤ 43 ms en el Mac con -O (sin medir en iPhone/reloj reales).
+  - Pista: una por nivel, sin coste (antes +2 min). Ganchos DEBUG nuevos: `NR_ARROWS_LEVEL=n` (además de `NR_ARROWS_LEFT`).
+    Ojo: `NR_GAME` abre el juego cuando acaba de generar todos los diarios (~20 s en simulador).
+  - Hub: subtítulo «Sin fin · 3 vidas», «En curso · nivel N», «Hecho · récord N niveles». Reglas y descripción nuevas.
+  - `Tests/Arrows/run.py`: 26 comprobaciones (14 nuevas: niveles 1…14 se vacían, ids, la dificultad sube, tiempo de
+    generación, sesión guardar/recuperar/3 choques/formato antiguo).
+  - Verificado: tests (todos), builds iOS y reloj, capturas en iPhone 18 Pro del nivel 1 (5×6, 10 flechas) y del 10
+    (10×13, 29 flechas). **Sin verificar:** nada tocando: ni el paso de nivel en marcha (aviso, animación), ni perder las
+    3 vidas y la hoja de resultado, ni el reloj (no hay simulador de reloj; solo compila), ni VoiceOver.

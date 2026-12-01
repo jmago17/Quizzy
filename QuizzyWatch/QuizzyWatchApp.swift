@@ -223,9 +223,9 @@ final class WatchHub: ObservableObject {
 
     /// Laberinto del reloj: 8×10 (el del iPhone es 12×16, ilegible en la muñeca). Id propio («w-»)
     /// para no confundirse nunca con el del iPhone.
-    /// Flechazo del reloj: 6×6 (el del iPhone es 9×12; 6×7 dejaba casillas de 20 pt) y flechas de hasta 5 casillas (8 en el iPhone). Id propio («w-»).
+    /// Flechazo del reloj: partida sin fin de 4×4 a 6×6 (6×7 dejaba casillas de 20 pt). Esto es su nivel 1; id propio («w-»).
     static func watchArrows(seed: UInt64) -> ArrowPuzzle {
-        ArrowPuzzle.generate(seed: seed, rows: 6, cols: 6, maxLen: 5, idPrefix: "w-arrows-")
+        ArrowsEndless.board(level: 1, seed: seed, watch: true)
     }
 
     static func watchMaze(seed: UInt64) -> MazePuzzle {
