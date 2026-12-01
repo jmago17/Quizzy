@@ -674,3 +674,24 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   - `Tests/Leaks/run.py`: 32 comprobaciones (clic k → puesto k, arrastre, histéresis, 24 min de piloto: 0 y 3 gotas perdidas).
   - Verificado: tests y build iOS con el reloj embebido. **Sin verificar:** en el reloj real, que un clic por puesto se sienta
     bien (si cuesta demasiado girar, la alternativa es menos detentes por vuelta, no volver a continuo) y la dificultad.
+- 2026-12-01 — **Versión 1.0 preparada para revisión en la App Store (SIN enviar).** Pedido de Josu: «prepararlo todo para mandar
+  la app a review».
+  - `MARKETING_VERSION` 0.1.1 → **1.0** (la ficha de ASC es 1.0 y la build tiene que coincidir). Build **80** (workflow
+    «External TestFlight Build», `52d859a`, VALID) asociada a la versión 1.0. Lleva también el arreglo de Goteras.
+  - Puesto por API (`asc`): categoría Juegos › Puzle + Palabras; derechos «sin contenido de terceros»; copyright «2026 Marome
+    Apps» (decisión de Josu); edad: todo NONE salvo violencia de dibujos INFREQUENT_OR_MILD (Escuadrón dispara, misterios de
+    asesinatos); precio gratis (base ESP); disponibilidad en los 19 territorios del 01/12, sin territorios nuevos; lanzamiento
+    MANUAL; locales es-ES y **en-US nuevo**: descripción, palabras clave, subtítulo, texto promocional, URLs; datos de revisión
+    (contacto copiado del de TestFlight, sin cuenta demo, notas en inglés explicando gratis/IAP). `asc validate`: 0 errores.
+  - URLs: `https://kuizzy-web.pages.dev/{support,privacy}` y `/en/...`. Las páginas están en `~/Developer/app-sites/kuizzy`
+    (ES/EN, «no recogemos datos»), **sin publicar**: wrangler sin sesión. Hasta que se publiquen, las URLs dan error.
+  - Capturas (solo es-ES; en-US usa las del idioma principal): iPhone 6,9" (7), iPad 13" (7), Watch Ultra (5), sacadas en
+    simuladores temporales (borrados) con `NR_PASS=1`, las reglas marcadas como vistas (`nr.seenRules.<juego>`) y los ganchos
+    `NR_GAME`/`NR_DEMO`/`QW_GAME`/`QW_DEMO`. JPEG: ASC rechaza PNG con canal alfa. Ojo: con `NR_DEMO`/`QW_DEMO` Escuadrón muere
+    en ~15 s; capturar a los ~10 s.
+  - **Error mío corregido antes de subir:** la descripción ES nombraba «10 en 60», «Cifras» y «Escalera de palabras», que no
+    están en el catálogo (12 juegos; en inglés no está Trocitos).
+  - **Falta, a mano en App Store Connect:** (1) Privacidad de la app → «No recogemos datos» y publicar (la API no puede);
+    (2) en la versión 1.0, «Compras dentro de la app» → añadir «Kuizzy completo» (primera IAP: va con la versión); (3) comprobar
+    el acuerdo de apps de pago; (4) publicar la web; (5) enviar a revisión.
+
