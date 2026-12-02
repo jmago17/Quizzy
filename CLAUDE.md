@@ -684,7 +684,9 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     MANUAL; locales es-ES y **en-US nuevo**: descripción, palabras clave, subtítulo, texto promocional, URLs; datos de revisión
     (contacto copiado del de TestFlight, sin cuenta demo, notas en inglés explicando gratis/IAP). `asc validate`: 0 errores.
   - URLs: `https://kuizzy-web.pages.dev/{support,privacy}` y `/en/...`. Las páginas están en `~/Developer/app-sites/kuizzy`
-    (ES/EN, «no recogemos datos»), **sin publicar**: wrangler sin sesión. Hasta que se publiquen, las URLs dan error.
+    (ES/EN, «no recogemos datos»). **Publicadas el 2026-12-02** en el proyecto Pages `kuizzy-web` (creado con `--force`: sin él,
+    wrangler 4.161 delega en Workers y falla); las 7 rutas dan 200. Volver a publicar: `wrangler pages deploy kuizzy
+    --project-name kuizzy-web --branch main` desde `app-sites` (sin `--force`).
   - Capturas (solo es-ES; en-US usa las del idioma principal): iPhone 6,9" (7), iPad 13" (7), Watch Ultra (5), sacadas en
     simuladores temporales (borrados) con `NR_PASS=1`, las reglas marcadas como vistas (`nr.seenRules.<juego>`) y los ganchos
     `NR_GAME`/`NR_DEMO`/`QW_GAME`/`QW_DEMO`. JPEG: ASC rechaza PNG con canal alfa. Ojo: con `NR_DEMO`/`QW_DEMO` Escuadrón muere
@@ -693,5 +695,5 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     están en el catálogo (12 juegos; en inglés no está Trocitos).
   - **Falta, a mano en App Store Connect:** (1) Privacidad de la app → «No recogemos datos» y publicar (la API no puede);
     (2) en la versión 1.0, «Compras dentro de la app» → añadir «Kuizzy completo» (primera IAP: va con la versión); (3) comprobar
-    el acuerdo de apps de pago; (4) publicar la web; (5) enviar a revisión.
+    el acuerdo de apps de pago; (4) enviar a revisión.
 
