@@ -703,4 +703,16 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     como elemento del envío. Ya estaba en un borrador previo (`5bca…`, no creado por mí; tipo de elemento 17 = inAppPurchaseVersions,
     se ve decodificando en base64 el id del elemento) y por eso `asc iap versions submit` daba «only Prepare for Submission»;
     la solución fue meter la versión de la app en ESE borrador y enviarlo. Quedó un borrador vacío mío (`8c54ae4a…`), sin uso.
+- 2026-12-02 — **Palabro (reloj): teclado propio con las letras coloreadas.** Josu: «es muy difícil jugar porque en el teclado no te
+  marca qué letras ya se han usado». El teclado era el del sistema (campo de texto), que no se puede colorear; solo había una línea
+  «Fuera: …» que desaparecía al abrirlo. Ahora: teclado alfabético en la propia pantalla, 7 por fila (ES con Ñ; EN sin ella), cada
+  letra con lo mejor que se sabe (verde > ámbar > gris apagado = no está), borrar y «Probar» (verde con 5 letras). Encima, una tira
+  con lo que se va escribiendo (con el teclado a la vista la rejilla queda arriba; se sube con la Corona) y la fila actual de la
+  rejilla también lo muestra. Al abrir y tras cada intento la vista se coloca en la tira. La entrada del sistema queda debajo
+  como alternativa («Dictar o escribir»). Una palabra que no vale ya no borra lo escrito.
+  - Gancho DEBUG nuevo: `QW_WORDLE_GUESSES=CASAS,PERRO` (intentos hechos) y `QW_WORDLE_TYPED=TR` (lo escrito), con `QW_GAME=wordle`.
+  - Verificado en Watch Series 12 de 42 y 46 mm temporales (borrados): capturas con 3 intentos y 2 letras; tras dos ajustes (en
+    42 mm «Probar» quedaba cortado; luego la tira quedaba bajo la barra) cabe todo sin desplazar. Builds del reloj e iOS.
+    **Sin verificar:** pulsar teclas (simulador sin toque), si las teclas de ~26 pt se aciertan bien con el dedo en el reloj
+    real, la versión inglesa en captura y VoiceOver.
 

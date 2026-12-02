@@ -1,7 +1,10 @@
 //
 //  WatchPalabroView.swift — Quizzy Watch
-//  Palabro (5 letras, 6 intentos). La palabra se escribe con la entrada de texto del reloj
-//  (teclado, garabato o dictado); las reglas son las del iPhone (`WordlePuzzle.evaluate`).
+//  Palabro (5 letras, 6 intentos). Las reglas son las del iPhone (`WordlePuzzle.evaluate`).
+//  Desde 2026-12-02 se escribe con un teclado PROPIO con las letras coloreadas (verde, ámbar, gris =
+//  descartada), como el del iPhone: Josu, «es muy difícil jugar porque el teclado no te marca qué letras
+//  ya se han usado». El teclado del sistema no se puede colorear; queda debajo como alternativa (dictado
+//  o garabato). Orden alfabético, 7 por fila (cabe en 41 mm); en español con Ñ.
 //  Intentos guardados en `PuzzleProgress.found(id)`, igual que en el iPhone.
 //
 
@@ -14,6 +17,7 @@ struct WatchPalabroView: View {
     @ObservedObject private var progress = PuzzleProgress.shared
     @State private var guesses: [String] = []
     @State private var input = ""
+    @State private var typed = ""
     @State private var elapsed = 0
     @State private var notice: WNotice?
     @State private var loaded = false
@@ -27,16 +31,8 @@ struct WatchPalabroView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(spacing: 6) {
-                    // Entrada arriba: en la muñeca es lo primero que se toca; la rejilla va debajo.
-                    if !finished {
-                        TextField(AppLanguage.text("Escribe 5 letras", "Type 5 letters"), text: $input)
-                            .textInputAutocapitalization(.characters)
-                            .autocorrectionDisabled()
-                            .onSubmit(submit)
-                            .id("input")
-                    }
-                    WNoticeText(notice: $notice)
                     grid
+                    WNoticeText(notice: $notice)
                     if finished {
                         WResultPanel(kind: .wordle, won: won,
                                      headline: won ? AppLanguage.text("¡Acertaste!", "Solved!") : puzzle.answer,
@@ -45,12 +41,25 @@ struct WatchPalabroView: View {
                                         : AppLanguage.text("Era la palabra", "That was the word"),
                                      onAnother: onAnother)
                     } else {
-                        keyHints
+                        // Lo que se va escribiendo, pegado al teclado: con el teclado a la vista la rejilla
+                        // queda arriba (se sube con la Corona) y sin esto no se vería la palabra.
+                        typedStrip.id("keys")
+                        keyboard
+                        // Alternativa: dictado o garabato con la entrada del sistema.
+                        TextField(AppLanguage.text("Dictar o escribir", "Dictate or scribble"), text: $input)
+                            .textInputAutocapitalization(.characters)
+                            .autocorrectionDisabled()
+                            .onSubmit { submit(input); input = "" }
+                            .font(.caption2)
                     }
                 }
                 .padding(.horizontal, 2)
             }
-            .onChange(of: guesses.count) { _, _ in withAnimation { proxy.scrollTo("input", anchor: .top) } }
+            .onChange(of: guesses.count) { _, _ in withAnimation { proxy.scrollTo("keys", anchor: .top) } }
+            .task {
+                try? await Task.sleep(for: .milliseconds(150))
+                proxy.scrollTo("keys", anchor: .top)
+            }
         }
         .navigationTitle("Palabro")
         .wClock(puzzle.id, running: !finished, elapsed: $elapsed)
@@ -59,6 +68,12 @@ struct WatchPalabroView: View {
             loaded = true
             guesses = progress.found(puzzle.id).filter { $0.count == 5 }
             elapsed = progress.elapsed(puzzle.id)
+            #if DEBUG
+            // Capturas: QW_WORDLE_GUESSES=CASAS,PERRO intentos ya hechos; QW_WORDLE_TYPED=LO lo que va escrito.
+            let env = ProcessInfo.processInfo.environment
+            if guesses.isEmpty, let g = env["QW_WORDLE_GUESSES"] { guesses = g.split(separator: ",").map(String.init) }
+            if let t = env["QW_WORDLE_TYPED"] { typed = t }
+            #endif
         }
     }
 
@@ -66,7 +81,7 @@ struct WatchPalabroView: View {
         VStack(spacing: 3) {
             ForEach(0..<Self.rows, id: \.self) { row in
                 HStack(spacing: 3) {
-                    let word = row < guesses.count ? guesses[row] : ""
+                    let word = row < guesses.count ? guesses[row] : (row == guesses.count && !finished ? typed : "")
                     let marks = row < guesses.count ? WordlePuzzle.evaluate(word, answer: puzzle.answer) : []
                     ForEach(0..<5, id: \.self) { col in
                         let letter = col < word.count ? String(Array(word)[col]) : ""
@@ -82,17 +97,93 @@ struct WatchPalabroView: View {
         }
     }
 
-    /// Letras ya descartadas: en el reloj no cabe el teclado de colores, así que se resumen aquí.
-    private var keyHints: some View {
-        let absent = Set(guesses.flatMap { g in
-            zip(g, WordlePuzzle.evaluate(g, answer: puzzle.answer)).compactMap { $0.1 == .absent ? $0.0 : nil }
-        }).subtracting(Set(puzzle.answer))
-        return Group {
-            if !absent.isEmpty {
-                Text(AppLanguage.text("Fuera: ", "Out: ") + String(absent.sorted()))
-                    .font(.caption2).foregroundStyle(WTheme.inkSecondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+    /// Lo mejor que se sabe de cada letra: bien > en otro sitio > no está. Sin entrada = sin probar.
+    private var letterStates: [Character: LetterResult] {
+        var states: [Character: LetterResult] = [:]
+        func rank(_ r: LetterResult) -> Int { r == .correct ? 2 : (r == .present ? 1 : 0) }
+        for g in guesses {
+            for (letter, mark) in zip(g, WordlePuzzle.evaluate(g, answer: puzzle.answer)) {
+                if let old = states[letter], rank(old) >= rank(mark) { continue }
+                states[letter] = mark
             }
+        }
+        return states
+    }
+
+    private var typedStrip: some View {
+        HStack(spacing: 3) {
+            ForEach(0..<5, id: \.self) { i in
+                let letter = i < typed.count ? String(Array(typed)[i]) : ""
+                Text(letter).font(.system(size: 15, weight: .heavy, design: .rounded))
+                    .frame(maxWidth: .infinity, minHeight: 20)
+                    .overlay(alignment: .bottom) {
+                        Capsule().fill(i == typed.count ? WTheme.ink : WTheme.inkSecondary.opacity(0.4)).frame(height: 2)
+                    }
+            }
+        }
+        .padding(.horizontal, 6)
+        .padding(.top, 10)   // bajo la hora y el botón de volver
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(typed.isEmpty ? AppLanguage.text("Sin letras", "No letters") : typed)
+    }
+
+    private var keyRows: [[String]] {
+        let letters = (english ? "ABCDEFGHIJKLMNOPQRSTUVWXYZ" : "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ").map(String.init)
+        var rows = stride(from: 0, to: letters.count, by: 7).map { Array(letters[$0..<min($0 + 7, letters.count)]) }
+        rows[rows.count - 1].append("⌫")
+        return rows
+    }
+
+    private var keyboard: some View {
+        let states = letterStates
+        return VStack(spacing: 2) {
+            ForEach(keyRows, id: \.self) { row in
+                HStack(spacing: 2) {
+                    ForEach(row, id: \.self) { key in
+                        if key == "⌫" {
+                            Button { if !typed.isEmpty { typed.removeLast(); WHaptics.tick() } } label: {
+                                Image(systemName: "delete.left").font(.system(size: 12, weight: .bold))
+                                    .frame(maxWidth: .infinity, minHeight: 22)
+                                    .background(WTheme.surface, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(AppLanguage.text("Borrar", "Delete"))
+                        } else {
+                            letterKey(key, state: states[Character(key)])
+                        }
+                    }
+                }
+            }
+            Button { submit(typed) } label: {
+                Text(AppLanguage.text("Probar", "Enter")).font(.system(size: 14, weight: .bold, design: .rounded))
+                    .frame(maxWidth: .infinity, minHeight: 26)
+                    .background(typed.count == 5 ? WTheme.wCorrect : WTheme.surface, in: Capsule())
+                    .foregroundStyle(typed.count == 5 ? Color.white : WTheme.inkSecondary)
+            }
+            .buttonStyle(.plain)
+            .padding(.top, 2)
+        }
+    }
+
+    private func letterKey(_ key: String, state: LetterResult?) -> some View {
+        Button {
+            guard typed.count < 5 else { WHaptics.warning(); return }
+            typed.append(key); WHaptics.tick()
+        } label: {
+            Text(key).font(.system(size: 14, weight: .bold, design: .rounded))
+                .frame(maxWidth: .infinity, minHeight: 22)
+                .foregroundStyle(state == .absent ? WTheme.ink.opacity(0.35) : WTheme.ink)
+                .background(state.map(color) ?? WTheme.fill, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(key + (state.map { ", " + stateLabel($0) } ?? ""))
+    }
+
+    private func stateLabel(_ r: LetterResult) -> String {
+        switch r {
+        case .correct: return AppLanguage.text("bien", "correct")
+        case .present: return AppLanguage.text("en otro sitio", "elsewhere")
+        case .absent: return AppLanguage.text("no está", "absent")
         }
     }
 
@@ -127,9 +218,8 @@ struct WatchPalabroView: View {
         })
     }
 
-    private func submit() {
-        let word = Self.normalize(input)
-        input = ""
+    private func submit(_ raw: String) {
+        let word = Self.normalize(raw)
         guard !finished else { return }
         guard word.count == 5 else {
             notice = WNotice(text: AppLanguage.text("Tienen que ser 5 letras", "It must be 5 letters"), kind: .error)
@@ -143,6 +233,7 @@ struct WatchPalabroView: View {
             notice = WNotice(text: AppLanguage.text("Ya la probaste", "Already tried"), kind: .info)
             WHaptics.warning(); return
         }
+        typed = ""
         withAnimation(.snappy) { guesses.append(word) }
         progress.setFound(puzzle.id, guesses)
         if finished {
