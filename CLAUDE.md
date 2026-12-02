@@ -696,4 +696,11 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   - **Falta, a mano en App Store Connect:** (1) Privacidad de la app → «No recogemos datos» y publicar (la API no puede);
     (2) ~~añadir la IAP en la página de la versión~~: Josu no ve esa sección (2026-12-02). Con el modelo de IAP por versiones, la IAP va como un elemento más del envío: `asc review submissions-create`, añadir la versión 1.0, `asc iap versions submit --version-id fc536d30-8cd1-4f40-b866-1d3f5a231666 --submission <id> --confirm` (IAP v1, READY_FOR_REVIEW) y `asc review submissions-submit`; (3) comprobar
     el acuerdo de apps de pago; (4) enviar a revisión.
+- 2026-12-02 — **Versión 1.0 + IAP «Kuizzy completo» ENVIADAS a revisión** (07:41 UTC, envío `5bca3f2f-1609-4cf3-a3f7-d5a72d372a16`,
+  `WAITING_FOR_REVIEW`; versión 1.0 con build 80 e IAP v1 en `WAITING_FOR_REVIEW`). Lanzamiento MANUAL: aprobada no sale sola.
+  - Tropiezos, para no repetirlos: (1) Apple rechazó la versión hasta que Josu pulsó **Publicar** en Privacidad de la app (guardar
+    no basta: «You must have published answers to your app's data usages»). (2) La IAP no aparece en la página de la versión: va
+    como elemento del envío. Ya estaba en un borrador previo (`5bca…`, no creado por mí; tipo de elemento 17 = inAppPurchaseVersions,
+    se ve decodificando en base64 el id del elemento) y por eso `asc iap versions submit` daba «only Prepare for Submission»;
+    la solución fue meter la versión de la app en ESE borrador y enviarlo. Quedó un borrador vacío mío (`8c54ae4a…`), sin uso.
 
