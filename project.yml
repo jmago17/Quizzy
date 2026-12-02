@@ -15,7 +15,7 @@ settings:
     IPHONEOS_DEPLOYMENT_TARGET: "26.1"
     DEVELOPMENT_TEAM: ES2766ARHJ
     CODE_SIGN_STYLE: Automatic
-    MARKETING_VERSION: "1.0"
+    MARKETING_VERSION: "1.1"
     CURRENT_PROJECT_VERSION: "22"
 targets:
   Quizzy:
@@ -26,6 +26,11 @@ targets:
       # Escuadrón: el motor del reloj, compartido con el iPhone (`SquadronGame.swift`). Desde 2026-11-25.
       - path: QuizzyWatch/WatchArcade.swift
       - path: QuizzyWatch/WatchPlanesView.swift
+    # Game Center (2026-12-02, versión 1.1).
+    entitlements:
+      path: Quizzy/Quizzy.entitlements
+      properties:
+        com.apple.developer.game-center: true
     dependencies:
       # App del reloj, dentro de la de iOS (mismo TestFlight). Desde 2026-11-20.
       - target: QuizzyWatch
@@ -55,12 +60,19 @@ targets:
   QuizzyWatch:
     type: application
     platform: watchOS
+    entitlements:
+      path: QuizzyWatch/QuizzyWatch.entitlements
+      properties:
+        com.apple.developer.game-center: true
     sources:
       - path: QuizzyWatch
       # Modelos y reglas compartidos con iOS (Foundation pura; guardas `os(iOS) || os(watchOS)`).
       - path: Quizzy/Support/AppLanguage.swift
       # Kuizzy completo (2026-11-30): compra y reglas de lo gratis, compartidas.
       - path: Quizzy/Support/KuizzyPass.swift
+      # Game Center (2026-12-02): el reloj envía los récords de sus arcades.
+      - path: Quizzy/Support/GameCenter.swift
+      - path: Quizzy/Support/GameCenterBoards.swift
       - path: Quizzy/Games/PuzzleModels.swift
       - path: Quizzy/Games/PuzzleGenerator.swift
       - path: Quizzy/Games/PuzzleTiming.swift

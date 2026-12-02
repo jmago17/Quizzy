@@ -15,7 +15,7 @@ struct QuizzyWatchApp: App {
     var body: some Scene {
         WindowGroup {
             WatchHomeView().environmentObject(hub)
-                .task { KuizzyPass.shared.start() }
+                .task { KuizzyPass.shared.start(); GameCenter.start() }
         }
     }
 }

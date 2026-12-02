@@ -703,6 +703,29 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     como elemento del envío. Ya estaba en un borrador previo (`5bca…`, no creado por mí; tipo de elemento 17 = inAppPurchaseVersions,
     se ve decodificando en base64 el id del elemento) y por eso `asc iap versions submit` daba «only Prepare for Submission»;
     la solución fue meter la versión de la app en ESE borrador y enviarlo. Quedó un borrador vacío mío (`8c54ae4a…`), sin uso.
+- 2026-12-02 — **Game Center (versión 1.1).** Pedido de Josu. Fusionado en `main` el mismo día, a petición suya (Xcode Cloud no
+  ve ramas nuevas, solo `main`). La 1.0 en revisión es la build 80, de la etiqueta **`v1.0`** (`52d859a`): un arreglo para la
+  1.0 tendría que salir de ahí, no de `main`.
+  - 27 clasificaciones (ids en `Quizzy/Support/GameCenterBoards.swift`, iguales en ASC): **diarias** (recurrentes, cada día a las
+    **06:00 UTC** = 07:00 Madrid / 00:00 México / 01:00 Nueva York; no hay corte que valga para España, América y EE. UU. a la vez,
+    este solo mezcla días en partidas de madrugada) con el tiempo del diario de iPhone/iPad (`ELAPSED_TIME_SECOND`, menor es mejor),
+    por idioma salvo Laberinto, y Flechazo con niveles superados; **de siempre** con el récord de cada arcade del reloj y de
+    Escuadrón del iPhone. Fuera: los dos misterios (se repiten el mismo día) y los diarios del reloj (otros tableros).
+  - Código: `GameCenter.swift` (sesión callada al arrancar, sin pantalla; la de inicio de sesión solo sale desde Ajustes →
+    «Clasificaciones»; envío solo con sesión; en DEBUG escribe `GCSUBMIT <id> <puntos>`). Enganches: `PuzzleProgress.recordTime`
+    (solo si la partida es `todaysPuzzleID` de su tipo; el minicrucigrama guarda su tiempo como `.crossword`), fin de partida de
+    `WatchArcadeStage`, Brinco, Escuadrón del iPhone y Flechazo. Permiso `com.apple.developer.game-center` en `project.yml` (ficheros
+    `.entitlements` generados). `MARKETING_VERSION` 1.1 en la rama.
+  - ASC por API: detalle de Game Center creado, 27 clasificaciones con nombre ES/EN (máx. 30 caracteres: «Mini Crossword (Spanish)»
+    no cabía → «Spanish Mini Crossword · today»), capacidad GAME_CENTER añadida a `com.maromeapps.quizzies` y a `.watchkitapp`.
+    **Al enviar la 1.1:** las clasificaciones van en el mismo envío que la versión (`asc review items-add` con
+    `gameCenterLeaderboardVersions`, o el flujo de la skill asc-release-flow) y la versión debe tener Game Center activado
+    (`asc game-center app-versions create`).
+  - Verificado: builds iOS y reloj; todos los tests (`GamesLanguage` comprueba ids, solo diario de hoy, minicrucigrama); en
+    simulador, Anygram diario terminado con `NR_AUTOWIN` → `GCSUBMIT kuizzy.daily.anygram.es 5`, y Escuadrón del reloj con piloto
+    → `GCSUBMIT kuizzy.arcade.planes 720` (sesión imposible en simulador: GKError 3, sin efecto en el juego). **Sin verificar:** nada
+    con cuenta real (que las puntuaciones lleguen y se vean, el corte diario, la pantalla de inicio de sesión desde Ajustes, el
+    reloj enviando con la sesión del iPhone) ni la fila de Ajustes en captura (simulador sin toque).
 - 2026-12-02 — **Palabro (reloj): teclado propio con las letras coloreadas.** Josu: «es muy difícil jugar porque en el teclado no te
   marca qué letras ya se han usado». El teclado era el del sistema (campo de texto), que no se puede colorear; solo había una línea
   «Fuera: …» que desaparecía al abrirlo. Ahora: teclado alfabético en la propia pantalla, 7 por fila (ES con Ñ; EN sin ella), cada

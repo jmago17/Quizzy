@@ -326,6 +326,7 @@ struct SquadronGame: View {
             score = world.score
             record = score > best
             if record { best = score; PZHaptics.success() } else { PZHaptics.error() }
+            GameCenter.submit(score, board: GameCenterBoards.arcade(GameCenterBoards.phoneSquadron))
         }
         if world.score != score { score = world.score }
     }

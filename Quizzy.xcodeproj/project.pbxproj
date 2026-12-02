@@ -12,6 +12,7 @@
 		0784C968444A972E8C1EEE02 /* MazeModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EE02A968205CD9E3E54855B /* MazeModel.swift */; };
 		07B749F2C296B2F24DB3B640 /* puzzles.json in Resources */ = {isa = PBXBuildFile; fileRef = 862F97087A8F53AD1D9A1BF9 /* puzzles.json */; };
 		0C4D94A502EBA84D77B21927 /* ArrowsModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00D38566F2A5054514C2258A /* ArrowsModel.swift */; };
+		0FE33E385DBD796653B848DA /* GameCenterBoards.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EE22BF5F73CF77EF7A52123 /* GameCenterBoards.swift */; };
 		1247561D34233CD033F1871B /* WatchSafeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1B8AC9B1DE3A5CB79B31C23 /* WatchSafeView.swift */; };
 		13A4E112239E8943C6BB4B20 /* QuartilesGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = 575BBF76FD7B8BBE108EF8CC /* QuartilesGame.swift */; };
 		1449DF4EA9965E16311375BD /* CasualPuzzleGames.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E7CACAF629504F91DDB88D7 /* CasualPuzzleGames.swift */; };
@@ -26,6 +27,7 @@
 		3C7C658554527E028692D434 /* WatchAnygramView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63081AD8C16B813C0B4C6FFF /* WatchAnygramView.swift */; };
 		3DC4C512C08302D4A308FEF1 /* WatchDecoderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB43149F4D80847867CC2C70 /* WatchDecoderView.swift */; };
 		3DD66C7B37935D1BBA03B435 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C7EC5988413AA240EC37D58F /* Assets.xcassets */; };
+		3DDD5B56036B8688B571B401 /* GameCenterBoards.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EE22BF5F73CF77EF7A52123 /* GameCenterBoards.swift */; };
 		40CDA323C4D98135C1A6FF8B /* PuzzleSnapshotStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59266AE81579624E2701C025 /* PuzzleSnapshotStore.swift */; };
 		4518E2ABE228ADC261E52B78 /* PuzzleSnapshotStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59266AE81579624E2701C025 /* PuzzleSnapshotStore.swift */; };
 		4ACA15F21028DF4206492ADD /* natural_clues.json in Resources */ = {isa = PBXBuildFile; fileRef = 1E8FEC07AB38BD68118122BA /* natural_clues.json */; };
@@ -51,6 +53,7 @@
 		94044F0A4E8B4E3E953BBA9B /* PZResultSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B013A502A43F40714E2916C /* PZResultSheet.swift */; };
 		94482512A2B0051B0B732427 /* AnygramDefaultData.swift in Sources */ = {isa = PBXBuildFile; fileRef = F195A13656D1370F855535D5 /* AnygramDefaultData.swift */; };
 		964DE6883D646963FA123F62 /* DecoderGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDE54F1A9F4DA9C61BDA08E8 /* DecoderGameView.swift */; };
+		9962F77808F9B6AB4D0D438B /* GameCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90DDAD3D8FF367755BBD4C4F /* GameCenter.swift */; };
 		A001CCB054D4FAF0CCC608D0 /* KuizzyPass.swift in Sources */ = {isa = PBXBuildFile; fileRef = 420FB0FF41734CAABBE3A8AC /* KuizzyPass.swift */; };
 		A37DF38433A3F678AA4960E6 /* QuizzyWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = A2BB51A686D1E68A5DAE73CB /* QuizzyWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A4474DF9F0F2445B18B0AE4D /* EnglishPuzzleLexicon.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DA74E4FB57105543D0C9CEF /* EnglishPuzzleLexicon.swift */; };
@@ -68,6 +71,7 @@
 		C7B6E7C9C4691B3E7759E9A8 /* AnygramPrefetch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 595C5F0F175E39DD26890AED /* AnygramPrefetch.swift */; };
 		C948C3CD25FD4E9CCAA98365 /* PZToast.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24073164DBA8A86E8ED68902 /* PZToast.swift */; };
 		D2A96727B33022D1E8EDEFC0 /* WordleGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A59F2E092EB61696DFBDC1F /* WordleGame.swift */; };
+		D4856BC6DF7139352BDE1E43 /* GameCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90DDAD3D8FF367755BBD4C4F /* GameCenter.swift */; };
 		D8DE22DA889E06F693946538 /* PuzzleStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C691B1260601D1CC96717CC /* PuzzleStats.swift */; };
 		D8F34A6D21C4CD2BF70DDE87 /* PuzzleModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C3BE70B74BCDE639A2B7668 /* PuzzleModels.swift */; };
 		D94E4DECCCD96ADCA71D021E /* EnglishPuzzleLexicon.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DA74E4FB57105543D0C9CEF /* EnglishPuzzleLexicon.swift */; };
@@ -164,8 +168,10 @@
 		862F97087A8F53AD1D9A1BF9 /* puzzles.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = puzzles.json; sourceTree = "<group>"; };
 		893271D3B3418F6A4853E0DD /* MazeGame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MazeGame.swift; sourceTree = "<group>"; };
 		89E237A3EC0534F1CDDC4BCD /* common_words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = common_words.json; sourceTree = "<group>"; };
+		90DDAD3D8FF367755BBD4C4F /* GameCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameCenter.swift; sourceTree = "<group>"; };
 		9A343616A43A356E21700313 /* WatchInkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchInkView.swift; sourceTree = "<group>"; };
 		9C3BE70B74BCDE639A2B7668 /* PuzzleModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PuzzleModels.swift; sourceTree = "<group>"; };
+		9EE22BF5F73CF77EF7A52123 /* GameCenterBoards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameCenterBoards.swift; sourceTree = "<group>"; };
 		A2BB51A686D1E68A5DAE73CB /* QuizzyWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = QuizzyWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A91B0A0BE2349BB2C67B09A9 /* WatchPassView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchPassView.swift; sourceTree = "<group>"; };
 		A96F6EDE07429F0E81BCD717 /* wordle_answers.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = wordle_answers.json; sourceTree = "<group>"; };
@@ -181,6 +187,8 @@
 		DE909C635A284FD8E5DA1E67 /* ArrowsGame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArrowsGame.swift; sourceTree = "<group>"; };
 		DEE711DBEA2B6D7C3A4A36A5 /* playable_words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = playable_words.json; sourceTree = "<group>"; };
 		DF5791D7A4939B0936590EFC /* WatchLeaksView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchLeaksView.swift; sourceTree = "<group>"; };
+		DFF0B2E276D44C2776AA84D7 /* QuizzyWatch.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = QuizzyWatch.entitlements; sourceTree = "<group>"; };
+		E2A57BFA352CF0BCA576AFE9 /* Quizzy.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Quizzy.entitlements; sourceTree = "<group>"; };
 		E592FF157C263DA6705FAD60 /* WatchMazeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchMazeView.swift; sourceTree = "<group>"; };
 		F0B0403F733C46A7DFF98C3E /* ArrowsBoard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArrowsBoard.swift; sourceTree = "<group>"; };
 		F0B558CF6D454B9EDC2CC05B /* WatchBubblesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchBubblesView.swift; sourceTree = "<group>"; };
@@ -196,6 +204,8 @@
 			isa = PBXGroup;
 			children = (
 				7D74277D3E897057B23C7421 /* AppLanguage.swift */,
+				90DDAD3D8FF367755BBD4C4F /* GameCenter.swift */,
+				9EE22BF5F73CF77EF7A52123 /* GameCenterBoards.swift */,
 				1EC82E59A1B3EDDBF6D295A7 /* HostDesign.swift */,
 				420FB0FF41734CAABBE3A8AC /* KuizzyPass.swift */,
 			);
@@ -268,6 +278,7 @@
 				392402DEC820676B439C014F /* Games */,
 				2E1A795CD1BBB3DA5B974434 /* Support */,
 				78F811762FB29E84E49EC8E4 /* Assets.xcassets */,
+				E2A57BFA352CF0BCA576AFE9 /* Quizzy.entitlements */,
 			);
 			path = Quizzy;
 			sourceTree = "<group>";
@@ -276,6 +287,7 @@
 			isa = PBXGroup;
 			children = (
 				C7EC5988413AA240EC37D58F /* Assets.xcassets */,
+				DFF0B2E276D44C2776AA84D7 /* QuizzyWatch.entitlements */,
 				614E2BAC7BB07B9FF83017D1 /* QuizzyWatchApp.swift */,
 				BC8611FB9A08130DCBB636CB /* WatchAliensView.swift */,
 				63081AD8C16B813C0B4C6FFF /* WatchAnygramView.swift */,
@@ -448,6 +460,8 @@
 				F94279E7FD156D5053BC84BA /* DecoderCore.swift in Sources */,
 				964DE6883D646963FA123F62 /* DecoderGameView.swift in Sources */,
 				A4474DF9F0F2445B18B0AE4D /* EnglishPuzzleLexicon.swift in Sources */,
+				9962F77808F9B6AB4D0D438B /* GameCenter.swift in Sources */,
+				3DDD5B56036B8688B571B401 /* GameCenterBoards.swift in Sources */,
 				73BD5E7AA0A0ED3EC834BB64 /* HostDesign.swift in Sources */,
 				34366B050B5DC4E21D7E462E /* KuizzyPass.swift in Sources */,
 				4D629368E6B525563F705A3B /* KuizzyPaywall.swift in Sources */,
@@ -491,6 +505,8 @@
 				0C4D94A502EBA84D77B21927 /* ArrowsModel.swift in Sources */,
 				93A01DDACB0D58CBCE5A891D /* DecoderCore.swift in Sources */,
 				D94E4DECCCD96ADCA71D021E /* EnglishPuzzleLexicon.swift in Sources */,
+				D4856BC6DF7139352BDE1E43 /* GameCenter.swift in Sources */,
+				0FE33E385DBD796653B848DA /* GameCenterBoards.swift in Sources */,
 				A001CCB054D4FAF0CCC608D0 /* KuizzyPass.swift in Sources */,
 				0784C968444A972E8C1EEE02 /* MazeModel.swift in Sources */,
 				4CF05F1CD61FDE16631E321D /* PuzzleGenerator.swift in Sources */,
@@ -536,6 +552,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Quizzy/Quizzy.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -568,6 +585,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = QuizzyWatch/QuizzyWatch.entitlements;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Kuizzy;
@@ -587,6 +605,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = QuizzyWatch/QuizzyWatch.entitlements;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Kuizzy;
@@ -657,7 +676,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -674,6 +693,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Quizzy/Quizzy.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -751,7 +771,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
