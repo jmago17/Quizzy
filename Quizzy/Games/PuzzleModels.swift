@@ -344,6 +344,19 @@ final class PuzzleProgress: ObservableObject {
         all[sampleKey] = Array(samples.suffix(30))
         all["completed:\(puzzleID)"] = [seconds]
         timingRaw = all
+        // Game Center (2026-12-02): solo el diario de hoy en iPhone/iPad, y solo la primera vez (guarda de arriba).
+        #if os(iOS)
+        GameCenter.submit(Int(seconds.rounded()), board: dailyBoard(puzzleID: puzzleID, kind: kind))
+        #endif
+    }
+
+    /// Clasificación diaria de una partida, si es la de hoy. El minicrucigrama guarda su tiempo como
+    /// `.crossword`, así que se mira también ese tipo.
+    func dailyBoard(puzzleID: String, kind: PuzzleKind) -> String? {
+        let language = PuzzleLanguage.from(puzzleID: puzzleID)
+        let kinds = kind == .crossword ? [kind, .minicross] : [kind]
+        guard let today = kinds.first(where: { todaysPuzzleID($0, language: language) == puzzleID }) else { return nil }
+        return GameCenterBoards.daily(today, language: language)
     }
 
     func completedTime(_ puzzleID: String) -> TimeInterval? {

@@ -36,6 +36,8 @@ assert "progress.firstPending ?? offered.first ?? .wordsearch" in screen
 print("PASS source guards: generation, restoration, route notifications, direct opening and completed-day fallback use offered catalog", flush=True)
 sources=['import Foundation\nimport Combine\nlet testSuiteName = "kaffa-games-test-\\(UUID().uuidString)"\nnonisolated(unsafe) let testDefaults = UserDefaults(suiteName: testSuiteName)!']
 sources.append((root/'Quizzy/Support/AppLanguage.swift').read_text().replace('.standard','testDefaults'))
+_gc=(root/'Quizzy/Support/GameCenterBoards.swift').read_text().split('\n',1)[1].rstrip()[:-6]
+sources.append(_gc)  # Game Center: ids puros (2026-12-02)
 sources.append(core('PuzzleModels.swift').replace('UserDefaults(suiteName: "quizzy.games")\n        ?? .standard','testDefaults'))
 sources.append(core('DecoderCore.swift'))  # PuzzleKind.decoder: seed salt, stats ids, DecoderStore wipe
 sources += [core(n) for n in ['WordleModel.swift','MazeModel.swift','PuzzleGenerator.swift','MiniCrossword.swift','PuzzleStats.swift','PuzzleSnapshotStore.swift','AnygramPrefetch.swift','AnygramDefaultData.swift']]

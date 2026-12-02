@@ -426,6 +426,7 @@ struct WatchJumpView: View {
         phase = .over
         record = score > best
         if record { best = score; WHaptics.success() } else { WHaptics.error() }
+        GameCenter.submit(score, board: GameCenterBoards.arcade("jump"))
     }
 
     #if DEBUG

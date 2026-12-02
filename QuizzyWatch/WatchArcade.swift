@@ -392,6 +392,7 @@ struct WatchArcadeStage<World: ArcadeWorld>: View {
             if score < world.score { score = world.score }
             record = score > best
             if record { best = score; WHaptics.success() } else { WHaptics.error() }
+            GameCenter.submit(score, board: GameCenterBoards.arcade(info.id))
         }
         if world.score != score { score = world.score }
     }

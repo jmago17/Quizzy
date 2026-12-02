@@ -231,6 +231,18 @@ struct GamesLanguageChecks {
         precondition(progress.best(kind) == 40 && progress.recentWordleAnswers() == ["CASAS"])
         precondition(progress.todaysPuzzleID(kind) == esID)
         precondition(progress.todaysPuzzleID(kind, language: .english) == enID)
+        // Game Center (2026-12-02): clasificación solo para el diario de hoy, por idioma; 27 en total.
+        precondition(progress.dailyBoard(puzzleID: esID, kind: kind) == "kuizzy.daily.wordsearch.es")
+        precondition(progress.dailyBoard(puzzleID: enID, kind: kind) == "kuizzy.daily.wordsearch.en")
+        precondition(progress.dailyBoard(puzzleID: "w-gen-12345", kind: kind) == nil)
+        let boards = GameCenterBoards.all
+        precondition(boards.count == 27 && Set(boards).count == 27, "\(boards.count) clasificaciones")
+        precondition(GameCenterBoards.daily(.quartiles, language: .english) == nil)
+        precondition(GameCenterBoards.daily(.murdle, language: .spanish) == nil && GameCenterBoards.daily(.murdoku, language: .english) == nil)
+        precondition(GameCenterBoards.daily(.maze, language: .english) == GameCenterBoards.daily(.maze, language: .spanish))
+        progress.rememberTodaysPuzzleID("minicross-d1", kind: .minicross)
+        precondition(progress.dailyBoard(puzzleID: "minicross-d1", kind: .crossword) == "kuizzy.daily.minicross.es")
+        print("GameCenter boards: \(boards.count) ids, daily-only, minicross mapped")
         precondition(progress.dailyID(kind: .maze, seed: seed, language: .spanish) == progress.dailyID(kind: .maze, seed: seed, language: .english))
         precondition(progress.dailyID(kind: .arrows, seed: seed, language: .spanish) == progress.dailyID(kind: .arrows, seed: seed, language: .english))
         let grid = ProceduralPuzzleGenerator.wordSearch(seed: 99, language: .english)!

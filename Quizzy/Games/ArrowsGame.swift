@@ -179,6 +179,9 @@ struct ArrowsGame: View {
         let cleared = session.cleared, reached = session.level
         let record = ArrowsRecord.note(cleared, watch: false)
         let best = ArrowsRecord.best(watch: false)
+        if progress.todaysPuzzleID(.arrows, language: .spanish) == puzzle.id {
+            GameCenter.submit(cleared, board: GameCenterBoards.daily(.arrows, language: .spanish))
+        }
         progress.markDone(puzzle.id)
         progress.noteDayIfComplete()
         Task { @MainActor in

@@ -9,6 +9,7 @@ struct QuizzySettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var confirmingReset = false
     @State private var showingPass = false
+    @State private var gameCenterOff = false
     @ObservedObject private var pass = KuizzyPass.shared
 
     var body: some View {
@@ -23,6 +24,17 @@ struct QuizzySettingsView: View {
                         Button(AppLanguage.text("Restaurar compras", "Restore purchases")) { Task { await pass.restore() } }
                             .disabled(pass.busy)
                     }
+                }
+                .listRowBackground(PZColor.surface)
+                Section {
+                    Button(AppLanguage.text("Clasificaciones", "Leaderboards"), systemImage: "trophy") {
+                        if !GameCenter.showLeaderboards() { gameCenterOff = true }
+                    }
+                } header: {
+                    Text("Game Center")
+                } footer: {
+                    Text(AppLanguage.text("El tiempo del diario de cada juego y el récord de cada arcade. Las clasificaciones diarias cambian a las 7:00 (hora de Madrid).",
+                                          "Each game's daily time and each arcade's best. Daily leaderboards reset at 1:00 a.m. Eastern."))
                 }
                 .listRowBackground(PZColor.surface)
                 Section(AppLanguage.text("Idioma de los juegos", "Games language")) {
@@ -57,6 +69,11 @@ struct QuizzySettingsView: View {
                 }
             }
             .sheet(isPresented: $showingPass) { KuizzyPaywall() }
+            .alert("Game Center", isPresented: $gameCenterOff) {
+                Button(AppLanguage.text("Aceptar", "OK"), role: .cancel) {}
+            } message: {
+                Text(AppLanguage.text("Inicia sesión en Game Center en la app Ajustes del iPhone.", "Sign in to Game Center in the iPhone Settings app."))
+            }
             .task { await pass.loadProduct() }
             .confirmationDialog(AppLanguage.text("¿Borrar todo el progreso?", "Clear all progress?"),
                                 isPresented: $confirmingReset, titleVisibility: .visible) {
