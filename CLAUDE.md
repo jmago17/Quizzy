@@ -694,6 +694,6 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   - **Error mío corregido antes de subir:** la descripción ES nombraba «10 en 60», «Cifras» y «Escalera de palabras», que no
     están en el catálogo (12 juegos; en inglés no está Trocitos).
   - **Falta, a mano en App Store Connect:** (1) Privacidad de la app → «No recogemos datos» y publicar (la API no puede);
-    (2) en la versión 1.0, «Compras dentro de la app» → añadir «Kuizzy completo» (primera IAP: va con la versión); (3) comprobar
+    (2) ~~añadir la IAP en la página de la versión~~: Josu no ve esa sección (2026-12-02). Con el modelo de IAP por versiones, la IAP va como un elemento más del envío: `asc review submissions-create`, añadir la versión 1.0, `asc iap versions submit --version-id fc536d30-8cd1-4f40-b866-1d3f5a231666 --submission <id> --confirm` (IAP v1, READY_FOR_REVIEW) y `asc review submissions-submit`; (3) comprobar
     el acuerdo de apps de pago; (4) enviar a revisión.
 
