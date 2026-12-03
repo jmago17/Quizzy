@@ -58,6 +58,7 @@
 		A37DF38433A3F678AA4960E6 /* QuizzyWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = A2BB51A686D1E68A5DAE73CB /* QuizzyWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A4474DF9F0F2445B18B0AE4D /* EnglishPuzzleLexicon.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DA74E4FB57105543D0C9CEF /* EnglishPuzzleLexicon.swift */; };
 		A77C6C9CC7D0234C70C94CBB /* WatchPlanesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49F051ABB495E2CD5EA5BF69 /* WatchPlanesView.swift */; };
+		A967790631AD49F0636474B3 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 3A91EAD9A9EB08D38DD7434C /* InfoPlist.strings */; };
 		AB0BF3C160A5CC027D4500FF /* answer_words.json in Resources */ = {isa = PBXBuildFile; fileRef = 0EE4BF8589A9F754CEECFB35 /* answer_words.json */; };
 		ADA87DACD0BDB59D9AEF9FFB /* AnygramPrefetch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 595C5F0F175E39DD26890AED /* AnygramPrefetch.swift */; };
 		B05458AF340072F147D35681 /* playable_words.json in Resources */ = {isa = PBXBuildFile; fileRef = DEE711DBEA2B6D7C3A4A36A5 /* playable_words.json */; };
@@ -145,6 +146,7 @@
 		2DA093B0DA86354AA54180F2 /* puzzle_words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = puzzle_words.json; sourceTree = "<group>"; };
 		2E7CACAF629504F91DDB88D7 /* CasualPuzzleGames.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CasualPuzzleGames.swift; sourceTree = "<group>"; };
 		2EE02A968205CD9E3E54855B /* MazeModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MazeModel.swift; sourceTree = "<group>"; };
+		3DEACCC5EA9AE617C003485C /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		3F74A3321B0347E04FF9D270 /* WatchPalabroView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchPalabroView.swift; sourceTree = "<group>"; };
 		420FB0FF41734CAABBE3A8AC /* KuizzyPass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KuizzyPass.swift; sourceTree = "<group>"; };
 		4400D6FD9F8D9D13B2A54D27 /* WatchSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchSupport.swift; sourceTree = "<group>"; };
@@ -182,6 +184,7 @@
 		BDAF4C54C48B9918C50CB4C4 /* WatchJumpView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchJumpView.swift; sourceTree = "<group>"; };
 		C7EC5988413AA240EC37D58F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		D5D21E1B6E28C976777E523C /* MurdokuCaseUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MurdokuCaseUI.swift; sourceTree = "<group>"; };
+		D6D94FD04784687AA31A43BF /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		D9087334214533F8FB49EF42 /* PuzzleDesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PuzzleDesignSystem.swift; sourceTree = "<group>"; };
 		DDE54F1A9F4DA9C61BDA08E8 /* DecoderGameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DecoderGameView.swift; sourceTree = "<group>"; };
 		DE909C635A284FD8E5DA1E67 /* ArrowsGame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArrowsGame.swift; sourceTree = "<group>"; };
@@ -276,6 +279,7 @@
 			children = (
 				547F2D48187D36ABA6B6A902 /* App */,
 				392402DEC820676B439C014F /* Games */,
+				3A91EAD9A9EB08D38DD7434C /* InfoPlist.strings */,
 				2E1A795CD1BBB3DA5B974434 /* Support */,
 				78F811762FB29E84E49EC8E4 /* Assets.xcassets */,
 				E2A57BFA352CF0BCA576AFE9 /* Quizzy.entitlements */,
@@ -398,6 +402,7 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				Base,
+				en,
 				es,
 			);
 			mainGroup = 73D1AC9B50F30531322AD663;
@@ -419,6 +424,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				244A975F5ED585BF6A93B526 /* Assets.xcassets in Resources */,
+				A967790631AD49F0636474B3 /* InfoPlist.strings in Resources */,
 				AB0BF3C160A5CC027D4500FF /* answer_words.json in Resources */,
 				BF7DC090510D9F69C60E0D60 /* common_words.json in Resources */,
 				4ACA15F21028DF4206492ADD /* natural_clues.json in Resources */,
@@ -545,6 +551,18 @@
 			targetProxy = CC8827EC2CE9AAD2CBD6A56D /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		3A91EAD9A9EB08D38DD7434C /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				3DEACCC5EA9AE617C003485C /* en */,
+				D6D94FD04784687AA31A43BF /* es */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
 		33EFF8B74BA295CFE176CFF4 /* Debug */ = {

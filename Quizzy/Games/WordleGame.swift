@@ -96,6 +96,10 @@ struct WordleGame: View {
                 var g = Array(puzzle.answer)
                 for i in [1, 2, 4] { g[i] = g[i] == "Z" ? "X" : "Z" }
                 guesses = [String(g)]
+                // NR_WORDLE_GUESSES=CASAS,PERRO: intentos concretos en vez del inventado (capturas de la ficha).
+                if let list = ProcessInfo.processInfo.environment["NR_WORDLE_GUESSES"] {
+                    guesses = list.split(separator: ",").map { String($0).uppercased() }.filter { $0.count == puzzle.answer.count }
+                }
                 guesses.forEach { absorbKeyStates(from: $0) }
                 current = ProcessInfo.processInfo.environment["NR_WORDLE_TYPE"] ?? ""
             }

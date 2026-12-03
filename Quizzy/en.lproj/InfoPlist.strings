@@ -1,0 +1,1 @@
+/* Declares English in the bundle: the App Store lists languages from .lproj folders. Strings live in code (AppLanguage.text). */

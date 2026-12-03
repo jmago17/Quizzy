@@ -739,3 +739,34 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     **Sin verificar:** pulsar teclas (simulador sin toque), si las teclas de ~26 pt se aciertan bien con el dedo en el reloj
     real, la versión inglesa en captura y VoiceOver.
 
+- 2026-12-03 — **Ficha de la App Store mejorada (para la 1.1) y correos de prensa.** Pedido de Josu. La 1.0 ya está publicada
+  (`READY_FOR_DISTRIBUTION`, en la tienda desde el 2026-12-02).
+  - Diagnóstico: capturas crudas sin titular (la 1.ª, la portada con «0 de 12»; sin Palabro; Decoder y autodefinido vacíos),
+    nombre «Kuizzy» a secas, sin ficha es-MX (la que se indexa en Latinoamérica y EE. UU.), en-US con capturas en español y la
+    tienda listando solo «Español» como idioma.
+  - **Textos (por API, fuente en `metadata/`, se suben con `asc metadata push --app 6835185679 --version 1.1 --dir metadata`):**
+    nombre «Kuizzy: pasatiempos diarios» / «Kuizzy: juegos de palabras» (es-MX, ficha nueva) / «Kuizzy: Daily Puzzle Games»;
+    subtítulos, palabras clave sin repetir lo del nombre, descripción con secciones, «Novedades» de la 1.1 (faltaba y es
+    obligatoria). No se usa «Wordle» en ningún campo (marca del NYT). En la 1.0 publicada solo se cambió el texto promocional
+    (lo único editable). `asc` no tiene credenciales guardadas: exportar `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_PRIVATE_KEY_PATH`.
+  - **Capturas nuevas con titular, subidas a la 1.1:** 9 por juego (misterio, portada, Palabro, Anygram, Decoder, Flechazo,
+    autodefinido, Escuadrón, panel del reloj), iPhone 6,9" e iPad 13", en es-ES y **en-US (antes no tenía)**. es-MX no lleva:
+    usa las del idioma principal. Las del reloj no se tocaron. Se hacen con `Tools/ficha/`: `capturas-iphone.sh` (iPhone 18 Pro,
+    1206×2622) y `capturas-ipad.sh` (iPad Pro 13" temporal, lo crea y lo borra) sacan las pantallas con los ganchos, y
+    `compose.py` (Pillow, en un venv) las compone a 1320×2868 / 2064×2752 con titular. Gancho nuevo
+    `NR_WORDLE_GUESSES=CARTA,TINTE` (con `NR_WORDLE_FIXTURE=1`): intentos reales en vez del inventado «TZZCZ».
+  - **Idiomas en la tienda:** `Quizzy/es.lproj` y `en.lproj` con un `InfoPlist.strings` vacío; la App Store lista los idiomas
+    por las carpetas `.lproj` del bundle. Efecto secundario esperado: en un iPhone en inglés, las piezas del sistema pasan a
+    inglés (antes salían en español).
+  - **Web** (`~/Developer/app-sites/kuizzy`): portada con botón de la App Store, banner de app y capturas; página de prensa
+    (`/prensa`, `/en/press`) con datos, capturas, icono y ZIP. **SIN PUBLICAR**: el despliegue con wrangler lo bloqueó el
+    clasificador de permisos; lo tiene que lanzar Josu (`wrangler pages deploy kuizzy --project-name kuizzy-web --branch main`
+    desde `app-sites`). Los correos enlazan `/prensa`: no enviar antes de publicar.
+  - **Prensa:** `docs/PRENSA.md` con 10 medios verificados (buzón y pieza reciente de cada uno), un correo por medio y uno
+    genérico. Microsiervos pide que no se le escriba con IA: solo hay notas. Los borradores NO se crearon en Mail (no estaba abierto y MailCTL no lo abre): los textos están en el fichero.
+  - Verificado: build iOS con el reloj, los 8 tests, las 36 capturas revisadas en hoja de contacto, `en.lproj`/`es.lproj` dentro
+    del `.app`, subida a ASC (9/9 en cada juego). **Sin verificar:** cómo se ve la ficha en la tienda (no se ve hasta publicar
+    la 1.1), que en-US herede las capturas del reloj y es-MX todas, que el nombre nuevo esté libre (Apple lo comprueba al
+    enviar), que la tienda pase a listar inglés, la web en un navegador, y que los buzones de los medios estén atendidos.
+  - Pendiente / ideas no hechas: pedir valoración dentro de la app (`requestReview` tras completar varios diarios; la ficha
+    tiene 0 valoraciones), vídeo de vista previa, fichas en-GB/ca (se indexan en España), eventos en la app.
