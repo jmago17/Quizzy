@@ -768,5 +768,19 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     del `.app`, subida a ASC (9/9 en cada juego). **Sin verificar:** cómo se ve la ficha en la tienda (no se ve hasta publicar
     la 1.1), que en-US herede las capturas del reloj y es-MX todas, que el nombre nuevo esté libre (Apple lo comprueba al
     enviar), que la tienda pase a listar inglés, la web en un navegador, y que los buzones de los medios estén atendidos.
-  - Pendiente / ideas no hechas: pedir valoración dentro de la app (`requestReview` tras completar varios diarios; la ficha
-    tiene 0 valoraciones), vídeo de vista previa, fichas en-GB/ca (se indexan en España), eventos en la app.
+  - Pendiente / ideas no hechas: ~~pedir valoración dentro de la app~~ (hecho el mismo día, entrada siguiente), vídeo de vista previa, fichas en-GB/ca (se indexan en España), eventos en la app.
+- 2026-12-03 — **Petición de valoración (iPhone) y nombre personal fuera de los correos.** Pedido de Josu.
+  - `Quizzy/Support/ReviewPrompt.swift`: `ReviewRule` (reglas puras) + `ReviewPrompt` (cuenta y `AppStore.requestReview(in:)`).
+    Se pide al CERRARSE la hoja de resultado de una partida ganada (`PZResultSheet.onDisappear`), si no hay navegación
+    pendiente a otro juego (`PZPendingNav.hasPending`), con 5 victorias en 2 días distintos, una vez por versión y 120 días
+    entre peticiones. Las victorias se guardan como `juego|aaaa-mm-dd` sin repetir (reabrir un resultado no cuenta).
+    En DEBUG no pide nada salvo con `NR_REVIEW=1` (en el simulador sale siempre y ensuciaría las capturas). Solo iPhone/iPad;
+    el reloj no pide. Test: `python3 Tests/ReviewPrompt/run.py` (10 comprobaciones).
+  - **Sin verificar:** el aviso en pantalla. En TestFlight el sistema no lo enseña nunca; solo se verá en la versión de la
+    tienda. Tampoco se probó en simulador con `NR_REVIEW=1` (hace falta ganar una partida a mano y no hay teclado).
+  - `docs/PRENSA.md`: los correos ya no dicen «Soy Josu» ni firman «Josu Martínez»; firman «Marome Apps». Ojo: el remitente
+    del correo seguirá mostrando el nombre de la cuenta desde la que se envíe.
+  - **El nombre en la tienda NO se puede cambiar desde aquí.** La ficha muestra «Josu Martinez Gonzalez» como
+    desarrollador/vendedor porque la cuenta del Apple Developer Program es INDIVIDUAL: Apple pone el nombre legal y no hay
+    campo ni API para cambiarlo. Solo se cambia pasando la cuenta a ORGANIZACIÓN (hace falta entidad jurídica con número
+    D-U-N-S; un autónomo sin sociedad no vale) pidiéndolo a Apple Developer Support. El copyright ya dice «2026 Marome Apps».

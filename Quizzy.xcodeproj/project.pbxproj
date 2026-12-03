@@ -44,6 +44,7 @@
 		6F22252E8258778FE371B338 /* PuzzleModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C3BE70B74BCDE639A2B7668 /* PuzzleModels.swift */; };
 		73BD5E7AA0A0ED3EC834BB64 /* HostDesign.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EC82E59A1B3EDDBF6D295A7 /* HostDesign.swift */; };
 		77502C4EF188CFDF6DE2CED3 /* MazeGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = 893271D3B3418F6A4853E0DD /* MazeGame.swift */; };
+		78E7CFD06265A44FAE4623D6 /* ReviewPrompt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DA023805BD195676D3C975C /* ReviewPrompt.swift */; };
 		81017D8FD382C3BBFD37F001 /* PuzzleDesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9087334214533F8FB49EF42 /* PuzzleDesignSystem.swift */; };
 		814B67996BE492A9F532C3A4 /* SquadronGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6C7E319A951F91308C0AD00 /* SquadronGame.swift */; };
 		83F9FC9D517DD0C16C3FF56A /* PZShaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = 1E7D5FEC94B05B436560DDF6 /* PZShaders.metal */; };
@@ -166,6 +167,7 @@
 		78F811762FB29E84E49EC8E4 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		7B013A502A43F40714E2916C /* PZResultSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PZResultSheet.swift; sourceTree = "<group>"; };
 		7D74277D3E897057B23C7421 /* AppLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLanguage.swift; sourceTree = "<group>"; };
+		7DA023805BD195676D3C975C /* ReviewPrompt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewPrompt.swift; sourceTree = "<group>"; };
 		85429906C99A8786AE5176E8 /* PuzzleGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PuzzleGenerator.swift; sourceTree = "<group>"; };
 		862F97087A8F53AD1D9A1BF9 /* puzzles.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = puzzles.json; sourceTree = "<group>"; };
 		893271D3B3418F6A4853E0DD /* MazeGame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MazeGame.swift; sourceTree = "<group>"; };
@@ -211,6 +213,7 @@
 				9EE22BF5F73CF77EF7A52123 /* GameCenterBoards.swift */,
 				1EC82E59A1B3EDDBF6D295A7 /* HostDesign.swift */,
 				420FB0FF41734CAABBE3A8AC /* KuizzyPass.swift */,
+				7DA023805BD195676D3C975C /* ReviewPrompt.swift */,
 			);
 			path = Support;
 			sourceTree = "<group>";
@@ -490,6 +493,7 @@
 				13A4E112239E8943C6BB4B20 /* QuartilesGame.swift in Sources */,
 				2B38C2574B1E3A3A44857BBD /* QuizzyApp.swift in Sources */,
 				E70FE42A3119D4F9D42B69D0 /* QuizzySettingsView.swift in Sources */,
+				78E7CFD06265A44FAE4623D6 /* ReviewPrompt.swift in Sources */,
 				814B67996BE492A9F532C3A4 /* SquadronGame.swift in Sources */,
 				EADF3D62897A460DD7F57B59 /* TrocitosHints.swift in Sources */,
 				516F51AA6AEA5E3E81F89FDC /* WatchArcade.swift in Sources */,

@@ -26,6 +26,8 @@ extension Notification.Name {
             flush()
         }
     }
+    /// Hay una navegación pedida y aún sin lanzar (para no pedir la valoración encima de un cambio de juego).
+    static var hasPending: Bool { pending != nil }
     static func flush() {
         guard let p = pending else { return }
         pending = nil
@@ -93,7 +95,10 @@ struct PZResultSheet: View {
                 LinearKeyframe(1.2, duration: 1.2)
             }
         }
-        .onDisappear { PZPendingNav.flush() }
+        .onDisappear {
+            ReviewPrompt.resultClosed(game: result.kind.rawValue, didWin: result.didWin, navigating: PZPendingNav.hasPending)
+            PZPendingNav.flush()
+        }
         .presentationDetents([.medium, .large])
         .presentationCornerRadius(PZRadius.sheet)
         .presentationDragIndicator(.visible)

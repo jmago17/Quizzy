@@ -49,7 +49,7 @@ No se encontró ningún medio en español dedicado a pasatiempos que reseñe app
 
 Hola, Álvaro, Guille:
 
-Soy Josu, desarrollador independiente. Acabo de publicar Kuizzy, una colección de doce pasatiempos con una partida
+Soy un desarrollador independiente (Marome Apps). Acabo de publicar Kuizzy, una colección de doce pasatiempos con una partida
 nueva cada día: la palabra en seis intentos, crucigramas, sopa de letras, anagramas y dos misterios de asesinato que
 se resuelven por deducción.
 
@@ -66,7 +66,6 @@ Capturas y datos: https://kuizzy-web.pages.dev/prensa
 Si queréis probar la versión completa, os mando un código.
 
 Un saludo,
-Josu Martínez
 Marome Apps
 
 ## 2. Faq-mac (formulario)
@@ -76,7 +75,7 @@ Marome Apps
 
 Hola, Alf:
 
-Soy Josu, desarrollador independiente y lector de Faq-mac. Acabo de publicar Kuizzy: doce pasatiempos con una partida
+Soy un desarrollador independiente (Marome Apps) y lector de Faq-mac. Acabo de publicar Kuizzy: doce pasatiempos con una partida
 nueva cada día (palabra en seis intentos, crucigramas, sopa de letras, anagramas y dos misterios de deducción) para
 iPhone y iPad, y una app de reloj con arcades que se manejan con la Corona Digital.
 
@@ -89,7 +88,6 @@ Capturas y datos: https://kuizzy-web.pages.dev/prensa
 Si te apetece probar la versión completa, te paso un código.
 
 Gracias por leerme,
-Josu Martínez
 Marome Apps
 
 ## 3. Microsiervos (escríbelo tú)
@@ -112,7 +110,7 @@ Su página de contacto pide expresamente que no se les envíe nada escrito por u
 
 Hola, Cristian:
 
-Soy Josu, desarrollador independiente. Leí vuestra lista de juegos gratis para iPhone sin anuncios, y creo que el mío
+Soy un desarrollador independiente (Marome Apps). Leí vuestra lista de juegos gratis para iPhone sin anuncios, y creo que el mío
 encaja en ella.
 
 Kuizzy reúne doce pasatiempos con una partida nueva cada día: la palabra en seis intentos, crucigramas, sopa de
@@ -128,7 +126,6 @@ Capturas y datos: https://kuizzy-web.pages.dev/prensa
 Si queréis probar la versión completa, os mando un código.
 
 Un saludo,
-Josu Martínez
 Marome Apps
 
 ## 5. Xataka Basics
@@ -138,7 +135,7 @@ Marome Apps
 
 Hola, Yúbal:
 
-Soy Josu, desarrollador independiente. Te escribo por tu recopilación de apps de pasatiempos gratis en Xataka Basics:
+Soy un desarrollador independiente (Marome Apps). Te escribo por tu recopilación de apps de pasatiempos gratis en Xataka Basics:
 acabo de publicar una que quizá te sirva cuando la actualices.
 
 Kuizzy junta en una sola app doce pasatiempos con una partida nueva cada día: autodefinido, mini crucigrama, sopa de
@@ -154,7 +151,6 @@ Capturas y datos: https://kuizzy-web.pages.dev/prensa
 Si quieres probar la versión completa, te mando un código.
 
 Un saludo,
-Josu Martínez
 Marome Apps
 
 ## 6. Xataka Móvil
@@ -164,7 +160,7 @@ Marome Apps
 
 Hola, Juan:
 
-Soy Josu, desarrollador independiente. Leí tu artículo sobre las alternativas a la palabra diaria en español y acabo de
+Soy un desarrollador independiente (Marome Apps). Leí tu artículo sobre las alternativas a la palabra diaria en español y acabo de
 publicar una más, con compañía.
 
 Kuizzy tiene su palabra en seis intentos y, además, once pasatiempos con partida nueva cada día: crucigramas, sopa de
@@ -179,7 +175,6 @@ Capturas y datos: https://kuizzy-web.pages.dev/prensa
 Si quieres probar la versión completa, te mando un código.
 
 Un saludo,
-Josu Martínez
 Marome Apps
 
 ## 7. Vandal
@@ -189,7 +184,7 @@ Marome Apps
 
 Hola:
 
-Soy Josu, desarrollador independiente español. Acabo de publicar Kuizzy en la App Store, por si encaja en vuestras
+Soy un desarrollador independiente español (Marome Apps). Acabo de publicar Kuizzy en la App Store, por si encaja en vuestras
 noticias de iOS.
 
 Son doce pasatiempos con una partida nueva cada día, la misma para todos: la palabra en seis intentos, crucigramas,
@@ -205,7 +200,6 @@ Capturas y datos: https://kuizzy-web.pages.dev/prensa
 Tengo códigos de la versión completa para quien quiera probarla.
 
 Un saludo,
-Josu Martínez
 Marome Apps
 
 ## 8. iSenaCode
@@ -215,7 +209,7 @@ Marome Apps
 
 Hola, Sergio:
 
-Soy Josu, desarrollador independiente. Acabo de publicar Kuizzy y creo que puede encajar en alguno de tus vídeos de
+Soy un desarrollador independiente (Marome Apps). Acabo de publicar Kuizzy y creo que puede encajar en alguno de tus vídeos de
 apps gratis.
 
 Son doce pasatiempos con una partida nueva cada día (palabra en seis intentos, crucigramas, sopa de letras, anagramas y
@@ -230,7 +224,6 @@ Capturas y datos: https://kuizzy-web.pages.dev/prensa
 Si quieres la versión completa para enseñarla, te mando un código.
 
 Un saludo,
-Josu Martínez
 Marome Apps
 
 ## 9. iPhoneros
@@ -240,7 +233,7 @@ Marome Apps
 
 Hola:
 
-Soy Josu, desarrollador independiente. Os paso el enlace de Kuizzy, que publiqué el 2 de diciembre: doce pasatiempos
+Soy un desarrollador independiente (Marome Apps). Os paso el enlace de Kuizzy, que publiqué el 2 de diciembre: doce pasatiempos
 con una partida nueva cada día para iPhone y iPad, y arcades para el Apple Watch que se manejan con la Corona Digital.
 Gratis, sin anuncios y sin registro; pago único de 1,99 € para desbloquearlo todo.
 
@@ -248,7 +241,6 @@ App Store: https://apps.apple.com/es/app/kuizzy/id6835185679
 Capturas y datos: https://kuizzy-web.pages.dev/prensa
 
 Un saludo,
-Josu Martínez
 Marome Apps
 
 ## 10. Javier Lacort (Loop Infinito)
@@ -258,7 +250,7 @@ Marome Apps
 
 Hola, Javier:
 
-Soy Josu, desarrollador independiente. Leí tu entrevista a los hermanos Abril, de Nada Studio, y te escribo por si te
+Soy un desarrollador independiente (Marome Apps). Leí tu entrevista a los hermanos Abril, de Nada Studio, y te escribo por si te
 sirve otro caso pequeño.
 
 Acabo de publicar Kuizzy, doce pasatiempos diarios en español para iPhone, iPad y Apple Watch. He ido contra la
@@ -271,7 +263,6 @@ App Store: https://apps.apple.com/es/app/kuizzy/id6835185679
 Datos: https://kuizzy-web.pages.dev/prensa
 
 Un saludo,
-Josu Martínez
 Marome Apps
 
 ## Correo genérico (resto)
@@ -284,7 +275,7 @@ https://www.3djuegos.com/contacto) · FayerWayer solo publica un buzón corporat
 
 Hola:
 
-Soy Josu, desarrollador independiente. El 2 de diciembre publiqué Kuizzy en la App Store.
+Soy un desarrollador independiente (Marome Apps). El 2 de diciembre publiqué Kuizzy en la App Store.
 
 Qué es: doce pasatiempos con una partida nueva cada día, la misma para todos. La palabra en seis intentos,
 crucigramas, sopa de letras, anagramas, un código de colores y dos misterios de asesinato que se resuelven por
@@ -299,5 +290,4 @@ Capturas y datos: https://kuizzy-web.pages.dev/prensa
 Tengo códigos de la versión completa para quien quiera probarla.
 
 Un saludo,
-Josu Martínez
 Marome Apps
