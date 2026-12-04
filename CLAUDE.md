@@ -784,3 +784,19 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     desarrollador/vendedor porque la cuenta del Apple Developer Program es INDIVIDUAL: Apple pone el nombre legal y no hay
     campo ni API para cambiarlo. Solo se cambia pasando la cuenta a ORGANIZACIÓN (hace falta entidad jurídica con número
     D-U-N-S; un autónomo sin sociedad no vale) pidiéndolo a Apple Developer Support. El copyright ya dice «2026 Marome Apps».
+- 2026-12-04 — **Versión 1.1 ENVIADA a revisión** (12:42 UTC, envío `8c54ae4a-13f9-4ff3-bdb7-1d76d446c0bc`, `WAITING_FOR_REVIEW`).
+  Pedido de Josu. Va con el **build 94** (`af9e1aa`), las 27 clasificaciones de Game Center y la versión 2 de la compra.
+  Publicación **automática al aprobarse** (`AFTER_APPROVAL`; la 1.0 fue manual).
+  - **Tropiezo, para no repetirlo:** los builds de «Internal TestFlight Build» son `INTERNAL_ONLY` y NO se pueden adjuntar a
+    una versión de la tienda («The specified pre-release build could not be added»). Para enviar a revisión hay que lanzar
+    «External TestFlight Build» (da `APP_STORE_ELIGIBLE`); no llega a los testers públicos si no se añade al grupo.
+  - Notas de revisión reescritas: explican Game Center (sesión callada, Ajustes → Clasificaciones) y ya no dicen «sin red».
+  - **Compra promocionada** (`ef28aa22-682e-4cc1-99c1-b4a02968b4ee`, visible para todos): la imagen no se puede subir a una
+    versión de IAP aprobada, así que se creó la **versión 2** de la compra (`081faf8a-f97f-4074-ae84-40eb4e836d7b`, mismos
+    textos) con la imagen y va en el mismo envío. Imagen: `metadata/iap/kuizzy-completo-promo.png`, generada con
+    `Tools/ficha/promo_iap.py` (nueve fichas y un candado abierto; sin texto y distinta del icono, como pide Apple).
+  - **Nominación para destacados** en BORRADOR, sin enviar (`9a24e711-59e0-4c9e-97e7-dd5b13701bf2`, tipo APP_ENHANCEMENTS,
+    fecha 2026-12-10, texto en inglés de 974 caracteres; el límite es 1000). La envía Josu si le parece bien el texto.
+  - **Sin verificar:** nada de Game Center con cuenta real (ver 2026-12-02), el aviso de valoración en pantalla, y que Apple
+    acepte la imagen promocional. El nombre de la compra en inglés es «Kuizzy Complete» pero las notas de revisión dicen
+    «Kuizzy Full» (venía así de la 1.0).
