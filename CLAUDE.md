@@ -800,3 +800,9 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   - **Sin verificar:** nada de Game Center con cuenta real (ver 2026-12-02), el aviso de valoración en pantalla, y que Apple
     acepte la imagen promocional. El nombre de la compra en inglés es «Kuizzy Complete» pero las notas de revisión dicen
     «Kuizzy Full» (venía así de la 1.0).
+- 2026-12-05 — **Versión 1.1 APROBADA y en la tienda** (los 29 elementos del envío `APPROVED`: versión, 27 clasificaciones, IAP v2
+  con la imagen; compra promocionada `APPROVED`). Build 94 = etiqueta **`v1.1`** (`af9e1aa`). Comprobado con la API pública
+  de la tienda (es, us, mx): nombres nuevos aceptados («Kuizzy: pasatiempos diarios» / «Daily Puzzle Games» / «juegos de
+  palabras»), idiomas EN y ES, 9 capturas de iPhone y 9 de iPad en las tres fichas (es-MX hereda las de es-ES).
+  **Sin verificar:** la ficha vista en un dispositivo, las capturas del reloj en en-US/es-MX, Game Center con cuenta real
+  y el aviso de valoración. Nominación para destacados: sigue en borrador.
