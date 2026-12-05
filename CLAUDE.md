@@ -806,3 +806,7 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   palabras»), idiomas EN y ES, 9 capturas de iPhone y 9 de iPad en las tres fichas (es-MX hereda las de es-ES).
   **Sin verificar:** la ficha vista en un dispositivo, las capturas del reloj en en-US/es-MX, Game Center con cuenta real
   y el aviso de valoración. Nominación para destacados: sigue en borrador.
+- 2026-12-05 (2) — **Web publicada y nominación enviada** (pedido de Josu). `wrangler pages deploy kuizzy --project-name
+  kuizzy-web --branch main` desde `~/Developer/app-sites` (despliegue `a850fecb`); comprobado por HTTP: portada con enlace a
+  la App Store, `/prensa`, `/en/press`, capturas y los dos ZIP. Sin ver en navegador. Nominación `9a24e711…` `SUBMITTED`
+  (11:07 UTC, fecha de publicación 2026-12-10). Ya no falta nada para enviar los correos de `docs/PRENSA.md`.
