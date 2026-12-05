@@ -821,3 +821,5 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     es-ES y en-US; las 5 del reloj se copiaron solas en es-ES). «Novedades»: «Pequeños ajustes…».
   - Revisadas en hoja de contactos antes de subir. **Sin verificar:** en la tienda. La web y los ZIP de prensa siguen con las
     capturas del marco genérico (actualizar cuando la 1.1.1 esté publicada).
+- 2026-12-05 (4) — **Versión 1.1.1 ENVIADA a revisión** (19:52 UTC, envío `62588f55-529a-4886-b614-f5a18ae8a0fc`, build 99 de
+  `0546684`, publicación automática). Solo lleva las capturas con marco real; el código es el de la 1.1.
