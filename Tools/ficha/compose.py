@@ -1,5 +1,8 @@
-"""Compone capturas de la App Store: titular arriba + pantalla con esquinas redondeadas.
-Uso: compose.py <iphone|ipad> <es|en> <dir_capturas> <dir_reloj> <dir_salida>"""
+"""Compone capturas de la App Store: titular arriba + dispositivo.
+Uso: compose.py <iphone|ipad> <es|en> <dir_capturas> <dir_reloj> <dir_salida> <orden,separado,por,comas>
+  p. ej. murdoku,hub,wordle,anygram,decoder,arrows,crossword,planes,watch
+Si las capturas ya traen el marco real del dispositivo (ficheros `*_framed.png` de `frames`, ver `enmarcar.sh`), se pegan
+tal cual con su sombra; si no, se dibuja un marco genérico de esquinas redondeadas."""
 import sys, os
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
@@ -91,9 +94,32 @@ def place(img, shot, top, width, radius, bleed=True):
     img.paste(fr, (x - b, top - b), fr)
     s = rounded(s, radius); img.paste(s, (x, top), s)
 
+def stem(f):
+    return os.path.basename(f).split('_framed')[0].split('.')[0]
+
 def find(name):
-    for f in sorted(os.listdir(src)):
-        if name in f and not f.startswith('.'): return os.path.join(src, f)
+    fs = [f for f in sorted(os.listdir(src)) if not f.startswith('.')]
+    for f in fs:                                  # nombre exacto primero («hub» no debe coger «hub2»)
+        if stem(f) == name: return os.path.join(src, f)
+    for f in fs:
+        if name in f: return os.path.join(src, f)
+
+def place_device(img, shot, top, width, max_h=None):
+    """Pega un dispositivo ya enmarcado (PNG con alfa) centrado, con sombra sacada de su silueta."""
+    s = Image.open(shot).convert('RGBA')
+    h = int(s.height * width / s.width)
+    if max_h and h > max_h: width = width * max_h / h; h = int(max_h)
+    s = s.resize((int(width), h), Image.LANCZOS)
+    paste_device(img, s, (W - s.width) // 2, int(top))
+    return h
+
+def paste_device(img, s, x, y, blur=45, drop=30, alpha=170):
+    a = s.getchannel('A').point(lambda v: v * alpha // 255)
+    sh = Image.new('RGBA', img.size, (0, 0, 0, 0))
+    black = Image.new('RGBA', s.size, (0, 0, 0, 255)); black.putalpha(a)
+    sh.paste(black, (x, y + drop), black)
+    sh = sh.filter(ImageFilter.GaussianBlur(blur))
+    img.paste(sh, (0, 0), sh); img.paste(s, (x, y), s)
 
 os.makedirs(out, exist_ok=True)
 order = sys.argv[6].split(',')
@@ -107,6 +133,21 @@ for i, name in enumerate(order, 1):
         cols = 2; gap = int(60 * K); ww = int((W * (0.84 if kind == 'iphone' else 0.56) - gap) / cols)
         hh0 = int(514 * ww / 422); blockh = 2 * hh0 + gap + int(60 * K) + int(60 * K)
         top0 = y + max(int(110 * K), (H - y - blockh) // 2)
+        framed = [os.path.join(watchdir, f) for f in sorted(os.listdir(watchdir)) if f.endswith('_framed.png')]
+        fpick = [w for w in framed if any(k in w for k in ('planes', 'leaks', 'drift', 'bubbles'))][:4]
+        if len(fpick) == 4:                      # relojes con su caja y correa, 2 × 2
+            gap = int(50 * K); foot = int(190 * K); s0 = Image.open(fpick[0])
+            avail = H - y - int(90 * K) - foot
+            ww = int(min((W * 0.86 - gap) / 2, (avail - gap) / 2 * s0.width / s0.height)); hh = int(s0.height * ww / s0.width)
+            x0 = (W - (2 * ww + gap)) // 2; y0 = y + int(90 * K) + (avail - 2 * hh - gap) // 2
+            for j, w in enumerate(fpick):
+                s = Image.open(w).convert('RGBA').resize((ww, hh), Image.LANCZOS)
+                paste_device(img, s, x0 + (j % 2) * (ww + gap), y0 + (j // 2) * (hh + gap), blur=int(26 * K), drop=int(18 * K))
+            hh = 2 * hh + gap - int(60 * K)
+            d = ImageDraw.Draw(img); ff = font(44 * K, 600); t = T['foot']
+            d.text(((W - d.textlength(t, font=ff)) / 2, y0 + hh + int(130 * K)), t, font=ff, fill=(170, 180, 205))
+            p = os.path.join(out, f'{i:02d}-{name}.jpg'); img.convert('RGB').save(p, quality=92); print(p, img.size)
+            continue
         for j, w in enumerate(pick):
             s = Image.open(w).convert('RGB'); hh = int(s.height * ww / s.width); s = s.resize((ww, hh), Image.LANCZOS)
             x0 = (W - (cols * ww + gap)) // 2 + (j % cols) * (ww + gap); y0 = top0 + (j // cols) * (hh + gap)
@@ -120,7 +161,10 @@ for i, name in enumerate(order, 1):
         f = find(name)
         if not f: print('FALTA', name); continue
         top = y + int(70 * K)
-        if kind == 'iphone': place(img, f, top, W * 0.80, int(96 * K))
+        if f.endswith('_framed.png'):
+            if kind == 'iphone': place_device(img, f, top - int(10 * K), W * 0.86, max_h=H - top - int(60 * K))
+            else: place_device(img, f, top - int(10 * K), W * 0.90, max_h=H - top - int(70 * K))
+        elif kind == 'iphone': place(img, f, top, W * 0.80, int(96 * K))
         else:
             s = Image.open(f); width = (H - top - int(90 * K)) * s.width / s.height
             place(img, f, top, min(width, W * 0.86), int(40 * K))

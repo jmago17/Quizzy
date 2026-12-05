@@ -810,3 +810,14 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   kuizzy-web --branch main` desde `~/Developer/app-sites` (despliegue `a850fecb`); comprobado por HTTP: portada con enlace a
   la App Store, `/prensa`, `/en/press`, capturas y los dos ZIP. Sin ver en navegador. Nominación `9a24e711…` `SUBMITTED`
   (11:07 UTC, fecha de publicación 2026-12-10). Ya no falta nada para enviar los correos de `docs/PRENSA.md`.
+- 2026-12-05 (3) — **Capturas con el marco real de los dispositivos (versión 1.1.1).** Pedido de Josu: usar `frames` en vez del
+  marco genérico. iPhone 18 Pro plata, iPad Pro 13" (2024) y Watch Ultra 3 con correa Alpine negra (panel del reloj: 2 × 2).
+  - `Tools/ficha/enmarcar.sh <dir_trabajo> <python_con_pillow>`: enmarca las capturas en bruto con `frames` y llama a
+    `compose.py`, que ahora pega los `*_framed.png` con su sombra (sin ellos sigue dibujando el marco genérico). `find()` busca
+    primero el nombre exacto: con los `_framed`, «hub» cogía «hub2». Ojo: `frames frame -o` sobrescribe ficheros homónimos.
+  - Las capturas de una versión publicada NO se pueden cambiar: hace falta versión nueva. Creada la **1.1.1**
+    (`edc55de9-cd99-4e22-a0b7-a428bedc3fb3`, publicación automática), `MARKETING_VERSION` 1.1.1, sin cambios de código.
+    Localizaciones: es-ES `c51ad8e5-…`, en-US `6455941d-…`, es-MX `6f87017e-…`. 36 capturas subidas (9/9 iPhone e iPad en
+    es-ES y en-US; las 5 del reloj se copiaron solas en es-ES). «Novedades»: «Pequeños ajustes…».
+  - Revisadas en hoja de contactos antes de subir. **Sin verificar:** en la tienda. La web y los ZIP de prensa siguen con las
+    capturas del marco genérico (actualizar cuando la 1.1.1 esté publicada).
