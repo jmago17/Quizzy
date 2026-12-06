@@ -5,7 +5,7 @@
 //
 //  Gratis (decisión de Josu, 2026-11-30):
 //   - el diario de cada juego, salvo los dos misterios: Elemental y Sabueso se alternan (un día cada uno);
-//   - un arcade al día (rota; en el iPhone solo hay Escuadrón y es siempre el del día).
+//   - un arcade al día (rota; en el iPhone, desde 2026-12-06, Escuadrón y Marcianitos se turnan).
 //  De pago: los dos misterios cada día, «Jugar otro» / «Generar otro», Decoder Infinito y todos los arcades.
 //
 //  `FreeTier` son reglas puras (con test en `Tests/FreeTier`); `KuizzyPass` habla con StoreKit 2 y guarda el

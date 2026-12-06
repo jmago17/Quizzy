@@ -79,8 +79,9 @@ extension PuzzleProgress {
         case .ladder:     base = "ladder-\(seed)"
         case .decoder:    base = DecoderGame.idPrefix + "\(seed)"
         case .arrows:     base = "arrows-\(seed)"
+        case .sudoku:     base = "sudoku-\(SudokuIDs.tag(seed: seed))\(seed)"
         }
-        return language == .english && kind != .maze && kind != .arrows ? "en-" + base : base
+        return language == .english && kind != .maze && kind != .arrows && kind != .sudoku ? "en-" + base : base
     }
 
     /// Los diarios que cuentan hoy: los ofrecidos menos el misterio con candado si no se ha pagado

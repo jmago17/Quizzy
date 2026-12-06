@@ -3,8 +3,9 @@
 //  Portada del reloj: Palabro, Anygram, Laberinto y Decoder, más los juegos de acción que solo
 //  existen aquí (`WatchArcade`: Brinco, Marcianitos y Escuadrón).
 //  Trocitos se quitó del reloj el 2026-11-20 (20 fichas no caben: no era viable).
-//  Los diarios usan las MISMAS semillas que el iPhone (`PuzzleSeed`), así que el reto del día es
-//  el mismo; el progreso es local al reloj (no se sincroniza con el iPhone).
+//  Desde 2026-12-06 los diarios del reloj tienen SEMILLA PROPIA (`PuzzleSeed.daily` con `device: .watch`,
+//  que es lo que sale por defecto compilando para watchOS): el reto del reloj no repite el del iPhone.
+//  El progreso es local al reloj (no se sincroniza con el iPhone).
 //
 
 import SwiftUI
@@ -116,6 +117,7 @@ enum WatchPuzzle: Identifiable {
     case maze(MazePuzzle)
     case decoder(DecoderGame)
     case arrows(ArrowPuzzle)
+    case sudoku(SudokuPuzzle)
 
     var id: String {
         switch self {
@@ -124,13 +126,14 @@ enum WatchPuzzle: Identifiable {
         case .maze(let p): return p.id
         case .decoder(let g): return g.id
         case .arrows(let p): return p.id
+        case .sudoku(let p): return p.id
         }
     }
 }
 
 @MainActor
 final class WatchHub: ObservableObject {
-    static let kinds: [PuzzleKind] = [.wordle, .anygram, .maze, .decoder, .arrows]
+    static let kinds: [PuzzleKind] = [.wordle, .anygram, .maze, .decoder, .arrows, .sudoku]
 
     @Published private(set) var puzzles: [PuzzleKind: WatchPuzzle] = [:]
     @Published private(set) var preparing: Set<PuzzleKind> = []
@@ -164,8 +167,12 @@ final class WatchHub: ObservableObject {
             puzzles[kind] = .decoder(DecoderGame.make(seed: seed, spanish: lang == .spanish))
         case .arrows:
             puzzles[kind] = .arrows(Self.watchArrows(seed: seed))
+        case .sudoku:
+            puzzles[kind] = .sudoku(Self.watchSudoku(seed: seed))
         case .anygram:
-            if case .anygram(let p)? = PuzzleSnapshotStore.load(kind: kind, language: lang, day: day, defaults: defaults) {
+            // Solo si es de la semilla del reloj: hasta 2026-12-06 el reloj usaba la del iPhone.
+            if case .anygram(let p)? = PuzzleSnapshotStore.load(kind: kind, language: lang, day: day, defaults: defaults),
+               p.id.hasSuffix("-\(seed)") {
                 puzzles[kind] = .anygram(p)
                 return
             }
@@ -196,6 +203,8 @@ final class WatchHub: ObservableObject {
             puzzles[kind] = .decoder(DecoderGame.make(seed: seed, spanish: lang == .spanish))
         case .arrows:
             puzzles[kind] = .arrows(Self.watchArrows(seed: seed))
+        case .sudoku:
+            puzzles[kind] = .sudoku(Self.watchSudoku(seed: seed))
         case .anygram:
             if let ready = AnygramPrefetch.take(language: lang, defaults: PuzzleProgress.shared.defaults) {
                 puzzles[kind] = .anygram(ready)
@@ -226,6 +235,11 @@ final class WatchHub: ObservableObject {
     /// Flechazo del reloj: partida sin fin de 4×4 a 6×6 (6×7 dejaba casillas de 20 pt). Esto es su nivel 1; id propio («w-»).
     static func watchArrows(seed: UInt64) -> ArrowPuzzle {
         ArrowsEndless.board(level: 1, seed: seed, watch: true)
+    }
+
+    /// Sudoku del reloj (2026-12-06): 4×4 del 1 al 4; id propio («w-sudoku-»).
+    static func watchSudoku(seed: UInt64) -> SudokuPuzzle {
+        SudokuPuzzle.make(seed: seed, level: .mini, idPrefix: "w-sudoku")
     }
 
     static func watchMaze(seed: UInt64) -> MazePuzzle {
@@ -430,6 +444,7 @@ struct WatchGameScreen: View {
         case .maze(let p): WatchMazeView(puzzle: p, onAnother: another)
         case .decoder(let g): WatchDecoderView(seedGame: g, onAnother: another)
         case .arrows(let p): WatchArrowsView(puzzle: p, onAnother: another)
+        case .sudoku(let p): WatchSudokuView(puzzle: p, onAnother: another)
         }
     }
 }

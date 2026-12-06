@@ -22,14 +22,20 @@ struct WordlePuzzle: Identifiable, Sendable, Hashable {
     /// Daily answers walk a fixed permutation of the whole bank instead of
     /// picking at random, so every word is used exactly once before any
     /// repeats — with ~1,070 answers that's about three years of dailies.
-    static func daily(dayIndex: Int, language: PuzzleLanguage = .spanish) -> WordlePuzzle {
+    ///
+    /// El reloj (desde 2026-12-06) recorre la MISMA permutación desplazada media lista: nunca le toca la
+    /// palabra que el iPhone tiene ese día y también agota la lista antes de repetir. Id propio («w-» tras el idioma).
+    static func daily(dayIndex: Int, language: PuzzleLanguage = .spanish,
+                      device: PuzzleSeed.Device = .current) -> WordlePuzzle {
         let words = bank(language: language)
-        guard !words.isEmpty else { return .init(id: "\(language == .english ? "en-" : "")d-day-\(dayIndex)", answer: "RADIO") }
+        let prefix = (language == .english ? "en-" : "") + (device == .watch ? "w-" : "")   // «en-» delante: de ahí se saca el idioma
+        guard !words.isEmpty else { return .init(id: "\(prefix)d-day-\(dayIndex)", answer: "RADIO") }
         let cycle = dayIndex / words.count            // reshuffle each full pass
         let position = ((dayIndex % words.count) + words.count) % words.count
         var rng = SeededGenerator(seed: 0x5EED &+ UInt64(bitPattern: Int64(cycle)))
         let order = rng.shuffled(words)
-        return .init(id: "\(language == .english ? "en-" : "")d-day-\(dayIndex)", answer: order[position])
+        let shifted = device == .watch ? (position + words.count / 2) % words.count : position
+        return .init(id: "\(prefix)d-day-\(dayIndex)", answer: order[shifted])
     }
 
     static func generate(seed: UInt64, excluding excluded: Set<String> = [], language: PuzzleLanguage = .spanish) -> WordlePuzzle {

@@ -44,6 +44,9 @@ enum PuzzleTiming {
             return max(60, Double(itemCount) * 5)
         case .ladder:
             return max(45, Double(itemCount) * 25)
+        case .sudoku:
+            // Unos 12 s por casilla vacía (fácil 9×9 ≈ 9 min; 6×6 ≈ 5 min).
+            return max(60, Double(itemCount) * 12)
         }
     }
 

@@ -26,6 +26,8 @@ targets:
       # Escuadrón: el motor del reloj, compartido con el iPhone (`SquadronGame.swift`). Desde 2026-11-25.
       - path: QuizzyWatch/WatchArcade.swift
       - path: QuizzyWatch/WatchPlanesView.swift
+      # Marcianitos en el iPhone (`AliensGame.swift`): el motor del reloj, con opciones. Desde 2026-12-06.
+      - path: QuizzyWatch/WatchAliensView.swift
     # Game Center (2026-12-02, versión 1.1).
     entitlements:
       path: Quizzy/Quizzy.entitlements
@@ -87,6 +89,8 @@ targets:
       # Flechazo (2026-11-30): reglas y tablero compartidos.
       - path: Quizzy/Games/ArrowsModel.swift
       - path: Quizzy/Games/ArrowsBoard.swift
+      # Sudoku (2026-12-06): reglas y generador compartidos (el reloj juega 4×4).
+      - path: Quizzy/Games/SudokuModel.swift
       # Listas de palabras (Palabro, Anygram y el léxico común).
       - path: Quizzy/Games/Data/puzzle_words.json
         buildPhase: resources

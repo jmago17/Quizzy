@@ -86,13 +86,32 @@ enum PuzzleSeed {
         #endif
     }
 
-    static func daily(kind: PuzzleKind, date: Date = .now) -> UInt64 {
+    /// Dispositivo para el que se saca el diario. Desde 2026-12-06 el reloj tiene SUS diarios (pedido de Josu):
+    /// misma fecha, otra semilla, así que el reto del reloj no repite el del iPhone.
+    enum Device: Sendable {
+        case phone, watch
+        static var current: Device {
+            #if os(watchOS)
+            return .watch
+            #else
+            return .phone
+            #endif
+        }
+    }
+
+    static func daily(kind: PuzzleKind, date: Date = .now, device: Device = .current) -> UInt64 {
         let c = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day],
                                                                 from: effectiveDate(date))
         let day = UInt64((c.year ?? 0) * 10_000 + (c.month ?? 0) * 100 + (c.day ?? 0))
         let salt: UInt64
-        switch kind { case .quartiles: salt=11; case .wordsearch: salt=29; case .crossword: salt=47; case .maze: salt=71; case .wordle: salt=89; case .trivia: salt=101; case .numbers: salt=173; case .anygram: salt=191; case .hashtag: salt=211; case .murdle: salt=233; case .murdoku: salt=241; case .minicross: salt=251; case .ladder: salt=271; case .decoder: salt=DecoderGame.dailySalt; case .arrows: salt=281 }
-        return day &* 131 &+ salt
+        switch kind { case .quartiles: salt=11; case .wordsearch: salt=29; case .crossword: salt=47; case .maze: salt=71; case .wordle: salt=89; case .trivia: salt=101; case .numbers: salt=173; case .anygram: salt=191; case .hashtag: salt=211; case .murdle: salt=233; case .murdoku: salt=241; case .minicross: salt=251; case .ladder: salt=271; case .decoder: salt=DecoderGame.dailySalt; case .arrows: salt=281; case .sudoku: salt=293 }
+        let phone = day &* 131 &+ salt
+        guard device == .watch else { return phone }
+        // splitmix64 sobre la semilla del iPhone: otra semilla, igual de determinista por fecha.
+        var z = phone &+ 0x9E37_79B9_7F4A_7C15
+        z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
+        z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
+        return z ^ (z >> 31)
     }
     static func random() -> UInt64 { UInt64.random(in: 1...UInt64.max) }
 

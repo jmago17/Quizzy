@@ -71,8 +71,11 @@ enum AnygramPrefetch {
     private static func prepareTomorrow(language: PuzzleLanguage, defaults: UserDefaults) {
         guard let tomorrow = Calendar(identifier: .gregorian).date(byAdding: .day, value: 1, to: .now) else { return }
         let day = PuzzleSeed.dayIndex(date: tomorrow)
-        guard PuzzleSnapshotStore.load(kind: .anygram, language: language, day: day, defaults: defaults) == nil else { return }
         let seed = PuzzleSeed.daily(kind: .anygram, date: tomorrow)
+        // Vale el guardado solo si es de ESTA semilla: el reloj tiene semilla propia desde 2026-12-06 y antes
+        // pudo dejar preparado el de mañana con la del iPhone.
+        if case .anygram(let saved)? = PuzzleSnapshotStore.load(kind: .anygram, language: language, day: day, defaults: defaults),
+           saved.id.hasSuffix("-\(seed)") { return }
         guard let puzzle = AnygramPuzzle.generate(seed: seed, language: language) else { return }
         PuzzleSnapshotStore.save(.anygram(puzzle), kind: .anygram, language: language, day: day, defaults: defaults)
     }

@@ -24,6 +24,7 @@ enum PZ {
     static let ladder      = Color(light: "6B4C2A", dark: "B08A5A")
     static let decoder     = Color(light: "7A3B1E", dark: "D18A5E")
     static let arrows      = Color(light: "8A2F5B", dark: "E07AA8")
+    static let sudoku      = Color(light: "2E6B8F", dark: "6FB7E8")
 
     // MARK: Puzzle grid
     //
@@ -58,6 +59,7 @@ enum PZ {
         case .ladder:     return ladder
         case .decoder:    return decoder
         case .arrows:     return arrows
+        case .sudoku:     return sudoku
         }
     }
 }
@@ -93,9 +95,13 @@ struct PuzzlesScreen: View {
     @State private var error: String?
     @State private var route: AnyPuzzle?
     @State private var completedResult: PZResult?
-    /// Arcade (Escuadrón): no es un puzzle diario, así que no pasa por `route`/`AnyPuzzle`.
+    /// Arcade (Escuadrón y, desde 2026-12-06, Marcianitos): no son puzzles diarios, así que no pasan por `route`/`AnyPuzzle`.
     @State private var arcadeOpen = false
+    @State private var arcadeGame = PhoneArcade.planes
+    /// Nivel del próximo «Otro sudoku» (Fácil, Medio o Rápido).
+    @State private var sudokuNext: SudokuLevel = .medium
     @AppStorage(Squadron.bestKey, store: PuzzleProgress.shared.defaults) private var squadronBest = 0
+    @AppStorage(PhoneAliens.bestKey, store: PuzzleProgress.shared.defaults) private var aliensBest = 0
 
     private var offered: [PuzzleKind] { PuzzleKind.offered(in: AppLanguage.current) }
     private var featured: PuzzleKind { progress.firstPending ?? offered.first ?? .wordsearch }
@@ -145,14 +151,16 @@ struct PuzzlesScreen: View {
                     .foregroundStyle(PZColor.ink)
                     .padding(.top, PZSpace.lg)
                 LazyVGrid(columns: hubColumns, spacing: PZSpace.md) {
-                    Button { arcadeOpen = true } label: {
-                        PZArcadeCard(title: Squadron.title, symbol: "airplane", color: Squadron.color,
-                                     subtitle: squadronBest > 0 ? AppLanguage.text("Récord: \(squadronBest)", "Best: \(squadronBest)") : Squadron.blurb)
+                    ForEach(arcadeOrder, id: \.self) { game in
+                        Button { openArcade(game) } label: {
+                            PZArcadeCard(title: game.title, symbol: game.symbol, color: game.color,
+                                         subtitle: arcadeSubtitle(game), locked: arcadeLocked(game))
+                        }
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
                 }
 
-                Text(AppLanguage.text("Cada partida se genera en este dispositivo. El puzzle diario se reproduce con la fecha, así que es el mismo en todos tus dispositivos.", "Each game is generated on this device. Daily puzzles use the date and language, so they match across your devices."))
+                Text(AppLanguage.text("Cada partida se genera en este dispositivo. El puzzle diario se reproduce con la fecha, así que es el mismo en tu iPhone y tu iPad; el Apple Watch tiene sus propios diarios.", "Each game is generated on this device. Daily puzzles use the date and language, so they match on your iPhone and iPad; Apple Watch has its own dailies."))
                     .font(PZFont.caption)
                     .foregroundStyle(PZColor.inkSecondary)
                     .padding(.top, PZSpace.sm)
@@ -172,7 +180,12 @@ struct PuzzlesScreen: View {
         }
         .background(LiquidCanvasBackground())
         .navigationDestination(item: $route) { destination($0) }
-        .navigationDestination(isPresented: $arcadeOpen) { SquadronGame() }
+        .navigationDestination(isPresented: $arcadeOpen) {
+            switch arcadeGame {
+            case .planes: SquadronGame()
+            case .aliens: AliensGame()
+            }
+        }
         .navigationTitle(AppLanguage.text("Juegos", "Games"))
         .navigationBarTitleDisplayMode(.inline)
         // Raíz de pestaña (iPhone Tabs): sin barra; el encabezado serif sube a la zona segura.
@@ -195,7 +208,14 @@ struct PuzzlesScreen: View {
                   let kind = PuzzleKind(rawValue: rawValue),
                   offered.contains(kind) else { return }
             // Sin pasar por el menú: la ruta pasa directamente a la partida nueva cuando está lista.
+            // Sudoku: otro del mismo nivel (si era el diario difícil, uno medio: difícil no se ofrece suelto).
+            if kind == .sudoku, case .s(let p)? = route { sudokuNext = SudokuGame.choices.contains(p.level) ? p.level : .medium }
             newPuzzle(kind, openWhenReady: true)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .pzNewSudoku)) { note in
+            guard let raw = note.object as? String, let level = SudokuLevel(rawValue: raw), offered.contains(.sudoku) else { return }
+            sudokuNext = level
+            newPuzzle(.sudoku, openWhenReady: true)
         }
         .onReceive(NotificationCenter.default.publisher(for: .pzOpenNextGame)) { note in
             guard let rawValue = note.object as? String,
@@ -223,7 +243,12 @@ struct PuzzlesScreen: View {
                let item = puzzle(kind) {
                 route = item
             }
-            if ProcessInfo.processInfo.environment["NR_GAME"] == "planes" { arcadeOpen = true }
+            if ProcessInfo.processInfo.environment["NR_GAME"] == "planes" { arcadeOpen = true; arcadeGame = .planes }
+            if ProcessInfo.processInfo.environment["NR_GAME"] == "aliens" { arcadeOpen = true; arcadeGame = .aliens }
+            // NR_SUDOKU_LEVEL=easy|medium|hard|quick (con NR_GAME=sudoku): abre uno de ese nivel en vez del diario.
+            if let raw = ProcessInfo.processInfo.environment["NR_SUDOKU_LEVEL"], let level = SudokuLevel(rawValue: raw) {
+                route = .s(SudokuPuzzle.make(seed: 20261206, level: level))
+            }
             // NR_PAYWALL=1 abre la pantalla de venta (capturas); NR_PASS=0/1 fuerza sin pagar/pagado.
             if ProcessInfo.processInfo.environment["NR_PAYWALL"] == "1" { newPuzzle(.wordle) }
             #endif
@@ -238,7 +263,11 @@ struct PuzzlesScreen: View {
     private var generateMenu: some View {
         Menu {
             ForEach(offered) { kind in
-                Button(AppLanguage.text("Nuevo \(kind.title)", "New \(kind.title)"), systemImage: kind.symbol) { newPuzzle(kind) }
+                if kind == .sudoku {
+                    Menu(AppLanguage.text("Nuevo Sudoku", "New Sudoku"), systemImage: kind.symbol) { sudokuChoices }
+                } else {
+                    Button(AppLanguage.text("Nuevo \(kind.title)", "New \(kind.title)"), systemImage: kind.symbol) { newPuzzle(kind) }
+                }
             }
             Divider()
             Button(AppLanguage.text("Renovar todos", "Generate all again"), systemImage: "arrow.clockwise") {
@@ -346,6 +375,36 @@ struct PuzzlesScreen: View {
         .padding(.top, PZSpace.lg)
     }
 
+    // MARK: Arcade
+
+    /// El arcade gratis de hoy (rota cada día, el mismo para todos; regla de 2026-11-30: un arcade al día).
+    private var freeArcade: PhoneArcade {
+        PhoneArcade.allCases[FreeTier.freeArcadeIndex(day: PuzzleSeed.dayIndex(), count: PhoneArcade.allCases.count)]
+    }
+    /// Sin pagar, el gratis de hoy va primero.
+    private var arcadeOrder: [PhoneArcade] {
+        pass.unlocked ? PhoneArcade.allCases : [freeArcade] + PhoneArcade.allCases.filter { $0 != freeArcade }
+    }
+    private func arcadeLocked(_ game: PhoneArcade) -> Bool { !pass.unlocked && game != freeArcade }
+
+    private func arcadeSubtitle(_ game: PhoneArcade) -> String {
+        if arcadeLocked(game) { return AppLanguage.text("Con Kuizzy completo", "With Kuizzy Complete") }
+        if !pass.unlocked { return AppLanguage.text("Gratis hoy", "Free today") }
+        let best = game == .planes ? squadronBest : aliensBest
+        return best > 0 ? AppLanguage.text("Récord: \(best)", "Best: \(best)") : game.blurb
+    }
+
+    private func openArcade(_ game: PhoneArcade) {
+        guard !arcadeLocked(game) else {
+            paywall = PaywallRequest(reason: AppLanguage.text(
+                "Hoy el arcade gratis es \(freeArcade.title). Con Kuizzy completo, todos cuando quieras.",
+                "Today's free arcade is \(freeArcade.title). Kuizzy Complete unlocks them all."))
+            return
+        }
+        arcadeGame = game
+        arcadeOpen = true
+    }
+
     private func isLocked(_ kind: PuzzleKind) -> Bool {
         FreeTier.isLocked(kind, day: PuzzleSeed.dayIndex(), unlocked: pass.unlocked)
     }
@@ -421,13 +480,14 @@ struct PuzzlesScreen: View {
         case .quartiles:  return fallback?.quartiles.first.map(AnyPuzzle.q)
         case .wordsearch: return fallback?.wordsearch.first.map(AnyPuzzle.w)
         case .crossword:  return fallback?.crossword.first.map(AnyPuzzle.c)
-        case .maze, .wordle, .trivia, .numbers, .anygram, .hashtag, .murdle, .murdoku, .minicross, .ladder, .decoder, .arrows: return nil
+        case .maze, .wordle, .trivia, .numbers, .anygram, .hashtag, .murdle, .murdoku, .minicross, .ladder, .decoder, .arrows, .sudoku: return nil
         }
     }
 
     /// `dayIndex` is only meaningful for daily puzzles; pass nil for the
     /// "generate another" path so those stay random.
-    nonisolated private static func make(_ kind: PuzzleKind, seed: UInt64, dayIndex: Int? = nil, language: PuzzleLanguage) -> AnyPuzzle? {
+    nonisolated private static func make(_ kind: PuzzleKind, seed: UInt64, dayIndex: Int? = nil, language: PuzzleLanguage,
+                                         sudoku: SudokuLevel = .medium) -> AnyPuzzle? {
         guard PuzzleKind.offered(in: language).contains(kind) else { return nil }
         switch kind {
         case .quartiles:  return ProceduralPuzzleGenerator.quartiles(seed: seed, language: language).map(AnyPuzzle.q)
@@ -448,6 +508,9 @@ struct PuzzlesScreen: View {
         case .trivia, .numbers, .ladder: return nil   // retirados: solo se conservan los case para decodificar datos antiguos
         case .decoder:    return .r(DecoderGame.make(seed: seed, spanish: language == .spanish))
         case .arrows:     return .f(ArrowsEndless.board(level: 1, seed: seed, watch: false))
+        case .sudoku:
+            // Diario: 9×9 con el nivel que dé la semilla. «Otro»: el nivel elegido.
+            return .s(SudokuPuzzle.make(seed: seed, level: dayIndex != nil ? SudokuPuzzle.dailyLevel(seed: seed) : sudoku))
         }
     }
 
@@ -533,7 +596,21 @@ struct PuzzlesScreen: View {
             DecoderStore(defaults: progress.defaults).clear(id: item.id)
             pzHaptic()
         }
-        Button(AppLanguage.text("Generar otro", "Generate another"), systemImage: "sparkles") { newPuzzle(kind) }
+        if kind == .sudoku {
+            Menu(AppLanguage.text("Generar otro", "Generate another"), systemImage: "sparkles") { sudokuChoices }
+        } else {
+            Button(AppLanguage.text("Generar otro", "Generate another"), systemImage: "sparkles") { newPuzzle(kind) }
+        }
+    }
+
+    /// Fácil, Medio o Rápido (6×6): lo que se puede pedir fuera del diario.
+    @ViewBuilder private var sudokuChoices: some View {
+        ForEach(SudokuGame.choices, id: \.self) { level in
+            Button(level == .quick ? AppLanguage.text("Rápido · 6 × 6", "Quick · 6 × 6") : level.title) {
+                sudokuNext = level
+                newPuzzle(.sudoku)
+            }
+        }
     }
 
     private func newPuzzle(_ kind: PuzzleKind, openWhenReady: Bool = false) {
@@ -554,6 +631,7 @@ struct PuzzlesScreen: View {
             let recentWords: Set<String> = kind == .wordle
                 ? Set(progress.recentWordleAnswers(language: language)) : Set<String>()
             let defaults = progress.defaults
+            let sudokuLevel = sudokuNext
             let game: AnyPuzzle? = await Task.detached(priority: .userInitiated) {
                 switch kind {
                 case .wordle:
@@ -563,7 +641,7 @@ struct PuzzlesScreen: View {
                     if let ready = AnygramPrefetch.take(language: language, defaults: defaults) { return .a(ready) }
                     return Self.make(kind, seed: seed, language: language)
                 default:
-                    return Self.make(kind, seed: seed, language: language)
+                    return Self.make(kind, seed: seed, language: language, sudoku: sudokuLevel)
                 }
             }.value
             await MainActor.run {
@@ -641,6 +719,7 @@ struct PuzzlesScreen: View {
             case .x(let p): CrosswordGame(puzzle: p)
             case .r(let g): DecoderGameView(game: g)
             case .f(let p): ArrowsGame(puzzle: p)
+            case .s(let p): SudokuGame(puzzle: p)
             }
         }
         .id(item.id) // cada partida es una vista nueva: no hereda el estado de la anterior del mismo juego
@@ -674,6 +753,7 @@ enum AnyPuzzle: Identifiable, Sendable, Hashable {
     case x(CrosswordPuzzle)
     case r(DecoderGame)
     case f(ArrowPuzzle)
+    case s(SudokuPuzzle)
     var id: String {
         switch self {
         case .q(let p): return p.id
@@ -688,6 +768,7 @@ enum AnyPuzzle: Identifiable, Sendable, Hashable {
         case .x(let p): return p.id
         case .r(let g): return g.id
         case .f(let p): return p.id
+        case .s(let p): return p.id
         }
     }
     var subtitle: String {
@@ -704,6 +785,7 @@ enum AnyPuzzle: Identifiable, Sendable, Hashable {
         case .x(let p): return AppLanguage.text("\(p.entries.count) palabras cruzadas", "\(p.entries.count) crossing words")
         case .r:        return AppLanguage.text("4 casillas · 6 colores · 7 intentos", "4 slots · 6 colours · 7 attempts")
         case .f:        return AppLanguage.text("Sin fin · 3 vidas", "Endless · 3 lives")
+        case .s(let p): return "\(p.size) × \(p.size) · \(p.level.title)"
         }
     }
     static func == (a: AnyPuzzle, b: AnyPuzzle) -> Bool { a.id == b.id }
@@ -840,6 +922,7 @@ struct PZArcadeCard: View {
     let symbol: String
     let color: Color
     let subtitle: String
+    var locked = false
 
     var body: some View {
         HStack(spacing: PZSpace.md) {
@@ -854,6 +937,12 @@ struct PZArcadeCard: View {
                 Text(subtitle).font(PZFont.caption).foregroundStyle(PZColor.inkSecondary).lineLimit(1).minimumScaleFactor(0.8)
             }
             Spacer(minLength: PZSpace.sm)
+            if locked {
+                Image(systemName: "lock.fill")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(PZColor.inkSecondary)
+                    .accessibilityHidden(true)
+            }
             Image(systemName: "chevron.right")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(PZColor.inkTertiary)
@@ -864,7 +953,18 @@ struct PZArcadeCard: View {
         .frame(minHeight: 72)
         .pzCard(PZRadius.card)
         .accessibilityElement(children: .combine)
+        .accessibilityValue(locked ? AppLanguage.text("Bloqueado hoy", "Locked today") : "")
+        .opacity(locked ? 0.72 : 1)
     }
+}
+
+/// Arcades del iPhone (no son `PuzzleKind`). El orden fija cuál es el gratis cada día.
+enum PhoneArcade: String, CaseIterable, Hashable {
+    case planes, aliens
+    var title: String { self == .planes ? Squadron.title : PhoneAliens.title }
+    var color: Color { self == .planes ? Squadron.color : PhoneAliens.color }
+    var symbol: String { self == .planes ? "airplane" : "sparkles" }
+    var blurb: String { self == .planes ? Squadron.blurb : PhoneAliens.blurb }
 }
 
 struct PZGameCard: View {

@@ -40,6 +40,7 @@ enum WTheme {
         case .anygram:   return Color(hex: 0x3FD3C6)
         case .decoder:   return Color(hex: 0xD18A5E)
         case .arrows:    return Color(hex: 0xE07AA8)
+        case .sudoku:    return Color(hex: 0x6FB7E8)
         default:         return Color(hex: 0x8FC2F2)
         }
     }

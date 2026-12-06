@@ -823,3 +823,31 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     capturas del marco genérico (actualizar cuando la 1.1.1 esté publicada).
 - 2026-12-05 (4) — **Versión 1.1.1 ENVIADA a revisión** (19:52 UTC, envío `62588f55-529a-4886-b614-f5a18ae8a0fc`, build 99 de
   `0546684`, publicación automática). Solo lleva las capturas con marco real; el código es el de la 1.1.
+- 2026-12-06 — Sudoku (juego 13), Marcianitos en iPhone, semillas del reloj separadas, lupa en Trocitos:
+  - **Sudoku** (`SudokuModel.swift`, compartido con el reloj; `SudokuGame.swift`; `WatchSudokuView.swift`).
+    Generador propio: rejilla base barajada + vaciado que conserva solución única; nivel por técnicas lógicas
+    (1 = simples; 2 = casillas bloqueadas/parejas desnudas; 3 = parejas ocultas, tríos, X-wing). Diario: nivel
+    al azar por semilla (fácil/medio/difícil). Kuizzy completo elige «Otro sudoku»: Fácil 9×9, Medio 9×9,
+    Rápido 6×6. **Difícil solo sale como diario** (decisión mía, no pedida). Reloj: 4×4 del 1 al 4.
+    Sin idioma (ids sin `en-`). Pista: rellena la casilla elegida (o la siguiente deducible) y suma +2 min.
+    Test: `Tests/Sudoku/run.py` (46 comprobaciones; difícil siempre nivel ≥2, ~9 ms de media).
+    Ganchos DEBUG: `NR_GAME=sudoku`, `NR_SUDOKU_LEVEL=easy|medium|hard|quick`, `NR_SUDOKU_FILL=n`;
+    reloj `QW_GAME=sudoku`, `QW_SUDOKU_FILL=n`.
+  - **Sin tabla de Game Center para Sudoku**: hay que crearla en ASC y sale con una versión. Pendiente.
+  - **Marcianitos en iPhone** (`AliensGame.swift`): mismo motor `AlienWorld` del reloj, con opciones que en el
+    reloj quedan apagadas (`big`, `entries`, `extras`, `speedScale`, márgenes, `drawsHUD`): formaciones 10×5
+    (10 dibujos), entrada en vuelo por curvas, tiradores con disparo apuntado (oleada ≥2), picados en
+    escuadrilla (≥3), nodriza con barra de vida cada 5 oleadas. `WatchAliensView` va en `#if os(watchOS)` y el
+    fichero se comparte con iOS en `project.yml`. Récord `arcade.aliens.best`. Medido en simulador: 60 dibujados/s.
+    Test `Tests/Aliens/run.py` (13: reloj sigue 6×4 sin extras; iPhone entra, forma, tiradores, nodrizas caen).
+    Ganchos: `NR_GAME=aliens`, `NR_DEMO=1`, `QW_WAVE=n`, `QW_GOD=1`, `QW_FPS=1`.
+  - **Arcade en iPhone**: dos tarjetas; sin pagar, un arcade gratis al día que rota con
+    `FreeTier.freeArcadeIndex` (el bloqueado abre el paywall).
+  - **Semillas del reloj separadas** (`PuzzleSeed.Device`): el reloj usa un splitmix64 de la semilla del iPhone;
+    Palabro del reloj = palabra desplazada media lista, ids `w-d-day-N` (`en-` va SIEMPRE antes de `w-`, porque
+    `PuzzleLanguage.from(puzzleID:)` mira el prefijo `en-`). Instantánea de Anygram del reloj y prefetch solo se
+    reutilizan si el id acaba en `-<semilla>`. Efecto único al actualizar: los diarios del reloj de ese día cambian
+    y las partidas a medias del reloj se reinician.
+  - Trocitos: el contador de pistas usa `magnifyingglass` en vez de `paintpalette.fill`.
+  - **No verificado**: tacto real (arrastre de la nave, toques del sudoku), iPhone/reloj físicos, y si la
+    dificultad de Marcianitos y de cada nivel de sudoku se siente bien a una persona.
