@@ -16,11 +16,11 @@ struct PuzzleBundle: Codable {
 
 enum PuzzleKind: String, CaseIterable, Identifiable, Sendable {
     // Legacy cases remain decodable, but are not offered or generated.
-    case quartiles, wordsearch, crossword, maze, wordle, trivia, numbers, anygram, hashtag, murdle, murdoku, minicross, ladder, decoder, arrows
+    case quartiles, wordsearch, crossword, maze, wordle, trivia, numbers, anygram, hashtag, murdle, murdoku, minicross, ladder, decoder, arrows, sudoku
 
     static let allCases: [PuzzleKind] = [
         .quartiles, .wordsearch, .crossword, .maze, .wordle,
-        .anygram, .hashtag, .murdle, .murdoku, .minicross, .decoder, .arrows
+        .anygram, .hashtag, .murdle, .murdoku, .minicross, .decoder, .arrows, .sudoku
     ]
     /// Availability is separate from decoding: saved games and identifiers remain valid.
     static func offered(in language: PuzzleLanguage) -> [PuzzleKind] {
@@ -46,6 +46,7 @@ enum PuzzleKind: String, CaseIterable, Identifiable, Sendable {
         case .ladder:     return "Escalera de palabras"
         case .decoder:    return "Decoder"
         case .arrows:     return AppLanguage.text("Flechazo", "Fly Out")
+        case .sudoku:     return "Sudoku"
         }
     }
     var blurb: String {
@@ -65,6 +66,7 @@ enum PuzzleKind: String, CaseIterable, Identifiable, Sendable {
         case .ladder:     return "Cambia una letra en cada peldaño"
         case .decoder:    return AppLanguage.text("Descifra el código de colores en siete intentos", "Crack the colour code in seven attempts")
         case .arrows:     return AppLanguage.text("Niveles sin fin; tres choques y se acaba", "Endless levels; three crashes and you are out")
+        case .sudoku:     return AppLanguage.text("Cada número una vez por fila, columna y caja", "Every number once per row, column and box")
         }
     }
     var symbol: String {
@@ -84,6 +86,7 @@ enum PuzzleKind: String, CaseIterable, Identifiable, Sendable {
         case .ladder:     return "text.line.first.and.arrowtriangle.forward"
         case .decoder:    return "dial.medium"
         case .arrows:     return "arrow.up.right.square"
+        case .sudoku:     return "square.grid.3x3.middle.filled"
         }
     }
     var difficulty: String {
@@ -103,6 +106,7 @@ enum PuzzleKind: String, CaseIterable, Identifiable, Sendable {
         case .ladder:     return AppLanguage.text("Medio", "Medium")
         case .decoder:    return AppLanguage.text("Medio", "Medium")
         case .arrows:     return AppLanguage.text("Creciente", "Rising")
+        case .sudoku:     return AppLanguage.text("Variable", "Variable")
         }
     }
 }
@@ -261,10 +265,10 @@ final class PuzzleProgress: ObservableObject {
 
     private init() { load() }
 
-    /// Spanish keeps every historical key. Language-free games (maze, arrows) share progress.
+    /// Spanish keeps every historical key. Language-free games (maze, arrows, sudoku) share progress.
     nonisolated static func languageKey(_ key: String, language: PuzzleLanguage,
                                         kind: PuzzleKind? = nil) -> String {
-        language == .english && kind != .maze && kind != .arrows ? "en|" + key : key
+        language == .english && kind != .maze && kind != .arrows && kind != .sudoku ? "en|" + key : key
     }
 
 

@@ -17,7 +17,7 @@ struct GamesLanguageChecks {
         }
         AppLanguage.setSelection("invalid", in: testDefaults)
         precondition(AppLanguage.selected(in: testDefaults) == "system")
-        precondition(PuzzleKind.allCases.count == 12)  // +Decoder, +Flechazo
+        precondition(PuzzleKind.allCases.count == 13)  // +Decoder, +Flechazo, +Sudoku
         precondition(!PuzzleKind.allCases.contains(.trivia) && !PuzzleKind.allCases.contains(.numbers) && !PuzzleKind.allCases.contains(.ladder))
         catalogDefinitionChecks()
         localizedMetadataChecks()
@@ -38,7 +38,7 @@ struct GamesLanguageChecks {
             await progressChecks()
             catalogProgressChecks()
         }
-        print("PASS mode: \(mode); language selection/persistence and catalog ES12/EN11 checked in every mode")
+        print("PASS mode: \(mode); language selection/persistence and catalog ES13/EN12 checked in every mode")
     }
 
     static func stage(_ message: String) {
@@ -47,11 +47,11 @@ struct GamesLanguageChecks {
 
     static func catalogDefinitionChecks() {
         let es = PuzzleKind.offered(in: .spanish), en = PuzzleKind.offered(in: .english)
-        precondition(es == PuzzleKind.allCases && es.count == 12)
-        precondition(en == es.filter { $0 != .quartiles } && en.count == 11)
+        precondition(es == PuzzleKind.allCases && es.count == 13)
+        precondition(en == es.filter { $0 != .quartiles } && en.count == 12)
         precondition(en.first == .wordsearch && !en.contains(.quartiles))
         precondition(PuzzleKind(rawValue: "quartiles") == .quartiles)
-        print("PASS offered catalog: ES12 / EN11; Quartiles remains decodable")
+        print("PASS offered catalog: ES13 / EN12; Quartiles remains decodable")
     }
 
     @MainActor static func catalogProgressChecks() {
@@ -75,11 +75,11 @@ struct GamesLanguageChecks {
             progress.markDone(id)
             progress.rememberTodaysPuzzleID(id, kind: kind)
         }
-        // Kuizzy completo (2026-11-30): sin pagar, un misterio está con candado y el día son 10 (EN); pagando, 11.
+        // Kuizzy completo (2026-11-30): sin pagar, un misterio está con candado y el día son 11 (EN); pagando, 12.
         UserDefaults.standard.set(false, forKey: FreeTier.unlockedKey)
-        precondition(progress.todaysKinds.count == 10 && progress.doneCount == 10 && progress.firstPending == nil)
+        precondition(progress.todaysKinds.count == 11 && progress.doneCount == 11 && progress.firstPending == nil)
         UserDefaults.standard.set(true, forKey: FreeTier.unlockedKey)
-        precondition(progress.doneCount == 11 && progress.firstPending == nil)
+        precondition(progress.doneCount == 12 && progress.firstPending == nil)
         progress.noteDayIfComplete()
         precondition(progress.streak >= 1)
         UserDefaults.standard.removeObject(forKey: FreeTier.unlockedKey)
@@ -97,7 +97,7 @@ struct GamesLanguageChecks {
             // Nombres propios desde 2026-11-18/20 (marcas ajenas fuera): Trocitos/Snippets, Palabro, Elemental, Sabueso/Sleuth.
             .quartiles: "Snippets", .wordsearch: "Word Search", .crossword: "Crossword",
             .maze: "Maze", .wordle: "Palabro", .anygram: "Anygram", .hashtag: "Hashtag",
-            .murdle: "Elemental", .murdoku: "Sleuth", .minicross: "Mini Crossword", .decoder: "Decoder", .arrows: "Fly Out"
+            .murdle: "Elemental", .murdoku: "Sleuth", .minicross: "Mini Crossword", .decoder: "Decoder", .arrows: "Fly Out", .sudoku: "Sudoku"
         ]
         let original = AppLanguage.selected(in: testDefaults)
         defer { AppLanguage.setSelection(original, in: testDefaults) }
@@ -245,6 +245,20 @@ struct GamesLanguageChecks {
         print("GameCenter boards: \(boards.count) ids, daily-only, minicross mapped")
         precondition(progress.dailyID(kind: .maze, seed: seed, language: .spanish) == progress.dailyID(kind: .maze, seed: seed, language: .english))
         precondition(progress.dailyID(kind: .arrows, seed: seed, language: .spanish) == progress.dailyID(kind: .arrows, seed: seed, language: .english))
+        // Sudoku (2026-12-06): sin idioma, y el id del diario es el que saca el generador con esa semilla.
+        let sudokuSeed = PuzzleSeed.daily(kind: .sudoku)
+        precondition(progress.dailyID(kind: .sudoku, seed: sudokuSeed, language: .spanish) == progress.dailyID(kind: .sudoku, seed: sudokuSeed, language: .english))
+        precondition(progress.dailyID(kind: .sudoku, seed: sudokuSeed) == SudokuPuzzle.make(seed: sudokuSeed, level: SudokuPuzzle.dailyLevel(seed: sudokuSeed)).id)
+        precondition(GameCenterBoards.daily(.sudoku, language: .spanish) == nil)
+        // Semillas del reloj (2026-12-06): distintas de las del iPhone, deterministas, y Palabro nunca coincide el mismo día.
+        for k in PuzzleKind.allCases { precondition(PuzzleSeed.daily(kind: k, device: .watch) != PuzzleSeed.daily(kind: k, device: .phone)) }
+        precondition(PuzzleSeed.daily(kind: .maze, device: .watch) == PuzzleSeed.daily(kind: .maze, device: .watch))
+        for day in 0..<400 {
+            let phone = WordlePuzzle.daily(dayIndex: day, language: .spanish, device: .phone), watch = WordlePuzzle.daily(dayIndex: day, language: .spanish, device: .watch)
+            precondition(phone.answer != watch.answer && watch.id == "w-d-day-\(day)" && phone.id == "d-day-\(day)")
+        }
+        precondition(WordlePuzzle.daily(dayIndex: 3, language: .english, device: .watch).id == "en-w-d-day-3")
+        print("PASS sudoku ids and watch seeds")
         let grid = ProceduralPuzzleGenerator.wordSearch(seed: 99, language: .english)!
         PuzzleSnapshotStore.save(.wordSearch(grid), kind: kind, language: .english, day: 100, defaults: testDefaults)
         guard case .wordSearch(let restored) = PuzzleSnapshotStore.load(kind: kind, language: .english, day: 100, defaults: testDefaults) else { preconditionFailure("Snapshot missing") }

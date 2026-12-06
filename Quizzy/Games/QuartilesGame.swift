@@ -476,10 +476,10 @@ struct QuartilesGame: View {
         .padding(.bottom, 12)
     }
 
-    /// «🎨 n/coste»: palabras cortas hacia la próxima pareja coloreada.
+    /// «🔍 n/coste» (lupa desde 2026-12-06; antes paleta): palabras cortas hacia la próxima pareja coloreada.
     @ViewBuilder private var hintCounter: some View {
         if let hintProgress {
-            Label(hintProgress, systemImage: "paintpalette.fill")
+            Label(hintProgress, systemImage: "magnifyingglass")
                 .labelStyle(.titleAndIcon)
                 .accessibilityLabel(AppLanguage.text("Palabras hacia la próxima ayuda de color: \(hintProgress)",
                                                      "Words towards the next colour hint: \(hintProgress)"))

@@ -40,7 +40,7 @@ _gc=(root/'Quizzy/Support/GameCenterBoards.swift').read_text().split('\n',1)[1].
 sources.append(_gc)  # Game Center: ids puros (2026-12-02)
 sources.append(core('PuzzleModels.swift').replace('UserDefaults(suiteName: "quizzy.games")\n        ?? .standard','testDefaults'))
 sources.append(core('DecoderCore.swift'))  # PuzzleKind.decoder: seed salt, stats ids, DecoderStore wipe
-sources += [core(n) for n in ['WordleModel.swift','MazeModel.swift','PuzzleGenerator.swift','MiniCrossword.swift','PuzzleStats.swift','PuzzleSnapshotStore.swift','AnygramPrefetch.swift','AnygramDefaultData.swift']]
+sources += [core(n) for n in ['WordleModel.swift','MazeModel.swift','PuzzleGenerator.swift','MiniCrossword.swift','PuzzleStats.swift','PuzzleSnapshotStore.swift','AnygramPrefetch.swift','AnygramDefaultData.swift','SudokuModel.swift']]
 sources.append(core('EnglishPuzzleLexicon.swift'))
 # Kuizzy completo (2026-11-30): PuzzleStats cuenta los diarios de hoy con `FreeTier` (solo las reglas, sin StoreKit).
 _pass=(root/'Quizzy/Support/KuizzyPass.swift').read_text()
