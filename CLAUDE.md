@@ -871,3 +871,7 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     (24 casillas/s² por g, tope 0,5 g) y el carril junto a los agujeros se sienten bien en la mano. Reloj sin cambios.
 - 2026-12-07 — Versión **1.2** (`MARKETING_VERSION` en `project.yml`; iPhone y reloj a la vez, comprobado en los
   Info.plist del build). Incluye Sudoku, Marcianitos en iPhone, semillas del reloj separadas y Laberinto de bola.
+- 2026-12-07 — `asc` ya no tiene credenciales en el llavero (`asc auth status` → `credentials: []`). Se lanza igual
+  pasando la clave del proyecto por entorno, solo para ese comando:
+  `ASC_KEY_ID=AW7HJ2N6AV ASC_ISSUER_ID="$(cat ~/.appstoreconnect/issuer_id)" ASC_PRIVATE_KEY_PATH=~/.appstoreconnect/private_keys/AuthKey_AW7HJ2N6AV.p8 asc xcode-cloud run ...`
+  Así salió el build 103 (1.2) de «Internal TestFlight Build».
