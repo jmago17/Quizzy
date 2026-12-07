@@ -869,3 +869,5 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   - Ganchos DEBUG: `NR_GAME=maze`, `NR_MAZE_MODE=ball|path`, `NR_DEMO=1` (piloto automático).
   - **No verificado**: el acelerómetro de verdad (simulador sin sensor), el mapeo en apaisado, si la sensibilidad
     (24 casillas/s² por g, tope 0,5 g) y el carril junto a los agujeros se sienten bien en la mano. Reloj sin cambios.
+- 2026-12-07 — Versión **1.2** (`MARKETING_VERSION` en `project.yml`; iPhone y reloj a la vez, comprobado en los
+  Info.plist del build). Incluye Sudoku, Marcianitos en iPhone, semillas del reloj separadas y Laberinto de bola.
