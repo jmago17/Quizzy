@@ -851,3 +851,21 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   - Trocitos: el contador de pistas usa `magnifyingglass` en vez de `paintpalette.fill`.
   - **No verificado**: tacto real (arrastre de la nave, toques del sudoku), iPhone/reloj físicos, y si la
     dificultad de Marcianitos y de cada nivel de sudoku se siente bien a una persona.
+- 2026-12-07 — Laberinto: modo «Bola» (laberinto de inclinar con agujeros):
+  - Selector Bola/Camino arriba en Laberinto (`@AppStorage("maze.mode")`, por defecto Bola). Los dos completan el
+    mismo diario (`puzzle.id`). La bola usa tablero propio 7×10 (`TiltMazeLevel.make(mazeID:)`, misma semilla,
+    otra sal): el de 12×16 deja casillas pequeñas para una bola. Motor sin UI en `TiltMazeModel.swift`, vista en
+    `TiltMazeBoard.swift`.
+  - Agujeros: en tramos rectos de la ruta, pegados a un lado (carril seguro de 0,25 casilla); en curvas, en la
+    esquina exterior (se cae quien se pasa); hasta 4 en callejones. Nunca en entrada, meta, banderas ni dos
+    seguidos. Dos banderas (1/3 y 2/3 de la ruta): al caer vuelves a la última. Meta = agujero dorado.
+  - Control: gravedad de Core Motion relativa a la postura al empezar («Recalibrar», icono `level`) y arrastrar
+    sobre el tablero (manda sobre el sensor; es lo único en el simulador). Mapeo por orientación de la interfaz.
+  - Pista: ruta punteada 5 s, +2 min. Referencia de tiempo con el tablero 7×10 (90 s); la media PERSONAL de
+    Laberinto mezcla los dos modos (no separado a propósito: es el mismo juego en estadísticas).
+  - Test `Tests/TiltMaze/run.py`: 300 tableros resueltos por el piloto sin caer, nunca atraviesa paredes ni sale.
+    Descartado al depurarlo: «tableros imposibles» — las 7.033 caídas iniciales eran del piloto (apuntaba a la
+    casilla siguiente sin pasar por el punto seguro de la actual), no del generador.
+  - Ganchos DEBUG: `NR_GAME=maze`, `NR_MAZE_MODE=ball|path`, `NR_DEMO=1` (piloto automático).
+  - **No verificado**: el acelerómetro de verdad (simulador sin sensor), el mapeo en apaisado, si la sensibilidad
+    (24 casillas/s² por g, tope 0,5 g) y el carril junto a los agujeros se sienten bien en la mano. Reloj sin cambios.

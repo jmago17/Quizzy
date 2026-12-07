@@ -8,13 +8,36 @@ import SwiftUI
 import Combine
 
 struct MazeGame: View {
+    /// Modos (2026-12-07): «Bola» (laberinto de inclinar con agujeros, `TiltMazeBoard`) y «Camino» (el de siempre,
+    /// con mando). Se recuerda el último. Los dos completan el mismo Laberinto del día (`puzzle.id`).
+    enum Mode: String { case ball, path }
+
     @AppStorage(AppLanguage.storageKey) private var languageSelection = "system"
+    @AppStorage("maze.mode") private var modeRaw = Mode.ball.rawValue
     let puzzle:MazePuzzle
     @ObservedObject private var progress=PuzzleProgress.shared
     @State private var path:[GridCell]=[]
     @State private var elapsed=0
     @State private var finished=false
     @State private var result: PZResult?
+    @State private var tiltLevel: TiltMazeLevel
+    @State private var session: TiltSession
+    @State private var input = TiltInput()
+    @State private var falls = 0
+
+    init(puzzle: MazePuzzle) {
+        self.puzzle = puzzle
+        let level = TiltMazeLevel.make(mazeID: puzzle.id)
+        _tiltLevel = State(initialValue: level)
+        _session = State(initialValue: TiltSession(level: level))
+    }
+
+    private var mode: Mode {
+        #if DEBUG
+        if let forced = ProcessInfo.processInfo.environment["NR_MAZE_MODE"].flatMap(Mode.init(rawValue:)) { return forced }
+        #endif
+        return Mode(rawValue: modeRaw) ?? .ball
+    }
     
     private let tick=Timer.publish(every:1,on:.main,in:.common).autoconnect()
 
@@ -24,28 +47,42 @@ struct MazeGame: View {
             ZStack(alignment: .bottomTrailing) {
                 if landscape {
                     HStack(spacing:18) {
-                        mazeBoard.padding(.leading,16).padding(.vertical,8)
+                        board.padding(.leading,16).padding(.vertical,8)
                         VStack(alignment:.leading,spacing:20) {
-                            HStack { stat(AppLanguage.text("TIEMPO", "TIME"),PuzzleTiming.clock(TimeInterval(elapsed)));Spacer();stat(AppLanguage.text("SALIDA", "EXIT"),"↓ \(puzzle.exitCol+1)") }
-                            Text(AppLanguage.text("Usa el mando para moverte hasta la estrella de salida.", "Use the control to reach the exit star.")).font(.headline)
-                            Text(AppLanguage.text("Pulsa la dirección contraria para retroceder.", "Press the opposite direction to go back.")).font(.subheadline).foregroundStyle(.secondary)
+                            modePicker
+                            stats
+                            Text(mode == .ball ? ballHelp : AppLanguage.text("Usa el mando para moverte hasta la estrella de salida.", "Use the control to reach the exit star.")).font(.headline)
+                            Text(mode == .ball ? ballHelp2 : AppLanguage.text("Pulsa la dirección contraria para retroceder.", "Press the opposite direction to go back.")).font(.subheadline).foregroundStyle(.secondary)
                             Spacer()
                         }.padding(.trailing,24).padding(.top,20).frame(width:outer.size.width*0.34)
                     }
                 } else {
                     VStack(spacing:12) {
-                        HStack { stat(AppLanguage.text("TIEMPO", "TIME"),PuzzleTiming.clock(TimeInterval(elapsed)));Spacer();stat(AppLanguage.text("SALIDA", "EXIT"),"↓ \(puzzle.exitCol+1)") }.padding(.horizontal,16)
-                        mazeBoard
-                        Text(AppLanguage.text("Usa el mando para moverte hasta la salida", "Use the control to reach the exit")).font(.footnote).foregroundStyle(.secondary)
+                        modePicker.padding(.horizontal,16)
+                        stats.padding(.horizontal,16)
+                        board
+                        Text(mode == .ball ? ballHelp2 : AppLanguage.text("Usa el mando para moverte hasta la salida", "Use the control to reach the exit")).font(.footnote).foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center).padding(.horizontal,16)
                     }.padding(.vertical,12)
                 }
-                joystick
-                    .padding(.trailing, 22)
-                    .padding(.bottom, 22)
+                if mode == .path {
+                    joystick
+                        .padding(.trailing, 22)
+                        .padding(.bottom, 22)
+                }
             }
         }
         .background(PZGameBackdrop(color: PZ.maze)).navigationTitle(AppLanguage.text("Laberinto", "Maze")).navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            if mode == .ball {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(AppLanguage.text("Recalibrar", "Recalibrate"), systemImage: "level") {
+                        input.recalibrate()
+                        pzHaptic()
+                    }
+                    .accessibilityHint(AppLanguage.text("Toma la postura actual del dispositivo como plana", "Use the device's current position as level"))
+                }
+            } else {
             ToolbarItem(placement: .topBarTrailing) {
                 Button(AppLanguage.text("Borrar ruta", "Clear path"), systemImage: "arrow.counterclockwise") {
                     path = [GridCell(row: 0, col: puzzle.entranceCol)]
@@ -57,10 +94,14 @@ struct MazeGame: View {
                 }
                 .accessibilityHint(AppLanguage.text("Vuelve a la entrada del mismo laberinto", "Return to the entrance of this maze"))
             }
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button(AppLanguage.text("Reiniciar", "Restart"), systemImage: "arrow.clockwise") {
                     progress.reset(puzzle.id)
                     path = [GridCell(row: 0, col: puzzle.entranceCol)]
+                    session.ball = TiltBall(level: tiltLevel)
+                    session.hintUntil = -1
+                    falls = 0
                     elapsed = 0
                     finished = false
                     result = nil
@@ -71,14 +112,70 @@ struct MazeGame: View {
             ToolbarItem(placement: .topBarTrailing) {
                 PZHintButton(kind: .maze,
                              isAvailable: !finished,
-                             used: progress.hintsUsed(puzzle.id)) { revealNextSteps() }
+                             used: progress.hintsUsed(puzzle.id)) { mode == .ball ? ballHint() : revealNextSteps() }
             }
         }
-        .onAppear { elapsed=progress.elapsed(puzzle.id);finished=progress.isDone(puzzle.id);if path.isEmpty{path=[GridCell(row:0,col:puzzle.entranceCol)]} }
+        .onAppear {
+            elapsed=progress.elapsed(puzzle.id);finished=progress.isDone(puzzle.id);if path.isEmpty{path=[GridCell(row:0,col:puzzle.entranceCol)]}
+            // Ya resuelto: la bola se muestra dentro del agujero dorado.
+            if finished { session.ball.pos = tiltLevel.goalCenter; session.ball.state = .won }
+            #if DEBUG
+            if ProcessInfo.processInfo.environment["NR_DEMO"] == "1" { session.pilot = TiltPilot() }
+            #endif
+        }
         .onReceive(tick){_ in if !finished{elapsed+=1;if elapsed%5==0{progress.setElapsed(puzzle.id,elapsed)}}}
         .pzRules(.maze)
         .sheet(item: $result) { r in PZResultSheet(result: r) }
     }
+    // MARK: Modo bola
+
+    private var modePicker: some View {
+        Picker(AppLanguage.text("Modo", "Mode"), selection: Binding(get: { mode }, set: { modeRaw = $0.rawValue; session.last = nil })) {
+            Label(AppLanguage.text("Bola", "Ball"), systemImage: "circle.circle.fill").tag(Mode.ball)
+            Label(AppLanguage.text("Camino", "Path"), systemImage: "point.topleft.down.to.point.bottomright.curvepath").tag(Mode.path)
+        }
+        .pickerStyle(.segmented)
+    }
+
+    private var stats: some View {
+        HStack {
+            stat(AppLanguage.text("TIEMPO", "TIME"),PuzzleTiming.clock(TimeInterval(elapsed)))
+            Spacer()
+            if mode == .ball { stat(AppLanguage.text("CAÍDAS", "FALLS"), "\(falls)") }
+            else { stat(AppLanguage.text("SALIDA", "EXIT"),"↓ \(puzzle.exitCol+1)") }
+        }
+    }
+
+    @ViewBuilder private var board: some View {
+        if mode == .ball {
+            TiltMazeBoard(level: tiltLevel, active: !finished, session: session, input: input,
+                          onFell: { falls = session.ball.falls }) { n in
+                falls = n
+                complete(metric: (AppLanguage.text("Caídas", "Falls"), "\(n)"),
+                         share: AppLanguage.text("bola · \(n) caídas", "ball · \(n) falls"))
+            }
+        } else {
+            mazeBoard
+        }
+    }
+
+    private var ballHelp: String { AppLanguage.text("Inclina para llevar la bola al agujero dorado.", "Tilt to roll the ball into the golden hole.") }
+    private var ballHelp2: String {
+        input.available
+            ? AppLanguage.text("Si cae en un agujero, vuelve a la última bandera. También puedes arrastrar sobre el tablero.",
+                               "Fall in a hole and you go back to the last flag. You can also drag on the board.")
+            : AppLanguage.text("Arrastra sobre el tablero para inclinarlo. Si cae en un agujero, vuelve a la última bandera.",
+                               "Drag on the board to tilt it. Fall in a hole and you go back to the last flag.")
+    }
+
+    private func ballHint() {
+        guard !finished else { return }
+        progress.addHint(puzzle.id)
+        elapsed += PZHintButton.penalty
+        progress.setElapsed(puzzle.id, elapsed)
+        session.showHint(tiltLevel)
+    }
+
     private var mazeBoard: some View {
         GeometryReader { geo in
             let cell=min(geo.size.width/CGFloat(puzzle.cols),geo.size.height/CGFloat(puzzle.rows))
@@ -178,9 +275,11 @@ struct MazeGame: View {
         }
     }
 
-    private func complete() {
+    private func complete(metric: (String, String)? = nil, share: String? = nil) {
         finished = true
-        let avg = PuzzleTiming.average(kind: .maze, itemCount: puzzle.rows * puzzle.cols,
+        // Referencia de la bola: su tablero (7×10 → 90 s), no el de 12×16. La media personal es la de Laberinto
+        // (mezcla los dos modos).
+        let avg = PuzzleTiming.average(kind: .maze, itemCount: metric != nil ? tiltLevel.rows * tiltLevel.cols : puzzle.rows * puzzle.cols,
                                        boardSize: puzzle.cols)
         progress.setElapsed(puzzle.id, elapsed)
         progress.recordTime(TimeInterval(elapsed), kind: .maze, puzzleID: puzzle.id)
@@ -195,10 +294,10 @@ struct MazeGame: View {
                                             average: avg.seconds,
                                             personal: avg.personal, kind: .maze),
             metrics: [
-                (AppLanguage.text("Pasos", "Steps"), "\(path.count)"),
+                metric ?? (AppLanguage.text("Pasos", "Steps"), "\(path.count)"),
                 (AppLanguage.text("Tiempo", "Time"), PuzzleTiming.clock(TimeInterval(elapsed)))
             ],
-            shareText: AppLanguage.text("NewsRaider Laberinto · \(path.count) pasos · \(PuzzleTiming.clock(TimeInterval(elapsed)))", "NewsRaider Maze · \(path.count) steps · \(PuzzleTiming.clock(TimeInterval(elapsed)))"))
+            shareText: AppLanguage.text("NewsRaider Laberinto · \(share ?? "\(path.count) pasos") · \(PuzzleTiming.clock(TimeInterval(elapsed)))", "NewsRaider Maze · \(share ?? "\(path.count) steps") · \(PuzzleTiming.clock(TimeInterval(elapsed)))"))
     }
     private func draw(ctx:GraphicsContext,cell:CGFloat){
         var walls=Path();for r in 0..<puzzle.rows{for c in 0..<puzzle.cols{let x=CGFloat(c) * cell,y=CGFloat(r) * cell,w=puzzle.walls[r][c];if w&MazePuzzle.north != 0{walls.move(to:.init(x:x,y:y));walls.addLine(to:.init(x:x+cell,y:y))};if w&MazePuzzle.west != 0{walls.move(to:.init(x:x,y:y));walls.addLine(to:.init(x:x,y:y+cell))};if r==puzzle.rows-1,w&MazePuzzle.south != 0{walls.move(to:.init(x:x,y:y+cell));walls.addLine(to:.init(x:x+cell,y:y+cell))};if c==puzzle.cols-1,w&MazePuzzle.east != 0{walls.move(to:.init(x:x+cell,y:y));walls.addLine(to:.init(x:x+cell,y:y+cell))}}};ctx.stroke(walls,with:.color(.primary),lineWidth:2)

@@ -55,6 +55,7 @@
 		83F9FC9D517DD0C16C3FF56A /* PZShaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = 1E7D5FEC94B05B436560DDF6 /* PZShaders.metal */; };
 		869A94DBF9CAFDF59492712C /* WatchPlanesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49F051ABB495E2CD5EA5BF69 /* WatchPlanesView.swift */; };
 		8D1479AE20714B79DE245138 /* WatchDriftView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F351C52592753EAA95066A46 /* WatchDriftView.swift */; };
+		91E067DA4C2A476FB0B7CC90 /* TiltMazeModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49C0BA04581BCC84A19E8FDB /* TiltMazeModel.swift */; };
 		93A01DDACB0D58CBCE5A891D /* DecoderCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B37399FC8DB8DA46D8FC1A6C /* DecoderCore.swift */; };
 		94044F0A4E8B4E3E953BBA9B /* PZResultSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B013A502A43F40714E2916C /* PZResultSheet.swift */; };
 		94482512A2B0051B0B732427 /* AnygramDefaultData.swift in Sources */ = {isa = PBXBuildFile; fileRef = F195A13656D1370F855535D5 /* AnygramDefaultData.swift */; };
@@ -89,6 +90,7 @@
 		E70FE42A3119D4F9D42B69D0 /* QuizzySettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF5D7D49A17E60BE64E4A06F /* QuizzySettingsView.swift */; };
 		E7DAFA0BFEB1FA0FA33D52C5 /* PuzzlesScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29369D91159633C83208076F /* PuzzlesScreen.swift */; };
 		E7F075032DDBD08E792A55CF /* wordle_answers.json in Resources */ = {isa = PBXBuildFile; fileRef = A96F6EDE07429F0E81BCD717 /* wordle_answers.json */; };
+		E89550B2083E4E5E27BFDC24 /* TiltMazeBoard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AEA7E29E311D45504E38A82 /* TiltMazeBoard.swift */; };
 		E89AFED209DA61BB09758249 /* WatchInkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A343616A43A356E21700313 /* WatchInkView.swift */; };
 		E89F93B87858111565E1BCCF /* WatchPalabroView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F74A3321B0347E04FF9D270 /* WatchPalabroView.swift */; };
 		E8D33A721943D3286505A333 /* MurdokuCaseUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5D21E1B6E28C976777E523C /* MurdokuCaseUI.swift */; };
@@ -151,6 +153,7 @@
 		1EC82E59A1B3EDDBF6D295A7 /* HostDesign.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostDesign.swift; sourceTree = "<group>"; };
 		24073164DBA8A86E8ED68902 /* PZToast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PZToast.swift; sourceTree = "<group>"; };
 		29369D91159633C83208076F /* PuzzlesScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PuzzlesScreen.swift; sourceTree = "<group>"; };
+		2AEA7E29E311D45504E38A82 /* TiltMazeBoard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TiltMazeBoard.swift; sourceTree = "<group>"; };
 		2DA093B0DA86354AA54180F2 /* puzzle_words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = puzzle_words.json; sourceTree = "<group>"; };
 		2E7CACAF629504F91DDB88D7 /* CasualPuzzleGames.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CasualPuzzleGames.swift; sourceTree = "<group>"; };
 		2EE02A968205CD9E3E54855B /* MazeModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MazeModel.swift; sourceTree = "<group>"; };
@@ -159,6 +162,7 @@
 		420FB0FF41734CAABBE3A8AC /* KuizzyPass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KuizzyPass.swift; sourceTree = "<group>"; };
 		4400D6FD9F8D9D13B2A54D27 /* WatchSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchSupport.swift; sourceTree = "<group>"; };
 		467423C8BE999C32D45CD0D2 /* WordSearchGame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordSearchGame.swift; sourceTree = "<group>"; };
+		49C0BA04581BCC84A19E8FDB /* TiltMazeModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TiltMazeModel.swift; sourceTree = "<group>"; };
 		49F051ABB495E2CD5EA5BF69 /* WatchPlanesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchPlanesView.swift; sourceTree = "<group>"; };
 		4C691B1260601D1CC96717CC /* PuzzleStats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PuzzleStats.swift; sourceTree = "<group>"; };
 		4D6364423E6526E66FC5EBBE /* WordleModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordleModel.swift; sourceTree = "<group>"; };
@@ -263,6 +267,8 @@
 				F6C7E319A951F91308C0AD00 /* SquadronGame.swift */,
 				1B58CB5656E00B89C707AA76 /* SudokuGame.swift */,
 				60D6D1BD68CCAB857A9808BC /* SudokuModel.swift */,
+				2AEA7E29E311D45504E38A82 /* TiltMazeBoard.swift */,
+				49C0BA04581BCC84A19E8FDB /* TiltMazeModel.swift */,
 				10A0D5D6854D040F6CCCC9A7 /* TrocitosHints.swift */,
 				1A59F2E092EB61696DFBDC1F /* WordleGame.swift */,
 				4D6364423E6526E66FC5EBBE /* WordleModel.swift */,
@@ -512,6 +518,8 @@
 				814B67996BE492A9F532C3A4 /* SquadronGame.swift in Sources */,
 				5438FBF2028B2658A5104E35 /* SudokuGame.swift in Sources */,
 				3AE2D95BD5E65E1A3C6393E5 /* SudokuModel.swift in Sources */,
+				E89550B2083E4E5E27BFDC24 /* TiltMazeBoard.swift in Sources */,
+				91E067DA4C2A476FB0B7CC90 /* TiltMazeModel.swift in Sources */,
 				EADF3D62897A460DD7F57B59 /* TrocitosHints.swift in Sources */,
 				D2682796500EF4F28DC3DD7F /* WatchAliensView.swift in Sources */,
 				516F51AA6AEA5E3E81F89FDC /* WatchArcade.swift in Sources */,
