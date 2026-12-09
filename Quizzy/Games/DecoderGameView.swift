@@ -1044,6 +1044,10 @@ struct DecoderGameView: View {
 
     let initial: DecoderGame
     @State private var mode: Mode = .entry
+    /// Pantalla baja (exterior del iPhone Duo, ~580 pt útiles): el aparato va sin tapa
+    /// para caber sin desplazar, y el cambio de modo pasa al menú de la barra.
+    @State private var lidless = false
+    static let lidlessBelowHeight: CGFloat = 640
     /// Infinito es de pago (Kuizzy completo, 2026-11-30).
     @State private var paywall: PaywallRequest?
     @State private var entry: DecoderPlay
@@ -1196,6 +1200,7 @@ struct DecoderGameView: View {
             }
             .scrollBounceBehavior(.basedOnSize)
         }
+        .onGeometryChange(for: Bool.self) { $0.size.height < Self.lidlessBelowHeight } action: { lidless = $0 }
         .environment(\.decoderHDREnabled, hdrOn)
         // Fondo con el resplandor del juego. El aparato ya tiene su propio relieve
         // (carcasa, teclas, LEDs): no se le añade pzVolume para no duplicarlo.
@@ -1208,6 +1213,19 @@ struct DecoderGameView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
+                    if lidless {
+                        // Sin tapa no hay lámparas: el modo se elige aquí (mismo camino,
+                        // `selectMode`, con su candado y su venta).
+                        Section(AppLanguage.text("Modo", "Mode")) {
+                            Button { selectMode(.entry) } label: {
+                                Label(entryTitle, systemImage: mode == .entry ? "checkmark" : "calendar")
+                            }
+                            Button { selectMode(.infinite) } label: {
+                                Label(AppLanguage.text("Infinito", "Infinite"),
+                                      systemImage: mode == .infinite ? "checkmark" : (KuizzyPass.shared.unlocked ? "infinity" : "lock.fill"))
+                            }
+                        }
+                    }
                     Toggle(isOn: $hapticsOn) {
                         Label(AppLanguage.text("Hápticos de Decoder", "Decoder haptics"), systemImage: "hand.tap")
                     }
@@ -1295,7 +1313,7 @@ struct DecoderGameView: View {
 
     private func device(_ m: DeviceMetrics) -> some View {
         VStack(spacing: -8) {
-            handle(m)
+            if !lidless { handle(m) }
             bodyShell(m)
         }
         .frame(width: m.bodyW)

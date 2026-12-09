@@ -896,9 +896,12 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     - **Bombilla de pista** (`PZHintToolbarItem`, en Sudoku, Trocitos, Laberinto, Autodefinido y Sopa): en iOS 27.1+
       `.axisBehavior(.verticalPreferred)` y sin el círculo de color cuando `toolbarVerticalEdge` no es nil. Antes, por ser vista
       personalizada, SwiftUI la dejaba sola en una barra horizontal arriba mientras atrás y «?» iban en la vertical.
-  - **Decoder NO se tocó, a propósito:** el aparato tiene mínimos fijos (filas de 44 pt, mando ≥ 88 pt, tapa ≥ 92 pt) y en la
-    exterior ya está en ellos (~600 pt de alto); no cabe en 580 sin bajar los objetivos táctiles o cambiar el diseño (p. ej.
-    quitar la tapa decorativa en pantallas bajas). Sigue desplazándose; decisión pendiente de Josu.
+  - **Decoder:** el aparato tiene mínimos fijos (filas de 44 pt, mando ≥ 88 pt, tapa ≥ 92 pt) y en la exterior no cabía.
+    Decidido por Josu el mismo día: **sin tapa en pantallas bajas** (`lidless`, alto < `lidlessBelowHeight` = 640, leído con
+    `onGeometryChange`). La tapa NO era solo decoración: sus dos lámparas eran el ÚNICO cambio de modo Diario/Infinito. Sin
+    tapa, el menú «…» de la barra gana una sección «Modo» que llama al mismo `selectMode` (candado y venta incluidos).
+    Verificado en captura: en la exterior cabe entero sin desplazar; en iPhone 18 Pro idéntico al de antes (con tapa).
+    **Sin verificar:** abrir ese menú y cambiar de modo desde él (simulador sin toque).
   - Revisados y bien sin cambios en la exterior: portada, Palabro, Flechazo, Laberinto, Hashtag, Elemental (desplaza, es texto),
     Sopa (la lista de palabras desplaza), Sudoku y Escuadrón.
   - Verificado: build iOS (con el reloj); todos los tests (`Tests/Squadron` falló 1 de 4 ejecuciones, intermitente: también
