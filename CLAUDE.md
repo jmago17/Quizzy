@@ -875,3 +875,35 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   pasando la clave del proyecto por entorno, solo para ese comando:
   `ASC_KEY_ID=AW7HJ2N6AV ASC_ISSUER_ID="$(cat ~/.appstoreconnect/issuer_id)" ASC_PRIVATE_KEY_PATH=~/.appstoreconnect/private_keys/AuthKey_AW7HJ2N6AV.p8 asc xcode-cloud run ...`
   Así salió el build 103 (1.2) de «Internal TestFlight Build».
+- 2026-12-09 — **Pantalla exterior del iPhone Duo.** Josu: «la app debería sentirse natural también en la pantalla exterior del
+  Duo, y no lo hace».
+  - Medidas (perfil del simulador `iPhone Duo`, `capabilities.plist`): exterior **1398×2034 px @3x = 466×678 pt**; interior
+    669×951 pt. En la exterior la barra del sistema va en VERTICAL a la derecha (atrás, «?», menús) y al contenido le quedan
+    ~370×580 pt (un iPhone 18 Pro da ~402×730). El problema no es el ancho: es que es ~150 pt más BAJA.
+  - **Cómo verla en simulador:** crear un `iPhone Duo` temporal y arrancarlo; arranca CERRADO (exterior activa). Capturar con
+    `simctl io <udid> screenshot --display=1` (la interior es `--display=3`). Encender/apagar pantallas en caliente con
+    `simctl io … screenConfig --display=N power on|off` colgó SpringBoard: reiniciar el simulador lo arregla. No hay forma de
+    abrirlo (pose «book»/abierto) sin RocketSim, que no está instalado.
+  - Arreglos (todos limitan por ALTO además de por ancho; en un iPhone normal el límite no muerde):
+    - **Anygram:** fallo real. En español el tablero ignoraba `maxHeight` (solo el inglés lo respetaba) y en pantallas bajas se
+      montaba encima de la rueda. Ahora el tablero se queda con el alto que sobra (`layoutPriority`) y encoge las casillas;
+      con < 640 pt la rueda baja de 176 a 160.
+    - **Trocitos:** en vertical el tablero recibe `maxHeight = alto − portraitReserve (300)`; las fichas encogen (mín. 46 pt)
+      y Mezclar/Borrar/Enviar se ven sin desplazar.
+    - **Sabueso:** `portraitBoardSide`: lado = mín(ancho, alto − `controlsReserve` − título, con suelo de 240). «Comprobar el
+      caso» queda a la vista.
+    - **Mini autodefinido** (≤ 7 filas): sin `ScrollView`, cabe entero. El autodefinido grande sigue desplazándose (como antes).
+    - **Bombilla de pista** (`PZHintToolbarItem`, en Sudoku, Trocitos, Laberinto, Autodefinido y Sopa): en iOS 27.1+
+      `.axisBehavior(.verticalPreferred)` y sin el círculo de color cuando `toolbarVerticalEdge` no es nil. Antes, por ser vista
+      personalizada, SwiftUI la dejaba sola en una barra horizontal arriba mientras atrás y «?» iban en la vertical.
+  - **Decoder NO se tocó, a propósito:** el aparato tiene mínimos fijos (filas de 44 pt, mando ≥ 88 pt, tapa ≥ 92 pt) y en la
+    exterior ya está en ellos (~600 pt de alto); no cabe en 580 sin bajar los objetivos táctiles o cambiar el diseño (p. ej.
+    quitar la tapa decorativa en pantallas bajas). Sigue desplazándose; decisión pendiente de Josu.
+  - Revisados y bien sin cambios en la exterior: portada, Palabro, Flechazo, Laberinto, Hashtag, Elemental (desplaza, es texto),
+    Sopa (la lista de palabras desplaza), Sudoku y Escuadrón.
+  - Verificado: build iOS (con el reloj); todos los tests (`Tests/Squadron` falló 1 de 4 ejecuciones, intermitente: también
+    pasa en `main` y su motor no se tocó; no se investigó); capturas de la exterior antes/después; capturas en iPhone 18 Pro de
+    `main` frente a la rama en Anygram, Sabueso, Trocitos, mini y Sudoku: idénticas salvo el reloj de la partida.
+    **Sin verificar:** iPhone Duo real; pantalla INTERIOR y pose de libro (no se pueden poner en el simulador sin RocketSim);
+    la transición abrir/cerrar en marcha; apaisado en la exterior; inglés (Anygram en inglés usa el mismo camino con tope
+    190/220); y nada tocando (simulador headless).

@@ -75,11 +75,9 @@ struct WordSearchGame: View {
         }
         
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                PZHintButton(kind: .wordsearch,
+            PZHintToolbarItem(kind: .wordsearch,
                              isAvailable: !finished && hits.count < puzzle.words.count,
                              used: progress.hintsUsed(puzzle.id)) { revealNextWord() }
-            }
         }
         .pzToast($toast)
         .sheet(item: $definitionWord) { term in

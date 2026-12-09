@@ -77,6 +77,9 @@ struct QuartilesGame: View {
     /// Widest the board is allowed to get. Beyond this the tiles stop growing
     /// and the grid centres itself instead of stretching edge to edge.
     private let maxBoardWidth: CGFloat = 460
+    /// Alto aproximado de lo que acompaña al tablero en vertical (marcador, palabras,
+    /// entrada, botones y márgenes). Medido en captura en la exterior del iPhone Duo.
+    static let portraitReserve: CGFloat = 300
 
     var body: some View {
         GeometryReader { geo in
@@ -121,7 +124,10 @@ struct QuartilesGame: View {
                             scoreBar
                             if horizontalSizeClass == .compact { compactFoundList }
                             inputBar
-                            board(maxWidth: column)
+                            // Alto: en pantallas bajas (exterior del iPhone Duo) las fichas
+                            // encogen hasta 46 pt para que Enviar/Borrar se vean sin desplazar.
+                            // En un iPhone normal el límite no muerde (sobra alto).
+                            board(maxWidth: column, maxHeight: geo.size.height - Self.portraitReserve)
                                 .padding(.top, horizontalSizeClass == .compact ? 14 : 0)
                                 .padding(.bottom, 14)
                             actions
@@ -183,11 +189,9 @@ struct QuartilesGame: View {
         }
         .sheet(item: $result) { r in PZResultSheet(result: r) }
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                PZHintButton(kind: .quartiles,
+            PZHintToolbarItem(kind: .quartiles,
                              isAvailable: !finished && pendingTarget != nil,
                              used: progress.hintsUsed(puzzle.id)) { revealTarget() }
-            }
         }
     }
 

@@ -76,9 +76,7 @@ struct SudokuGame: View {
                 }
                 .accessibilityLabel(AppLanguage.text("Más opciones", "More options"))
             }
-            ToolbarItem(placement: .topBarTrailing) {
-                PZHintButton(kind: .sudoku, isAvailable: !finished, used: progress.hintsUsed(puzzle.id)) { hint() }
-            }
+            PZHintToolbarItem(kind: .sudoku, isAvailable: !finished, used: progress.hintsUsed(puzzle.id)) { hint() }
         }
         .onAppear {
             elapsed = progress.elapsed(puzzle.id)

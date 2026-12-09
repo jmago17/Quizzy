@@ -686,9 +686,10 @@ private struct AnygramBoard: View, Equatable {
             let spacing: CGFloat = 3
             let available = min(geo.size.width, 300)
             let widthTile = min(44, (available - spacing * CGFloat(cols - 1)) / CGFloat(cols))
-            let tile = english
-                ? min(widthTile, (maxHeight - spacing * CGFloat(rows - 1)) / CGFloat(rows))
-                : widthTile
+            // Alto real ofrecido (ya limitado por maxHeight en inglés). Antes el español
+            // solo miraba el ancho y desbordaba en pantallas bajas.
+            let heightTile = (min(geo.size.height, maxHeight) - spacing * CGFloat(rows - 1)) / CGFloat(rows)
+            let tile = max(14, min(widthTile, heightTile))
             let width = tile * CGFloat(cols) + spacing * CGFloat(cols - 1)
             let height = tile * CGFloat(rows) + spacing * CGFloat(rows - 1)
 
@@ -708,9 +709,9 @@ private struct AnygramBoard: View, Equatable {
                 }
             }
             .frame(width: width, height: height)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
-        .frame(height: maxHeight)
+        .frame(maxHeight: maxHeight)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(AppLanguage.text("Tablero de palabras cruzadas", "Crossed-word board"))
         .accessibilityValue(AppLanguage.text("\(found) de \(total) palabras reveladas", "\(found) of \(total) words revealed"))
@@ -799,15 +800,22 @@ struct AnygramGame: View {
     var body: some View {
         GeometryReader { geo in
             let compact = geo.size.height < 760
+            // Pantalla baja (exterior del iPhone Duo, ~580 pt útiles; iPhone en apaisado
+            // no llega aquí porque no cabe de todos modos): rueda algo menor para dejar
+            // alto al tablero.
+            let short = geo.size.height < 640
             VStack(spacing: compact ? 5 : 8) {
                 header
-                crosswordBoard(maxHeight: compact ? 190 : 220)
+                // El tablero se queda con el alto que sobra (prioridad sobre el Spacer)
+                // y encoge sus casillas para caber: antes, en español, ignoraba el
+                // límite y en pantallas bajas se montaba encima de la rueda.
+                crosswordBoard(maxHeight: puzzle.id.hasPrefix("en-") ? (compact ? 190 : 220) : .infinity)
+                    .padding(.bottom, compact ? 12 : 18)
+                    .layoutPriority(1)
 
-                // Keep the board independently readable, then use the spare
-                // vertical space to lower the input wheel and found-word strip.
-                // This avoids the wheel visually colliding with taller 7–8 row
-                // boards and removes the unused band at the bottom on iPhone.
-                Spacer(minLength: compact ? 12 : 18)
+                // Lo que el tablero no usa (inglés, o tableros pequeños) baja la
+                // rueda y la tira de palabras al fondo, como antes.
+                Spacer(minLength: 0)
 
                 Text(candidate.isEmpty ? AppLanguage.text("Desliza para formar una palabra", "Swipe to form a word") : candidate)
                     .font(candidate.isEmpty ? PZFont.body : PZFont.title)
@@ -816,7 +824,7 @@ struct AnygramGame: View {
                     .frame(height: compact ? 28 : 34)
                     .accessibilityLabel(candidate.isEmpty ? AppLanguage.text("Ninguna letra seleccionada", "No letters selected") : candidate)
 
-                wheel(side: compact ? 176 : 196)
+                wheel(side: short ? 160 : (compact ? 176 : 196))
                 foundWords
             }
             .padding(.horizontal, PZSpace.screenH)

@@ -828,7 +828,7 @@ struct MurdokuGame: View {
                                 .multilineTextAlignment(.center)
                                 .accessibilityAddTraits(.isHeader)
                         }
-                        board(side: max(0, min(geometry.size.width - MurdokuTheme.screenPadding * 2, MurdokuTheme.boardMaxSide)))
+                        board(side: portraitBoardSide(geometry.size))
                         controls
                         sidebar
                     }
@@ -874,6 +874,16 @@ struct MurdokuGame: View {
             }
         }
         .pzRules(.murdoku)
+    }
+
+    /// Vertical: el ancho manda, pero en pantallas bajas (exterior del iPhone Duo,
+    /// ~580 pt útiles) también el alto, para que segmentado, fichas y «Comprobar el
+    /// caso» se vean sin desplazar. En un iPhone normal sobra alto y no cambia nada.
+    private func portraitBoardSide(_ size: CGSize) -> CGFloat {
+        let byWidth = min(size.width - MurdokuTheme.screenPadding * 2, MurdokuTheme.boardMaxSide)
+        let titleBand: CGFloat = sizeClass == .compact ? 44 : 0
+        let byHeight = max(240, size.height - MurdokuTheme.controlsReserve - titleBand)
+        return max(0, min(byWidth, byHeight))
     }
 
     /// iPad: tablero y controles a la izquierda, pistas a la derecha.

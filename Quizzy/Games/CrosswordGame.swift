@@ -62,7 +62,15 @@ struct CrosswordGame: View {
                 }
             } else {
                 VStack(spacing: 0) {
-                    ScrollView { gridView.padding(.horizontal, 16).padding(.top, 12) }
+                    if puzzle.rows <= 7 {
+                        // Mini (5×5 a 7×7): siempre cabe entera, sin desplazar. En pantallas
+                        // bajas (exterior del iPhone Duo) encoge por alto; en un iPhone normal
+                        // manda el ancho y queda igual que antes, arriba.
+                        gridView.padding(.horizontal, 16).padding(.top, 12)
+                            .frame(maxHeight: .infinity, alignment: .top)
+                    } else {
+                        ScrollView { gridView.padding(.horizontal, 16).padding(.top, 12) }
+                    }
                     clueBar
                 }
             }
@@ -119,11 +127,9 @@ struct CrosswordGame: View {
         }
         
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                PZHintButton(kind: .crossword,
+            PZHintToolbarItem(kind: .crossword,
                              isAvailable: !finished && !entryIsSolved,
                              used: progress.hintsUsed(puzzle.id)) { revealCurrentEntry() }
-            }
         }
         .pzToast($toast)
         .pzRules(.crossword)

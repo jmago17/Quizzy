@@ -434,6 +434,9 @@ struct PZHintButton: View {
     let kind: PuzzleKind
     var isAvailable: Bool = true
     var used: Int = 0
+    /// Sin el círculo de color: para cuando va en la barra vertical del sistema
+    /// (exterior del iPhone Duo), que ya pone su propio fondo de cristal.
+    var bare: Bool = false
     let action: () -> Void
 
     @State private var confirming = false
@@ -448,7 +451,7 @@ struct PZHintButton: View {
                     .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(isAvailable ? PZ.color(kind) : PZColor.inkTertiary)
                     .frame(width: 40, height: 40)
-                    .background(isAvailable ? PZColor.wash(PZ.color(kind)) : .clear, in: Circle())
+                    .background(isAvailable && !bare ? PZColor.wash(PZ.color(kind)) : .clear, in: Circle())
                 if used > 0 {
                     Text("\(used)")
                         .font(.system(size: 10, weight: .bold))
@@ -475,6 +478,43 @@ struct PZHintButton: View {
         } message: {
             Text(AppLanguage.text("Se revelará parte de la solución y se sumarán 2 minutos a tu tiempo.", "Part of the solution will be revealed and 2 minutes added to your time."))
         }
+    }
+}
+
+/// La bombilla como elemento de barra. En iOS 27.1+ puede ir a la barra vertical
+/// del sistema (exterior del iPhone Duo): SwiftUI deja en horizontal las vistas
+/// personalizadas salvo que se pida `.verticalPreferred`, y entonces la bombilla
+/// se quedaba sola flotando arriba mientras atrás y «?» iban en la vertical.
+struct PZHintToolbarItem: ToolbarContent {
+    let kind: PuzzleKind
+    var isAvailable: Bool = true
+    var used: Int = 0
+    let action: () -> Void
+
+    var body: some ToolbarContent {
+        if #available(iOS 27.1, *) {
+            ToolbarItem(placement: .topBarTrailing) {
+                PZHintAxisAwareButton(kind: kind, isAvailable: isAvailable, used: used, action: action)
+            }
+            .axisBehavior(.verticalPreferred)
+        } else {
+            ToolbarItem(placement: .topBarTrailing) {
+                PZHintButton(kind: kind, isAvailable: isAvailable, used: used, action: action)
+            }
+        }
+    }
+}
+
+@available(iOS 27.1, *)
+private struct PZHintAxisAwareButton: View {
+    @Environment(\.toolbarVerticalEdge) private var verticalEdge
+    let kind: PuzzleKind
+    let isAvailable: Bool
+    let used: Int
+    let action: () -> Void
+
+    var body: some View {
+        PZHintButton(kind: kind, isAvailable: isAvailable, used: used, bare: verticalEdge != nil, action: action)
     }
 }
 

@@ -109,11 +109,9 @@ struct MazeGame: View {
                 }
                 .accessibilityHint(AppLanguage.text("Reinicia tiempo y progreso del mismo laberinto, sin generar otro", "Restart time and progress for this maze without generating another"))
             }
-            ToolbarItem(placement: .topBarTrailing) {
-                PZHintButton(kind: .maze,
+            PZHintToolbarItem(kind: .maze,
                              isAvailable: !finished,
                              used: progress.hintsUsed(puzzle.id)) { mode == .ball ? ballHint() : revealNextSteps() }
-            }
         }
         .onAppear {
             elapsed=progress.elapsed(puzzle.id);finished=progress.isDone(puzzle.id);if path.isEmpty{path=[GridCell(row:0,col:puzzle.entranceCol)]}
