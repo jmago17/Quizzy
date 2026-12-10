@@ -910,3 +910,27 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     **Sin verificar:** iPhone Duo real; pantalla INTERIOR y pose de libro (no se pueden poner en el simulador sin RocketSim);
     la transición abrir/cerrar en marcha; apaisado en la exterior; inglés (Anygram en inglés usa el mismo camino con tope
     190/220); y nada tocando (simulador headless).
+- 2026-12-10 — **TestFlight público + reloj: Goteras vuelve al control original y Brinco dispara y tiene mejoras.** Pedido de Josu.
+  - **TestFlight público:** «External TestFlight Build» lanzado con `main` en `54fe0bb` (Duo + Decoder sin tapa) → **build 110**.
+    No lleva lo del reloj de esta entrada (salió antes). Añadirlo a «Internal» y «Público» con `asc builds add-groups … --submit`.
+  - **Goteras:** vuelta al control ORIGINAL (anterior al 2026-11-29): la Corona continua fija la posición del fontanero de bidón
+    a bidón; fuera los puestos y `crownSteps`. A cambio, **cubo más grande**: boca de 26 pt (antes 18, `LeakWorld.bucketHalf`)
+    y recoge a ±16 pt (antes ±11 en el original, ±14 con los puestos; `catchReach`). Ritmo de gotas sin tocar.
+    `Tests/Leaks` reescrito (16 comprobaciones: Corona continua, posición lineal, 24 min de piloto sin perder gotas).
+    **Descartado por Josu, no volver:** puestos con Corona continua (se pasaba) y Corona por pasos (no le gustó).
+  - **Brinco:** tocar la pantalla jugando dispara **tinta** hacia arriba (recarga 0,3 s; elimina el cangrejo que toca, +5).
+    **Mejoras** en burbujas sobre algunos apoyos (desde 300 pt de altura; como mucho una cada 420 pt, 10 % de los apoyos
+    firmes libres): **escudo** (salva UNA vez: de un cangrejo o de una caída, que te devuelve con un chorro largo),
+    **submarino** (2,2 s subiendo a 600 pt/s, sin apoyarse ni chocar; los cangrejos que toca salen volando), **casco de buzo**
+    (12 s: tocar un cangrejo lo elimina en vez de aturdir) y **tinta triple** (10 s, tres chorros en abanico; añadida por mí
+    para el «…» de Josu). Iconos de las activas en una segunda fila bajo el marcador (en la primera pisaban la hora: visto
+    en captura). `WatchJumpView` va ahora en `#if os(watchOS)` para poder compilar el motor en el test.
+    Ganchos DEBUG: `QW_JUMP_POWER=shield|sub|helmet|ink3` (empieza con ella), `QW_JUMP_ITEMS=1` (muchas mejoras).
+    Test nuevo `Tests/Jump/run.py` (15: recarga y tinta triple, escudo salva una caída y no dos, submarino, 12 partidas de
+    piloto que disparan y cogen mejoras, casco: cangrejos chocados sin aturdir).
+  - Verificado: tests (todos; `Tests/Squadron` volvió a fallar 1 de 5 por «montaña (iPhone): 4 choques» con tope 3:
+    intermitente, depende del terreno al azar, NO tocado aquí — subir el tope o fijar semilla si molesta), builds iOS y reloj,
+    capturas en Watch 42 mm temporal (borrado) de Goteras y Brinco (inicio, cada mejora puesta, burbujas, cangrejos) y
+    ≥ 63 dibujados/s con tinta triple, cangrejos y mejoras. **Sin verificar:** tocar para disparar en el reloj real (que el
+    toque no se confunda con el arrastre de 4 pt), el control de Goteras con la Corona real y el cubo nuevo, y el equilibrio
+    (si las mejoras salen mucho o poco; se toca en `itemGap`/`itemChance`).

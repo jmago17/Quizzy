@@ -6,6 +6,10 @@
 //  Apoyos: alga (normal), azul (se mueve), arena (aguanta un salto) y corriente de agua (chorro: salto largo).
 //  Malos: cangrejos que pasean por algunos apoyos. Caerles encima los aplasta; tocarlos de lado
 //  o desde abajo aturde al pulpo, que ya no se agarra a nada y cae.
+//  2026-12-10 (Josu): el pulpo DISPARA TINTA hacia arriba tocando la pantalla (elimina cangrejos, +5) y hay
+//  MEJORAS que flotan sobre algunos apoyos: escudo (te salva una vez: de un cangrejo o de una caída),
+//  submarino (sube a toda velocidad 2,2 s sin chocar con nada), casco de buzo (12 s: tocar un cangrejo lo
+//  elimina en vez de aturdirte) y tinta triple (10 s, tres chorros en abanico).
 //  Todo se pinta en un Canvas; el estado de la partida es una clase fuera de SwiftUI (`JumpWorld`)
 //  que avanza con el reloj de `TimelineView`, para no invalidar vistas 60 veces por segundo.
 //
@@ -117,6 +121,119 @@ enum Crab {
     }
 }
 
+/// Mejoras de Brinco: burbujas que flotan sobre los apoyos y cómo se ven puestas. Todo con formas.
+enum JumpPowers {
+    static let bubble = Color(hex: 0xBFE6FF)
+    static let ink = Color(hex: 0x3B2350)
+    static let brass = Color(hex: 0xD9A441)
+    static let subYellow = Color(hex: 0xF2C94C)
+
+    /// Burbuja con el dibujo de la mejora dentro.
+    static func drawItem(_ kind: JumpWorld.Power, in ctx: inout GraphicsContext, at c: CGPoint, time: CGFloat) {
+        let r: CGFloat = 9.5
+        let ring = Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2))
+        ctx.fill(ring, with: .color(bubble.opacity(0.18)))
+        ctx.stroke(ring, with: .color(bubble.opacity(0.85)), lineWidth: 1.2)
+        ctx.fill(Path(ellipseIn: CGRect(x: c.x - r * 0.55, y: c.y - r * 0.7, width: r * 0.42, height: r * 0.28)), with: .color(.white.opacity(0.7)))
+        icon(kind, in: &ctx, at: c, scale: 1)
+    }
+
+    /// El dibujo pequeño de cada mejora (también en el marcador).
+    static func icon(_ kind: JumpWorld.Power, in ctx: inout GraphicsContext, at c: CGPoint, scale k: CGFloat) {
+        switch kind {
+        case .shield:
+            var sh = Path()
+            sh.move(to: CGPoint(x: c.x, y: c.y - 5 * k))
+            sh.addLine(to: CGPoint(x: c.x + 4.5 * k, y: c.y - 3 * k))
+            sh.addQuadCurve(to: CGPoint(x: c.x, y: c.y + 5.5 * k), control: CGPoint(x: c.x + 4.5 * k, y: c.y + 3 * k))
+            sh.addQuadCurve(to: CGPoint(x: c.x - 4.5 * k, y: c.y - 3 * k), control: CGPoint(x: c.x - 4.5 * k, y: c.y + 3 * k))
+            sh.closeSubpath()
+            ctx.fill(sh, with: .color(Color(hex: 0x6FD3F2)))
+            ctx.stroke(sh, with: .color(.white.opacity(0.8)), lineWidth: 0.8 * k)
+        case .sub:
+            ctx.fill(Path(roundedRect: CGRect(x: c.x - 6 * k, y: c.y - 2 * k, width: 12 * k, height: 5.5 * k), cornerRadius: 2.75 * k), with: .color(subYellow))
+            ctx.fill(Path(roundedRect: CGRect(x: c.x - 1.5 * k, y: c.y - 4.5 * k, width: 3.5 * k, height: 3 * k), cornerRadius: 1 * k), with: .color(subYellow))
+            ctx.fill(Path(ellipseIn: CGRect(x: c.x + 1.2 * k, y: c.y - 0.8 * k, width: 2.6 * k, height: 2.6 * k)), with: .color(Color(hex: 0x2B5C7A)))
+        case .helmet:
+            var dome = Path()
+            dome.addArc(center: CGPoint(x: c.x, y: c.y + 2 * k), radius: 5.5 * k, startAngle: .degrees(180), endAngle: .degrees(0), clockwise: false)
+            dome.closeSubpath()
+            ctx.fill(dome, with: .color(brass))
+            ctx.fill(Path(ellipseIn: CGRect(x: c.x - 2.2 * k, y: c.y - 1.8 * k, width: 4.4 * k, height: 3.4 * k)), with: .color(Color(hex: 0x9FE3FF)))
+            ctx.fill(Path(CGRect(x: c.x - 6 * k, y: c.y + 2 * k, width: 12 * k, height: 1.6 * k)), with: .color(Color(hex: 0x9C6F23)))
+        case .ink3:
+            for dx in [-3.5, 0, 3.5] as [CGFloat] {
+                ctx.fill(Path(ellipseIn: CGRect(x: c.x + dx * k - 1.8 * k, y: c.y - (dx == 0 ? 4 : 2) * k, width: 3.6 * k, height: 5 * k)), with: .color(Color(hex: 0x8E5BC2)))
+            }
+        }
+    }
+
+    /// Chorro de tinta en vuelo: gota oscura con estela.
+    static func drawInk(in ctx: inout GraphicsContext, at c: CGPoint) {
+        ctx.fill(Path(ellipseIn: CGRect(x: c.x - 1.6, y: c.y + 3, width: 3.2, height: 7)), with: .color(Color(hex: 0x8E5BC2).opacity(0.45)))
+        ctx.fill(Path(ellipseIn: CGRect(x: c.x - 3, y: c.y - 3.5, width: 6, height: 7.5)), with: .color(ink))
+        ctx.fill(Path(ellipseIn: CGRect(x: c.x - 1.4, y: c.y - 2.5, width: 1.6, height: 1.8)), with: .color(.white.opacity(0.55)))
+    }
+
+    /// Burbuja del escudo alrededor del pulpo.
+    static func drawShield(in ctx: inout GraphicsContext, feet: CGPoint, size s: CGFloat, time: CGFloat) {
+        let r = s * 0.78 + sin(time * 4) * 0.8
+        let c = CGPoint(x: feet.x, y: feet.y - s * 0.62)
+        let ring = Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2))
+        ctx.fill(ring, with: .color(Color(hex: 0x6FD3F2).opacity(0.12)))
+        ctx.stroke(ring, with: .color(Color(hex: 0x9FE3FF).opacity(0.8)), lineWidth: 1.4)
+        ctx.fill(Path(ellipseIn: CGRect(x: c.x - r * 0.6, y: c.y - r * 0.75, width: r * 0.4, height: r * 0.22)), with: .color(.white.opacity(0.6)))
+    }
+
+    /// Casco de buzo de latón sobre la cabeza, con su ventanilla.
+    static func drawHelmet(in ctx: inout GraphicsContext, feet: CGPoint, size s: CGFloat, stretch: CGFloat, fading: Bool) {
+        let top = feet.y - s * (0.40 + 0.76 * stretch)          // coronilla aproximada
+        let w = s * 0.92 / stretch.squareRoot(), h = s * 0.42 * stretch
+        var dome = Path()
+        dome.move(to: CGPoint(x: feet.x - w / 2, y: top + h))
+        dome.addQuadCurve(to: CGPoint(x: feet.x + w / 2, y: top + h), control: CGPoint(x: feet.x, y: top - h * 0.9))
+        dome.closeSubpath()
+        let alpha = fading ? 0.45 : 1
+        ctx.fill(dome, with: .color(brass.opacity(alpha)))
+        ctx.fill(Path(roundedRect: CGRect(x: feet.x - w / 2 - 1, y: top + h - 1.5, width: w + 2, height: 3), cornerRadius: 1.5), with: .color(Color(hex: 0x9C6F23).opacity(alpha)))
+        ctx.fill(Path(ellipseIn: CGRect(x: feet.x - s * 0.08, y: top + h * 0.05, width: s * 0.16, height: s * 0.16)), with: .color(.white.opacity(0.5 * alpha)))
+    }
+
+    /// Submarino amarillo bajo el pulpo, con burbujas que salen de la hélice.
+    static func drawSub(in ctx: inout GraphicsContext, under feet: CGPoint, time: CGFloat) {
+        let body = CGRect(x: feet.x - 15, y: feet.y - 2, width: 30, height: 11)
+        ctx.fill(Path(roundedRect: body, cornerRadius: 5.5), with: .color(subYellow))
+        ctx.fill(Path(roundedRect: CGRect(x: body.minX + 3, y: body.minY + 1.5, width: body.width - 6, height: 2), cornerRadius: 1), with: .color(.white.opacity(0.45)))
+        for dx in [-7, 0, 7] as [CGFloat] {
+            ctx.fill(Path(ellipseIn: CGRect(x: feet.x + dx - 2, y: body.midY - 1, width: 4, height: 4)), with: .color(Color(hex: 0x2B5C7A)))
+        }
+        for k in 0..<4 {
+            let phase = (time * 2.5 + CGFloat(k) * 0.25).truncatingRemainder(dividingBy: 1)
+            let r = 1.2 + phase * 1.8
+            let c = CGPoint(x: feet.x + sin(time * 7 + CGFloat(k)) * 4, y: body.maxY + 2 + phase * 22)
+            ctx.stroke(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2)), with: .color(bubble.opacity(0.8 * (1 - phase))), lineWidth: 0.9)
+        }
+    }
+
+    /// Mejoras activas en una segunda fila bajo el marcador (en la primera chocaban con la hora del
+    /// sistema, visto en captura): icono y, si dura un tiempo, una barrita que se vacía.
+    static func drawHUD(_ w: JumpWorld, in ctx: inout GraphicsContext) {
+        var x = ArcadeHUD.left + 6
+        let y = ArcadeHUD.y + 17
+        func item(_ kind: JumpWorld.Power, left: CGFloat?) {
+            icon(kind, in: &ctx, at: CGPoint(x: x, y: y), scale: 0.85)
+            if let left {
+                ctx.fill(Path(roundedRect: CGRect(x: x - 6, y: y + 7, width: 12 * max(0, min(1, left)), height: 2), cornerRadius: 1), with: .color(.white.opacity(0.8)))
+            }
+            x += 15
+        }
+        if w.shield { item(.shield, left: nil) }
+        if w.subT > 0 { item(.sub, left: w.subT / JumpWorld.subTime) }
+        if w.helmetT > 0 { item(.helmet, left: w.helmetT / JumpWorld.helmetTime) }
+        if w.ink3T > 0 { item(.ink3, left: w.ink3T / JumpWorld.ink3Time) }
+    }
+}
+
 // MARK: - Mundo
 
 /// Estado y física de una partida. Coordenadas de mundo: x hacia la derecha, y hacia ARRIBA.
@@ -134,7 +251,26 @@ final class JumpWorld {
         var crab: CGFloat?            // cangrejo: desplazamiento respecto al centro del apoyo
         var crabDir: CGFloat = 1
     }
-    enum Event { case none, bounce, spring, stomp, hit, dead }
+    enum Event { case none, bounce, spring, stomp, hit, pickup, saved, dead }
+    enum Power: CaseIterable { case shield, sub, helmet, ink3 }
+    struct Item { var x: CGFloat; var y: CGFloat; var kind: Power }   // y = centro, en mundo
+    struct Shot { var x: CGFloat; var y: CGFloat; var vx: CGFloat }
+
+    static let shotSpeed: CGFloat = 430
+    static let shotCooldown: CGFloat = 0.3
+    static let subTime: CGFloat = 2.2
+    static let subSpeed: CGFloat = 600
+    static let helmetTime: CGFloat = 12
+    static let ink3Time: CGFloat = 10
+    /// Altura mínima entre dos mejoras (para que sean un premio, no lo normal).
+    #if DEBUG
+    private static let manyItems = ProcessInfo.processInfo.environment["QW_JUMP_ITEMS"] == "1"
+    static var itemGap: CGFloat { manyItems ? 90 : 420 }
+    static var itemChance: Double { manyItems ? 0.6 : 0.10 }
+    #else
+    static let itemGap: CGFloat = 420
+    static let itemChance = 0.10
+    #endif
 
     static let gravity: CGFloat = 720
     static let jumpSpeed: CGFloat = 318      // ≈ 70 pt de altura
@@ -165,6 +301,15 @@ final class JumpWorld {
     private(set) var sparks: [Spark] = []    // en coordenadas (x, −y de mundo)
     private var bonus = 0
     private var topY: CGFloat = 0
+    private(set) var items: [Item] = []
+    private(set) var shots: [Shot] = []
+    private(set) var shield = false
+    private(set) var subT: CGFloat = 0
+    private(set) var helmetT: CGFloat = 0
+    private(set) var ink3T: CGFloat = 0
+    private var cool: CGFloat = 0
+    private var lastItemY: CGFloat = 0
+    private(set) var crabsShot = 0, crabsRammed = 0, saves = 0, pickups = 0   // para el test
     private var rng = SystemRandomNumberGenerator()
     var lastDate: Date?
 
@@ -178,7 +323,19 @@ final class JumpWorld {
         px = size.width / 2; py = 26; vy = 0
         camY = 0; maxHeight = 0; squash = 0; topY = 26; lastLandedY = 26
         time = 0; hurt = false; sparks = []; bonus = 0
+        items = []; shots = []; shield = false; subT = 0; helmetT = 0; ink3T = 0; cool = 0
+        lastItemY = 0; crabsShot = 0; crabsRammed = 0; saves = 0; pickups = 0
         lastDate = nil
+        #if DEBUG
+        // QW_JUMP_POWER=shield|sub|helmet|ink3 (capturas): empieza con esa mejora puesta.
+        switch ProcessInfo.processInfo.environment["QW_JUMP_POWER"] {
+        case "shield": shield = true
+        case "sub": subT = Self.subTime
+        case "helmet": helmetT = Self.helmetTime
+        case "ink3": ink3T = Self.ink3Time
+        default: break
+        }
+        #endif
         fill()
     }
 
@@ -209,13 +366,71 @@ final class JumpWorld {
                 p.crab = 0
                 p.crabDir = Bool.random(using: &rng) ? 1 : -1
             }
+            // Mejora flotando sobre un apoyo firme y libre, de vez en cuando.
+            if topY > 300, topY - lastItemY > Self.itemGap, p.kind != .fragile, !p.spring, p.crab == nil,
+               Double.random(in: 0..<1, using: &rng) < Self.itemChance {
+                let roll = Double.random(in: 0..<1, using: &rng)
+                let kind: Power = roll < 0.3 ? .shield : (roll < 0.5 ? .sub : (roll < 0.75 ? .helmet : .ink3))
+                items.append(Item(x: p.x, y: p.y + 20, kind: kind))
+                lastItemY = topY
+            }
             platforms.append(p)
         }
+    }
+
+    /// Toque durante la partida: chorro de tinta hacia arriba (tres en abanico con la tinta triple).
+    @discardableResult
+    func shoot() -> Bool {
+        guard cool <= 0, !hurt else { return false }
+        cool = Self.shotCooldown
+        let head = py + Self.playerSize * 0.85
+        shots.append(Shot(x: px, y: head, vx: 0))
+        if ink3T > 0 {
+            shots.append(Shot(x: px, y: head, vx: -75))
+            shots.append(Shot(x: px, y: head, vx: 75))
+        }
+        if shots.count > 12 { shots.removeFirst(shots.count - 12) }
+        return true
+    }
+
+    private func killCrab(_ i: Int) {
+        guard let off = platforms[i].crab else { return }
+        let p = platforms[i]
+        platforms[i].crab = nil
+        Spark.burst(&sparks, at: CGPoint(x: p.x + off, y: -(p.y + Self.crabSize * 0.35)), color: Color(hex: 0xE8553F), count: 8)
+        bonus += 5
+    }
+
+    private func take(_ kind: Power) {
+        switch kind {
+        case .shield: shield = true
+        case .sub: subT = Self.subTime; hurt = false
+        case .helmet: helmetT = Self.helmetTime
+        case .ink3: ink3T = Self.ink3Time
+        }
+        pickups += 1
     }
 
     func step(dt: CGFloat) -> Event {
         guard size.width > 0 else { return .none }
         var event = Event.none
+        cool = max(0, cool - dt)
+        helmetT = max(0, helmetT - dt)
+        ink3T = max(0, ink3T - dt)
+        // Tinta: sube recta (o en abanico) y se lleva el primer cangrejo que toca.
+        for k in shots.indices.reversed() {
+            shots[k].y += Self.shotSpeed * dt
+            shots[k].x += shots[k].vx * dt
+            var gone = shots[k].y > camY + size.height + 20
+            for i in platforms.indices where !gone && !platforms[i].broken {
+                guard let off = platforms[i].crab else { continue }
+                let cx = platforms[i].x + off, cy = platforms[i].y + Self.crabSize * 0.35
+                if abs(shots[k].x - cx) < Self.crabSize * 0.65, abs(shots[k].y - cy) < 10 {
+                    killCrab(i); crabsShot += 1; gone = true
+                }
+            }
+            if gone { shots.remove(at: k) }
+        }
         for i in platforms.indices {
             if platforms[i].broken { platforms[i].y -= 220 * dt; continue }
             platforms[i].springKick = max(0, platforms[i].springKick - dt * 4)
@@ -234,7 +449,13 @@ final class JumpWorld {
         time += dt
         Spark.step(&sparks, dt: dt)
         squash = max(0, squash - dt * 5)
-        vy -= Self.gravity * dt
+        if subT > 0 {
+            // Submarino: sube a velocidad fija y no se apoya ni choca con nada.
+            subT = max(0, subT - dt)
+            vy = Self.subSpeed; hurt = false
+        } else {
+            vy -= Self.gravity * dt
+        }
         var newY = py + vy * dt
         // Cangrejos: caerle encima lo aplasta (y rebota); tocarlo de otro modo aturde.
         if !hurt {
@@ -249,12 +470,18 @@ final class JumpWorld {
                     newY = p.y + ch; vy = Self.jumpSpeed * 1.08; squash = 1; lastLandedY = p.y
                     bonus += 5; event = .stomp
                 } else if newY < p.y + ch, newY + Self.playerSize * 0.8 > p.y {
-                    hurt = true; vy = min(vy, 0) - 40; event = .hit
+                    if subT > 0 || helmetT > 0 {
+                        killCrab(i); crabsRammed += 1     // submarino o casco: el cangrejo sale volando
+                    } else if shield {
+                        shield = false; killCrab(i); saves += 1; event = .saved
+                    } else {
+                        hurt = true; vy = min(vy, 0) - 40; event = .hit
+                    }
                 }
                 break
             }
         }
-        if vy < 0, !hurt, event != .stomp {
+        if vy < 0, !hurt, subT <= 0, event != .stomp {
             // Aterriza si los pies cruzan la cara superior de una rama en este paso.
             for i in platforms.indices where !platforms[i].broken {
                 let p = platforms[i]
@@ -272,14 +499,43 @@ final class JumpWorld {
             }
         }
         py = newY
+        // Mejoras: se cogen al pasar por encima (centro del pulpo cerca del de la burbuja).
+        let body = py + Self.playerSize * 0.45
+        if let k = items.firstIndex(where: { abs($0.x - px) < 16 && abs($0.y - body) < 18 }) {
+            let it = items.remove(at: k)
+            take(it.kind)
+            Spark.burst(&sparks, at: CGPoint(x: it.x, y: -it.y), color: Color(hex: 0xBFE6FF), count: 10)
+            if event == .none || event == .bounce { event = .pickup }
+        }
         maxHeight = max(maxHeight, py - 26)
         camY = max(camY, py - size.height * 0.52)
         platforms.removeAll { $0.y < camY - 30 }
+        items.removeAll { $0.y < camY - 30 }
         fill()
-        return py < camY - 12 ? .dead : event
+        if py < camY - 12 {
+            guard shield else { return .dead }
+            // El escudo salva UNA caída: te devuelve hacia arriba con un chorro largo.
+            shield = false; saves += 1; hurt = false
+            py = camY - 12; vy = Self.springSpeed * 1.15; squash = 1
+            Spark.burst(&sparks, at: CGPoint(x: px, y: -(py + 6)), color: Color(hex: 0x9FE3FF), count: 14)
+            return .saved
+        }
+        return event
     }
 
     #if DEBUG
+    /// Para el test: da una mejora o quita todos los apoyos (para forzar una caída).
+    func debugGive(_ kind: Power) { take(kind) }
+    func debugClearPlatforms() { platforms = []; topY = .greatestFiniteMagnitude }
+    func debugRestoreFill() { topY = camY + size.height; fill() }
+    /// Piloto: dispara si hay un cangrejo justo encima, a tiro.
+    func autopilotShouldShoot() -> Bool {
+        platforms.contains { p in
+            guard let off = p.crab, !p.broken else { return false }
+            let dy = p.y - py
+            return abs(p.x + off - px) < 9 && dy > 10 && dy < 150
+        }
+    }
     /// Piloto automático para capturas (QW_JUMP_DEMO=1): apunta a la siguiente rama alcanzable.
     func autopilotTarget() -> CGFloat {
         let next = platforms.filter { !$0.broken && $0.y > lastLandedY + 4 && $0.y - lastLandedY < 66 }.min { $0.y < $1.y }
@@ -297,6 +553,7 @@ final class JumpWorld {
 
 // MARK: - Vista
 
+#if os(watchOS)
 struct WatchJumpView: View {
     private enum Phase { case ready, playing, over }
 
@@ -328,6 +585,7 @@ struct WatchJumpView: View {
                         // Igual que en `WatchArcadeStage`: marcador en el lienzo, a la altura de la hora.
                         ctx.draw(Text("\(world.score)").font(.system(size: 14, weight: .heavy, design: .rounded))
                             .foregroundColor(.white.opacity(0.9)), at: CGPoint(x: ArcadeHUD.left, y: ArcadeHUD.y), anchor: .leading)
+                        JumpPowers.drawHUD(world, in: &ctx)
                     }
                 }
                 .onChange(of: timeline.date) { _, now in tick(now, width: geo.size.width) }
@@ -342,7 +600,9 @@ struct WatchJumpView: View {
                     crown = raw - raw.rounded(.down)
                 }
                 .onEnded { _ in dragStart = nil })
-            .onTapGesture { if phase == .ready { begin() } }
+            .onTapGesture {
+                if phase == .ready { begin() } else if phase == .playing, world.shoot() { WHaptics.tick() }
+            }
             .overlay { if phase == .playing { ArcadeHUD.ExitButton() } }
             .onAppear { world.reset(size: geo.size); crown = 0.5; redraw += 1; crownFocus = true; demoStart() }
             .onChange(of: geo.size) { _, new in
@@ -371,6 +631,9 @@ struct WatchJumpView: View {
                     .font(.system(size: 13, weight: .bold, design: .rounded))
                 Text(AppLanguage.text("Toca para empezar", "Tap to start"))
                     .font(.caption2).foregroundStyle(WTheme.inkSecondary)
+                Text(AppLanguage.text("Jugando, toca para tirar tinta", "While playing, tap to squirt ink"))
+                    .font(.caption2).foregroundStyle(WTheme.inkSecondary)
+                    .multilineTextAlignment(.center)
             }
             .padding(.horizontal, 10).padding(.vertical, 6)
             .background(WTheme.surface.opacity(0.9), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -410,13 +673,15 @@ struct WatchJumpView: View {
         if Self.demo {
             let dx = world.autopilotTarget() - world.px
             crown = Double((world.px + max(-240 * dt, min(240 * dt, dx))) / max(1, width))
+            if world.autopilotShouldShoot() { world.shoot() }
         }
         #endif
         world.px = CGFloat(crown) * width
         switch world.step(dt: dt) {
         case .none, .bounce: break
         case .spring, .stomp: WHaptics.tick()
-        case .hit: WHaptics.warning()
+        case .pickup: WHaptics.success()
+        case .hit, .saved: WHaptics.warning()
         case .dead: finish()
         }
         if world.score != score { score = world.score }
@@ -539,6 +804,16 @@ struct WatchJumpView: View {
             }
         }
 
+        for it in w.items {
+            let c = CGPoint(x: it.x, y: sy(it.y) + sin(w.time * 3 + it.x) * 2)
+            guard c.y > -16, c.y < size.height + 16 else { continue }
+            JumpPowers.drawItem(it.kind, in: &ctx, at: c, time: w.time)
+        }
+        for shot in w.shots {
+            let c = CGPoint(x: shot.x, y: sy(shot.y))
+            JumpPowers.drawInk(in: &ctx, at: c)
+        }
+
         for p in w.platforms where !p.broken {
             guard let off = p.crab else { continue }
             let top = sy(p.y)
@@ -555,8 +830,13 @@ struct WatchJumpView: View {
         for dx in [0, -size.width, size.width] {
             let x = w.px + dx
             guard x > -s, x < size.width + s else { continue }
-            Octopus.draw(in: &ctx, feet: CGPoint(x: x, y: feetY), size: s, stretch: w.stretch,
-                         pose: w.pose, squash: w.squash, time: w.time, hurt: w.hurt)
+            let feet = CGPoint(x: x, y: feetY)
+            if w.subT > 0 { JumpPowers.drawSub(in: &ctx, under: feet, time: w.time) }
+            Octopus.draw(in: &ctx, feet: feet, size: s, stretch: w.stretch,
+                         pose: w.subT > 0 ? 1 : w.pose, squash: w.squash, time: w.time, hurt: w.hurt)
+            if w.helmetT > 0 { JumpPowers.drawHelmet(in: &ctx, feet: feet, size: s, stretch: w.stretch, fading: w.helmetT < 2 && Int(w.time * 8) % 2 == 0) }
+            if w.shield { JumpPowers.drawShield(in: &ctx, feet: feet, size: s, time: w.time) }
         }
     }
 }
+#endif

@@ -9,7 +9,9 @@
 //  puesto y él se desliza solo hasta quedar justo debajo. Antes la Corona lo movía en continuo y
 //  había que afinar a ±11 pt (Josu: «hay que ir muy fino con la posición»).
 //  2026-12-01: los puestos repartidos en la Corona continua hacían pasarse al siguiente (inercia y
-//  clics del sistema que no coincidían). Ahora la Corona va por pasos: un clic = un puesto.
+//  clics del sistema que no coincidían). La Corona pasó a ir por pasos: un clic = un puesto.
+//  2026-12-10: Josu pidió VOLVER AL CONTROL ORIGINAL (Corona continua, el fontanero va donde dice
+//  la Corona) pero con el CUBO MÁS GRANDE: 26 pt de boca (antes 18) y recogida a ±16 pt (antes ±11).
 //  Dibujos propios (formas en Canvas). Bucle y pantallas: `WatchArcadeStage`.
 //
 
@@ -44,18 +46,18 @@ enum WatchLeaks {
         rect(-6.5, -21, 2.6, 9, 1.3, skin); rect(6.5, -21, 2.6, 9, 1.3, skin)     // brazos en alto
         ctx.fill(Path(ellipseIn: CGRect(x: feet.x - 4, y: feet.y - 21, width: 8, height: 8)), with: .color(skin))
         rect(0, -22.5, 9.5, 4, 2, helmet)
-        // Cubo: trapecio, con el agua por tercios.
-        let top = feet.y - 33
+        // Cubo: trapecio, con el agua por tercios. Boca de 26 pt (2026-12-10; antes 18).
+        let top = feet.y - 36, half = LeakWorld.bucketHalf, depth: CGFloat = 15
         var bucket = Path()
-        bucket.move(to: CGPoint(x: feet.x - 9, y: top)); bucket.addLine(to: CGPoint(x: feet.x + 9, y: top))
-        bucket.addLine(to: CGPoint(x: feet.x + 6.5, y: top + 12)); bucket.addLine(to: CGPoint(x: feet.x - 6.5, y: top + 12))
+        bucket.move(to: CGPoint(x: feet.x - half, y: top)); bucket.addLine(to: CGPoint(x: feet.x + half, y: top))
+        bucket.addLine(to: CGPoint(x: feet.x + half - 3.5, y: top + depth)); bucket.addLine(to: CGPoint(x: feet.x - half + 3.5, y: top + depth))
         bucket.closeSubpath()
         ctx.fill(bucket, with: .color(Color(hex: 0x8D97A8)))
         if fill > 0 {
-            let h = 12 * CGFloat(min(3, fill)) / 3
+            let h = depth * CGFloat(min(3, fill)) / 3
             var g = ctx
             g.clip(to: bucket)
-            g.fill(Path(CGRect(x: feet.x - 9, y: top + 12 - h, width: 18, height: h)), with: .color(alarm ? Color(hex: 0xF0766B) : water))
+            g.fill(Path(CGRect(x: feet.x - half, y: top + depth - h, width: half * 2, height: h)), with: .color(alarm ? Color(hex: 0xF0766B) : water))
         }
         ctx.stroke(bucket, with: .color(.white.opacity(0.5)), lineWidth: 0.8)
     }
@@ -78,28 +80,25 @@ final class LeakWorld: ArcadeWorld {
     private var time: CGFloat = 0
     private var spawnT: CGFloat = 1
     private var pour: CGFloat = 0, pourLeft = true
-    private var slot = 0                      // 0 = bidón izq., 1…4 = juntas, 5 = bidón der.
     private(set) var caught = 0, missed = 0   // para el test
     var plumberX: CGFloat { px }
-    private static let slots = 6
-    static var crownSteps: Int? { slots }
+    /// Media boca del cubo y distancia a la que recoge una gota (centro de la gota al centro del cubo).
+    static let bucketHalf: CGFloat = 13
+    static let catchReach: CGFloat = 16
     private(set) var score = 0
 
     // El lienzo llega hasta el borde inferior y las esquinas de la pantalla son redondas: con el
     // suelo a 6 pt del fondo, los bidones (que están justo en las esquinas) salían cortados.
     private var floorY: CGFloat { size.height - 24 }
     private static let barrelInset: CGFloat = 15
-    private var bucketTop: CGFloat { floorY - 33 }
+    private var bucketTop: CGFloat { floorY - 36 }
     private func x(_ col: Int) -> CGFloat { size.width * Self.columns[col] }
-    private func slotX(_ k: Int) -> CGFloat {
-        k <= 0 ? Self.barrelInset + 2 : (k >= Self.slots - 1 ? size.width - Self.barrelInset - 2 : x(k - 1))
-    }
-        private var atBarrel: Bool { px < Self.barrelInset + 9 || px > size.width - Self.barrelInset - 9 }
+    private var atBarrel: Bool { px < Self.barrelInset + 9 || px > size.width - Self.barrelInset - 9 }
 
     func reset(size: CGSize) {
         self.size = size
         drops = []; puddles = []; sparks = []
-        slot = 2; px = slotX(2); fill = 0; caught = 0; missed = 0; lives = 3; time = 0; score = 0; spawnT = 1; pour = 0
+        px = size.width / 2; fill = 0; caught = 0; missed = 0; lives = 3; time = 0; score = 0; spawnT = 1; pour = 0
     }
 
     func resize(_ size: CGSize) { self.size = size }
@@ -108,12 +107,8 @@ final class LeakWorld: ArcadeWorld {
         guard size.width > 0, lives > 0 else { return .none }
         var event = ArcadeEvent.none
         time += dt
-        // Puesto elegido. Con la Corona por pasos `input` llega exacto (k/5); al arrastrar con el dedo
-        // es continuo, y la histéresis evita que baile en la frontera entre dos puestos.
-        let raw = min(CGFloat(Self.slots - 1), max(0, input * CGFloat(Self.slots - 1)))
-        if abs(raw - CGFloat(slot)) > 0.62 { slot = Int(raw.rounded()) }
-        let target = slotX(slot)
-        px += max(-560 * dt, min(560 * dt, target - px))
+        // Control original: la Corona (o el dedo) dice dónde está el fontanero, de bidón a bidón.
+        px = Self.barrelInset + 2 + min(1, max(0, input)) * (size.width - 2 * Self.barrelInset - 4)
         pour = max(0, pour - dt)
         Spark.step(&sparks, dt: dt)
         for i in puddles.indices { puddles[i].life -= dt }
@@ -143,7 +138,7 @@ final class LeakWorld: ArcadeWorld {
             let before = drops[i].y
             drops[i].y += speed * dt
             let dx = x(drops[i].col)
-            if before < bucketTop + 6, drops[i].y >= bucketTop, abs(dx - px) < 14 {
+            if before < bucketTop + 6, drops[i].y >= bucketTop, abs(dx - px) < Self.catchReach {
                 drops.remove(at: i)
                 if fill < Self.capacity {
                     fill += 1; score += 1; caught += 1
@@ -259,11 +254,10 @@ final class LeakWorld: ArcadeWorld {
 
     func autopilot() -> CGFloat {
         let falling = drops.filter { $0.grow >= 1 }.max { $0.y < $1.y }
-        func at(_ k: Int) -> CGFloat { CGFloat(k) / CGFloat(Self.slots - 1) }
         // Lleno: a vaciar. Con algo y sin gotas en el aire: también.
-        if fill >= Self.capacity || (fill > 0 && falling == nil) { return at(px < size.width / 2 ? 0 : Self.slots - 1) }
+        if fill >= Self.capacity || (fill > 0 && falling == nil) { return px < size.width / 2 ? 0 : 1 }
         guard let d = falling ?? drops.first else { return 0.5 }
-        return at(d.col + 1)
+        return (x(d.col) - Self.barrelInset - 2) / max(1, size.width - 2 * Self.barrelInset - 4)
     }
 }
 

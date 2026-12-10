@@ -1,4 +1,5 @@
-// Goteras: el fontanero va por puestos. Simula la Corona como en la app (1,8 recorridos/s como mucho).
+// Goteras: control continuo (el original) con el cubo grande. Simula la Corona como en la app
+// (1,8 recorridos/s como mucho).
 import Foundation
 
 var failures = 0, checks = 0
@@ -9,31 +10,17 @@ func check(_ ok: @autoclosure () -> Bool, _ name: String, line: Int = #line) {
 
 @main struct Runner {
     @MainActor static func main() {
+        check(LeakWorld.crownSteps == nil, "la Corona vuelve a ser continua (sin pasos)")
+        check(LeakWorld.catchReach >= 16 && LeakWorld.bucketHalf >= 13, "cubo grande: boca ±\(Int(LeakWorld.bucketHalf)) pt, recoge a ±\(Int(LeakWorld.catchReach)) pt")
         for (label, size) in [("41 mm", CGSize(width: 176, height: 215)), ("49 mm", CGSize(width: 208, height: 248))] {
-            let want: [CGFloat] = [15 + 2] + [0.24, 0.41, 0.59, 0.76].map { size.width * $0 } + [size.width - 17]
-            check(LeakWorld.crownSteps == 6, "\(label): la Corona va por pasos, uno por puesto")
-            // 1. Corona por pasos (input = k/5, lo que da `by: 1`): cada clic es exactamente un puesto.
-            for k in 0..<6 {
+            // 1. La Corona fija la posición directamente: de bidón (0) a bidón (1), en línea recta.
+            for input in [0, 0.25, 0.5, 0.75, 1] as [CGFloat] {
                 let w = LeakWorld(); w.reset(size: size)
-                for _ in 0..<60 { _ = w.step(dt: 1.0 / 60, input: CGFloat(k) / 5) }
-                check(abs(w.plumberX - want[k]) < 0.5, "\(label): clic \(k) → puesto \(k) en x=\(Int(w.plumberX)) (esperado \(Int(want[k])))")
+                _ = w.step(dt: 1.0 / 60, input: input)
+                let want = 17 + input * (size.width - 34)
+                check(abs(w.plumberX - want) < 0.5, "\(label): Corona \(input) → x=\(Int(w.plumberX)) (esperado \(Int(want)))")
             }
-            // 2. Arrastre con el dedo (continuo): algo desviado del puesto sigue quedando justo debajo.
-            for k in 0..<6 {
-                let w = LeakWorld(); w.reset(size: size)
-                let off: CGFloat = k == 0 ? 0.3 : (k == 5 ? -0.3 : (k % 2 == 0 ? 0.3 : -0.3))
-                for _ in 0..<60 { _ = w.step(dt: 1.0 / 60, input: (CGFloat(k) + off) / 5) }
-                check(abs(w.plumberX - want[k]) < 0.5, "\(label): arrastre cerca del puesto \(k) → x=\(Int(w.plumberX))")
-            }
-            // 3. Histéresis: pasada la mitad hacia el siguiente puesto no cambia hasta +0,62.
-            do {
-                let w = LeakWorld(); w.reset(size: size)      // empieza en el puesto 2
-                for _ in 0..<60 { _ = w.step(dt: 1.0 / 60, input: 2.55 / 5) }
-                check(abs(w.plumberX - want[2]) < 0.5, "\(label): a 2,55 sigue en el puesto 2")
-                for _ in 0..<60 { _ = w.step(dt: 1.0 / 60, input: 2.7 / 5) }
-                check(abs(w.plumberX - want[3]) < 0.5, "\(label): a 2,7 pasa al puesto 3")
-            }
-            // 4. Partidas con el piloto: debería no perder casi nunca.
+            // 2. Partidas con el piloto: debería no perder casi nunca.
             var caught = 0, missed = 0, seconds: CGFloat = 0
             for _ in 0..<6 {
                 let w = LeakWorld(); w.reset(size: size)
@@ -47,6 +34,8 @@ func check(_ ok: @autoclosure () -> Bool, _ name: String, line: Int = #line) {
                 caught += w.caught; missed += w.missed; seconds += t
             }
             check(missed <= 6 && caught > 500, "\(label): \(caught) gotas recogidas, \(missed) perdidas en \(Int(seconds)) s de piloto")
+            // 3. Margen: una gota que cae a 15 pt del centro del cubo se recoge (con el cubo viejo, no).
+            check(LeakWorld.catchReach > 15, "\(label): a 15 pt del centro todavía entra en el cubo")
         }
         print("\(checks - failures)/\(checks) comprobaciones")
         if failures > 0 { exit(1) }
