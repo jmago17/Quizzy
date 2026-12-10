@@ -912,7 +912,10 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     190/220); y nada tocando (simulador headless).
 - 2026-12-10 — **TestFlight público + reloj: Goteras vuelve al control original y Brinco dispara y tiene mejoras.** Pedido de Josu.
   - **TestFlight público:** «External TestFlight Build» lanzado con `main` en `54fe0bb` (Duo + Decoder sin tapa) → **build 110**.
-    No lleva lo del reloj de esta entrada (salió antes). Añadirlo a «Internal» y «Público» con `asc builds add-groups … --submit`.
+    No lleva lo del reloj de esta entrada (salió antes) y se dejó SIN asignar. Tras el cambio del reloj, **build 112**
+    (`52aa47f`, externo, VALID) añadido a «Internal» y «Público» con `--submit` (`--group` admite una lista separada por
+    comas; repetido falla): interno `IN_BETA_TESTING` al momento, externo `WAITING_FOR_BETA_REVIEW`. Es el primer build
+    externo de la versión 1.2, así que pasa revisión de Apple (los siguientes de la 1.2 entran sin esperar).
   - **Goteras:** vuelta al control ORIGINAL (anterior al 2026-11-29): la Corona continua fija la posición del fontanero de bidón
     a bidón; fuera los puestos y `crownSteps`. A cambio, **cubo más grande**: boca de 26 pt (antes 18, `LeakWorld.bucketHalf`)
     y recoge a ±16 pt (antes ±11 en el original, ±14 con los puestos; `catchReach`). Ritmo de gotas sin tocar.
