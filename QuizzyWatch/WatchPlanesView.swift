@@ -237,7 +237,13 @@ final class SkyWorld: ArcadeWorld {
     private var bossCount = 0
     private(set) var score = 0
 
-    private var level: CGFloat { 1 + floor(time / 20) }
+    /// Nivel de dificultad: 1 durante `levelGrace` s (hasta pasado el primer jefe), luego +1 cada `levelEvery` s,
+    /// con tope `maxLevel`. Antes subía cada 20 s sin tope (nivel 4 en el primer jefe, 16 a los 5 min): «sube muy pronto».
+    static let levelGrace: CGFloat = 30, levelEvery: CGFloat = 45, maxLevel: CGFloat = 12
+    static func level(at time: CGFloat) -> CGFloat {
+        min(maxLevel, 1 + floor(max(0, time - levelGrace) / levelEvery))
+    }
+    private var level: CGFloat { Self.level(at: time) }
 
     func reset(size: CGSize) {
         self.size = size

@@ -44,6 +44,11 @@ struct Run { var zones: [Int] = []; var bosses: [SkyWorld.BossKind] = []; var hi
         let names = ["mar", "desierto", "bosque", "ciudad", "montaña"]
         let expected: [SkyWorld.BossKind] = [.ship, .train, .tank, .plane, .heli]
 
+        // 0. La dificultad sube despacio: nivel 1 hasta pasado el primer jefe (60 s), +1 cada 45 s, tope 12.
+        check(SkyWorld.level(at: 0) == 1 && SkyWorld.level(at: 74) == 1, "dificultad: nivel 1 durante los primeros 75 s")
+        check(SkyWorld.level(at: 75) == 2 && SkyWorld.level(at: 300) == 7, "dificultad: +1 cada 45 s (nivel 7 a los 5 min)")
+        check(SkyWorld.level(at: 3600) == 12, "dificultad: tope en el nivel 12")
+
         // 1. Cada zona saca su jefe y se le puede derribar (sin mejoras) en un tiempo razonable.
         for z in 0..<5 {
             for (label, size, isPhone) in [("reloj", watch, false), ("iPhone", phone, true)] {

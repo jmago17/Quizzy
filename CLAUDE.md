@@ -937,3 +937,12 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     ≥ 63 dibujados/s con tinta triple, cangrejos y mejoras. **Sin verificar:** tocar para disparar en el reloj real (que el
     toque no se confunda con el arrastre de 4 pt), el control de Goteras con la Corona real y el cubo nuevo, y el equilibrio
     (si las mejoras salen mucho o poco; se toca en `itemGap`/`itemChance`).
+- 2026-12-10 (2) — **Escuadrón (iPhone y reloj, motor compartido): la dificultad sube más despacio.** Josu: «sube muy pronto de
+  dificultad» (el mensaje llegó cortado tras eso). Antes `level = 1 + floor(time/20)` sin tope: nivel 4 al primer jefe (60 s),
+  16 a los 5 min. Ahora `SkyWorld.level(at:)`: nivel 1 los primeros 75 s (`levelGrace` 30 + `levelEvery` 45), +1 cada 45 s,
+  tope 12 (`maxLevel`). El nivel mueve ritmo de enemigos, su velocidad, la cadencia de bombarderos/cañones/lanchas/vagones y
+  los picos de montaña; el arranque (nivel 1) es igual que antes.
+  - Medido con el piloto automático (golpes por minuto, minutos 1→6, media de 8 partidas; el piloto es torpe, vale para
+    comparar): reloj 10, 8, 15, 14, 16, 13 → 10, 8, 13, 10, 13, 11; iPhone 11, 12, 14, 15, 16, 10 → 10, 10, 9, 12, 11, 10.
+  - `Tests/Squadron`: 3 comprobaciones nuevas de la curva (31). **Sin verificar:** jugado a mano; si el arranque en sí también
+    le parece duro, eso es nivel 1 y no se ha tocado (`spawnT` inicial, `spawnScale` 0,7 en iPhone).
