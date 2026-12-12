@@ -42,13 +42,6 @@ struct QuartilesGame: View {
     /// cabe, la pantalla no se desplaza. Los valores iniciales solo sirven para el primer cálculo.
     @State private var portraitAboveHeight: CGFloat = 236
     @State private var portraitActionsHeight: CGFloat = 68
-    /// La tira de palabras tiene más a ese lado: se funde el borde en vez de cortarlo en seco.
-    @State private var stripHidden = StripHidden()
-
-    struct StripHidden: Equatable {
-        var leading = false
-        var trailing = false
-    }
 
     enum SubmitOutcome: Equatable {
         case accepted
@@ -520,23 +513,7 @@ struct QuartilesGame: View {
                     }
                 }
             }
-            // Borde fundido solo del lado donde quedan palabras ocultas (antes se cortaban en seco).
-            .onScrollGeometryChange(for: StripHidden.self) { g in
-                StripHidden(leading: g.contentOffset.x > 1,
-                            trailing: g.contentOffset.x + g.containerSize.width < g.contentSize.width - 1)
-            } action: { _, hidden in stripHidden = hidden }
-            .mask {
-                HStack(spacing: 0) {
-                    LinearGradient(colors: [stripHidden.leading ? .clear : .black, .black],
-                                   startPoint: .leading, endPoint: .trailing)
-                        .frame(width: 28)
-                    Color.black
-                    LinearGradient(colors: [.black, stripHidden.trailing ? .clear : .black],
-                                   startPoint: .leading, endPoint: .trailing)
-                        .frame(width: 28)
-                }
-            }
-            .animation(.easeOut(duration: 0.15), value: stripHidden)
+            .pzEdgeFade()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.bottom, 12)

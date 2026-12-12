@@ -14,6 +14,8 @@ import CoreMotion
 final class TiltInput {
     private let motion = CMMotionManager()
     private var reference: CGPoint?
+    /// Core Motion ya entrega los ejes alineados con la vista del tablero (iOS 27+, `deviceMotionBody`).
+    private var viewAligned = false
     var finger: CGPoint?
     var available: Bool { motion.isDeviceMotionAvailable }
 
@@ -25,6 +27,20 @@ final class TiltInput {
     func stop() { motion.stopDeviceMotionUpdates() }
     func recalibrate() { reference = nil }
 
+    /// La vista del tablero como «cuerpo» de Core Motion (iOS 27+). Sin esto los ejes van fijos al aparato: en la
+    /// pantalla interior del iPhone Duo (la otra cara) la bola rodaba al revés (Josu, 2026-12-12). Con esto el
+    /// sistema entrega gravedad ya alineada con la vista, también al girar, en Split View y al abrir o cerrar el Duo,
+    /// y sobra el mapeo a mano por orientación (que se queda solo para iOS 26).
+    func attach(_ view: UIView?) {
+        guard #available(iOS 27.0, *) else { return }
+        let wasActive = motion.isDeviceMotionActive
+        if wasActive { motion.stopDeviceMotionUpdates() }
+        motion.deviceMotionBody = view
+        viewAligned = view != nil
+        reference = nil
+        if wasActive { motion.startDeviceMotionUpdates() }
+    }
+
     /// Inclinación en g, en ejes de pantalla (x derecha, y abajo).
     func tilt() -> CGPoint {
         if let f = finger { return f }
@@ -35,6 +51,8 @@ final class TiltInput {
     }
 
     private func screen(_ g: CMAcceleration) -> CGPoint {
+        // Con `deviceMotionBody` la gravedad llega en los ejes de la vista (x derecha, y arriba).
+        if viewAligned { return CGPoint(x: g.x, y: -g.y) }
         let o = (UIApplication.shared.connectedScenes.first { $0 is UIWindowScene } as? UIWindowScene)?
             .effectiveGeometry.interfaceOrientation ?? .portrait
         switch o {
@@ -44,6 +62,28 @@ final class TiltInput {
         default: return CGPoint(x: g.x, y: -g.y)
         }
     }
+}
+
+/// Vista vacía bajo el tablero: solo le dice a Core Motion dónde está la interfaz (`TiltInput.attach`).
+private struct TiltBodyAnchor: UIViewRepresentable {
+    let input: TiltInput
+
+    final class Anchor: UIView {
+        var onWindow: ((UIView?) -> Void)?
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            onWindow?(window == nil ? nil : self)
+        }
+    }
+
+    func makeUIView(context: Context) -> Anchor {
+        let view = Anchor()
+        view.isUserInteractionEnabled = false
+        view.backgroundColor = .clear
+        view.onWindow = { [input] in input.attach($0) }
+        return view
+    }
+    func updateUIView(_ view: Anchor, context: Context) {}
 }
 
 /// Estado mutable de la partida (no `@State` de valor: la física cambia 60 veces por segundo).
@@ -88,6 +128,7 @@ struct TiltMazeBoard: View {
                 .onChange(of: timeline.date) { _, now in tick(now) }
             }
             .frame(width: size.width, height: size.height)
+            .background { TiltBodyAnchor(input: input).accessibilityHidden(true) }
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 0)
                 .onChanged { v in

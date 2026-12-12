@@ -382,6 +382,21 @@ private struct DeviceMetrics {
     var knobBox: CGFloat { knobD + 30 }
     var bottomH: CGFloat { max(164 * s, knobBox + 6) }
     var corner: CGFloat { 16 * s }
+
+    /// Alto total del aparato, con o sin tapa (la suma de `device(_:)`).
+    func height(lid: Bool) -> CGFloat {
+        (lid ? max(92, bodyW * 0.22) - 8 : 0) + bodyTopPad + panelH + 9 * s + stripH + bottomH
+    }
+
+    /// El ancho mayor, hasta `maxWidth`, con el que el aparato cabe en `room` de alto. Antes solo mandaba el
+    /// ancho: en pantallas anchas y no muy altas (interior del iPhone Duo, iPad apaisado) el aparato salía a
+    /// 560 pt y el mando quedaba fuera, bajo el pliegue. Por debajo de `floor` no encoge más (mínimos táctiles):
+    /// si aun así no cabe, se desplaza como antes.
+    static func fittingWidth(_ maxWidth: CGFloat, room: CGFloat, lid: Bool, floor: CGFloat = 300) -> CGFloat {
+        var width = maxWidth
+        while width > floor, DeviceMetrics(width: width).height(lid: lid) > room { width -= 6 }
+        return max(min(width, maxWidth), min(floor, maxWidth))
+    }
 }
 
 // MARK: - Keys, pilots, counter
@@ -1185,7 +1200,9 @@ struct DecoderGameView: View {
         GeometryReader { geo in
             // Everything the screen margins allow. The body is narrower than this
             // (DeviceMetrics) so the black band can overhang it on both sides.
-            let width = min(max(geo.size.width - 2 * PZSpace.screenH, 240), 560)
+            // …y, de eso, lo que cabe de alto (si la partida acabó, la placa de debajo se ve desplazando).
+            let widest = min(max(geo.size.width - 2 * PZSpace.screenH, 240), 560)
+            let width = DeviceMetrics.fittingWidth(widest, room: geo.size.height - 2 * PZSpace.sm - 1, lid: !lidless)
             ScrollView {
                 VStack(spacing: PZSpace.md) {
                     // No captions above or below the device (2026-11-12): mode,

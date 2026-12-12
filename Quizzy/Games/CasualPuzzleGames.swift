@@ -751,6 +751,7 @@ private struct AnygramFoundStrip: View, Equatable {
                 }
             }
             .frame(height: 34)
+            .pzEdgeFade(width: 20)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 10)

@@ -982,4 +982,45 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     `GeometryProxy.reservedRegions(kind: .division)` para lienzos propios; `onHingeChange` solo para efectos, no para maquetar.
     Todo eso es iOS 27.1 (`#available`). La exterior no tiene regiones reservadas.
   - Para probar poses, Apple remite a **Device Hub** de Xcode 27.1 (cerrado, abierto, a medio plegar); no se ha probado aquí
-    (el Mac no tiene Simulator.app). Sigue sin verificarse NADA de la pantalla interior en ningún juego.
+    (el Mac no tiene Simulator.app). La pantalla interior se auditó ese mismo día: entrada siguiente.
+- 2026-12-12 (2) — **iPhone Duo: pantalla interior auditada y arreglada; laberinto de bola con el Duo abierto.** Josu: «¿pero has
+  adaptado la app?» (no: solo Trocitos en la exterior) y, con el Duo en la mano, «el maze de la bola, con la pantalla abierta,
+  no va en el sentido correcto».
+  - **Cómo imitar la interior SIN interfaz gráfica (nuevo):** con la app en primer plano en un `iPhone Duo` simulado,
+    `xcrun devicectl device appResize start -d <udid> --preferred-size 669x951` (se queda abierto; es la sesión) y capturar con
+    `simctl io <udid> screenshot --display=5` (pantalla «Resizable», sale a 669×951 @3x). Apaisada:
+    `devicectl device appResize set -d <udid> --preferred-size 951x669`. Vale cualquier tamaño de 375 a 1280 (402×785 ≈ un
+    iPhone). Límites: da el TAMAÑO y las clases de tamaño de la interior, no el pliegue ni las regiones reservadas, ni barra de
+    estado; cerrar la app cierra la sesión (una sesión por lanzamiento) y **tras ~4 sesiones el simulador se queda en negro**:
+    reiniciarlo. No tocar `screenConfig … power` (lo repetí y volvió a dejar la exterior en negro hasta reiniciar). Device Hub
+    SÍ está (`Xcode-beta.app/Contents/Applications/DeviceHub.app`) pero solo tiene interfaz gráfica; `devicectl` ve el Duo
+    simulado y gira (`device orientation set`) pero no cambia la pose.
+  - **Auditoría** (portada, 13 juegos, 2 arcades y venta; exterior, interior vertical 669×951 e interior apaisada 951×669):
+    bien sin tocar → portada (2 columnas), Sopa, Laberinto, Palabro, Elemental, Sabueso, Flechazo, Sudoku, Marcianitos, venta.
+    Rotos → Autodefinido y mini, Decoder, y las tiras cortadas en seco. Funcionan pero desaprovechan la interior vertical
+    (tablero con tope pensado para iPhone, hueco debajo) → Trocitos, Anygram, Hashtag: NO tocados. Escuadrón apaisado sale con
+    franjas a los lados (campo limitado a 320 lógicos, decisión del 2026-11-25): NO tocado, y es justo lo que el HIG pide evitar.
+  - **Laberinto de bola al revés con el Duo abierto.** Causa (documentación de Apple, no medida: el simulador no tiene
+    sensor): sin `CMMotionManager.deviceMotionBody`, Core Motion entrega los ejes del APARATO; la interior está en la otra cara
+    y el mapeo a mano por `interfaceOrientation` no lo sabe. Arreglo (`TiltMazeBoard.swift`): una vista vacía bajo el tablero
+    (`TiltBodyAnchor`) se pasa como `deviceMotionBody` (iOS 27.0+; `UIView` cumple `CMBodyIdentifiable`) y el sistema entrega
+    la gravedad ya alineada con la vista, también al girar y al abrir/cerrar; con eso se usa siempre el mapeo de vertical y el
+    mapeo por orientación queda solo para iOS 26. **Riesgo sin verificar:** en un iPhone normal con iOS 27 el APAISADO pasa a
+    depender de que el sistema gire los ejes (antes los giraba el código): probarlo en el iPhone 18 Pro además de en el Duo.
+    Si la escena no está a pantalla completa (Split View), Apple dice que llegan los ejes del aparato: ahí el apaisado fallaría.
+  - **Autodefinido y mini** (`CrosswordGame.swift`): el teclado ya no es un `safeAreaInset` común; va dentro del contenedor.
+    Cuando sobra ancho (misma condición de antes: ancho > 1,2 × alto sin teclado) la rejilla ocupa todo el alto y pista y
+    teclado van en una columna al lado (antes el teclado a todo lo ancho dejaba la rejilla en menos de media pantalla, también
+    en un iPhone apaisado). En vertical la rejilla se muestra ENTERA sin desplazar si las casillas quedan ≥ 28 pt
+    (`minFitCell`); si no, se desplaza como antes. En pantallas bajas (< 640 pt) pista y teclado se aprietan (teclas 42 → 36):
+    en la exterior del Duo el 9×9 cabe entero con casillas de ~33 pt (antes 36 pt y había que desplazar).
+  - **Decoder**: el aparato se dimensionaba solo por ancho (tope 560) y en la interior el mando quedaba fuera. Ahora
+    `DeviceMetrics.fittingWidth` elige el ancho mayor que cabe de alto (suelo 300; por debajo se desplaza). Cambia también el
+    iPad apaisado (antes se desplazaba).
+  - **Borde fundido** común: `pzEdgeFade()` en `PuzzleDesignSystem.swift` (el de Trocitos, sacado a modificador) en la tira de
+    sospechosos de Sabueso, la de palabras de Anygram y la de Trocitos.
+  - Visto y sin explicar: en Laberinto (modo bola) en la exterior sale un círculo negro encima de la hora, en la barra vertical
+    del sistema (no es de la app). No investigado.
+  - **Sin verificar:** NADA en un Duo real — el sentido de la bola (es el arreglo entero), el pliegue (ninguna pantalla usa
+    `ArrangementView` ni `reservedRegions`; no sé si algún tablero queda partido por él), abrir/cerrar a media partida; tocar;
+    inglés; iPad (Decoder y Autodefinido cambian ahí y solo está razonado).

@@ -972,6 +972,7 @@ struct MurdokuGame: View {
         }
         .scrollIndicators(.hidden)
         .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+        .pzEdgeFade()
     }
 
     private func suspectChip(_ index: Int) -> some View {

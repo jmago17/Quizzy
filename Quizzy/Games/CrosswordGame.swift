@@ -49,35 +49,57 @@ struct CrosswordGame: View {
         return out
     }
 
+    /// Alto del teclado en pantalla (3 filas de 42, «Siguiente» de 40 y márgenes), para decidir la maqueta.
+    private static let keyboardHeight: CGFloat = 196
+    /// Casilla mínima para mostrar la rejilla entera sin desplazar; por debajo (13×13 en un iPhone) se desplaza.
+    private static let minFitCell: CGFloat = 28
+    /// Por debajo de este alto útil la pantalla cuenta como baja (exterior del iPhone Duo).
+    private static let tightBelowHeight: CGFloat = 640
+
     var body: some View {
         GeometryReader { geo in
-            let landscape = geo.size.width > geo.size.height * 1.2
-            if landscape {
+            // El teclado va DENTRO de este contenedor en las dos ramas (antes era un `safeAreaInset` común): así la
+            // decisión no depende de un alto que el propio teclado cambia. La condición equivale a la de antes
+            // (ancho > 1,2 × alto sin teclado).
+            let side = geo.size.width >= 560 && geo.size.width > (geo.size.height - Self.keyboardHeight) * 1.2
+            if side {
+                // Sobra ancho (iPhone apaisado, iPad apaisado, interior del Duo apaisada): la rejilla se queda con
+                // todo el alto y la pista y el teclado van al lado. Antes el teclado ocupaba todo el ancho abajo y
+                // a la rejilla le quedaba menos de la mitad de la pantalla.
                 HStack(spacing: 0) {
-                    gridView.padding(12).frame(width: geo.size.width * 0.55)
+                    gridView.padding(12)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                     VStack(spacing: 0) {
-                        clueBar
-                        Spacer(minLength: 4)
+                        clueBar()
+                        Spacer(minLength: 0)
+                        crosswordKeyboard()
                     }
+                    .frame(width: min(max(340, geo.size.width * 0.42), 460))
+                    .background(PZColor.surface)
                 }
             } else {
+                // Pantalla baja (exterior del iPhone Duo): pista y teclado se aprietan para que la rejilla de 9×9
+                // quepa entera con casillas de ~31 pt. Mismo umbral que Trocitos, Anygram y Decoder.
+                let tight = geo.size.height < Self.tightBelowHeight
                 VStack(spacing: 0) {
-                    if puzzle.rows <= 7 {
-                        // Mini (5×5 a 7×7): siempre cabe entera, sin desplazar. En pantallas
-                        // bajas (exterior del iPhone Duo) encoge por alto; en un iPhone normal
-                        // manda el ancho y queda igual que antes, arriba.
-                        gridView.padding(.horizontal, 16).padding(.top, 12)
-                            .frame(maxHeight: .infinity, alignment: .top)
-                    } else {
-                        ScrollView { gridView.padding(.horizontal, 16).padding(.top, 12) }
+                    GeometryReader { area in
+                        // Si cabe entera con casillas razonables, sin desplazar: en pantallas bajas (exterior del
+                        // iPhone Duo) o casi cuadradas (interior) encoge por alto; en un iPhone normal manda el
+                        // ancho y queda igual que antes, arriba. La mini (≤ 7 filas) cabe siempre.
+                        let rows = CGFloat(puzzle.rows)
+                        let cellByHeight = (area.size.height - 12 - 20 - (rows - 1)) / rows
+                        if puzzle.rows <= 7 || cellByHeight >= Self.minFitCell {
+                            gridView.padding(.horizontal, 16).padding(.top, 12)
+                                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                        } else {
+                            ScrollView { gridView.padding(.horizontal, 16).padding(.top, 12) }
+                        }
                     }
-                    clueBar
+                    clueBar(tight: tight)
+                    crosswordKeyboard(tight: tight)
                 }
             }
         }
-        // Attached to the container, not to one layout branch: otherwise the
-        // keyboard only exists in portrait and iPad never shows it.
-        .safeAreaInset(edge: .bottom, spacing: 0) { crosswordKeyboard }
         // Fondo con el resplandor del juego. El mini crucigrama comparte esta vista;
         // se distingue por su id ("minicross-…" / "en-minicross-…").
         .background(PZGameBackdrop(color: backdropColor))
@@ -138,8 +160,9 @@ struct CrosswordGame: View {
 
     /// On-screen keyboard, mirroring iOS key placement: backspace to the right
     /// of the third row, return underneath.
-    private var crosswordKeyboard: some View {
-        VStack(spacing: PZSpace.xs) {
+    private func crosswordKeyboard(tight: Bool = false) -> some View {
+        let keyHeight: CGFloat = tight ? 36 : 42
+        return VStack(spacing: PZSpace.xs) {
             ForEach(Array(keyRows.enumerated()), id: \.offset) { i, row in
                 HStack(spacing: 4) {
                     ForEach(Array(row), id: \.self) { ch in
@@ -147,7 +170,7 @@ struct CrosswordGame: View {
                             Text(String(ch))
                                 .font(.system(size: 17, weight: .semibold))
                                 .frame(maxWidth: .infinity)
-                                .frame(height: 42)
+                                .frame(height: keyHeight)
                                 // Tecla con volumen (ficha apagada): mismo tamaño, solo fondo.
                                 .pzVolume(radius: PZRadius.chip)
                                 .foregroundStyle(PZColor.ink)
@@ -159,7 +182,7 @@ struct CrosswordGame: View {
                         Button { claimHardwareKeyboardFocus(); backspace() } label: {
                             Image(systemName: "delete.left")
                                 .font(.system(size: 16, weight: .semibold))
-                                .frame(width: 50, height: 42)
+                                .frame(width: 50, height: keyHeight)
                                 .pzVolume(radius: PZRadius.chip)
                                 .foregroundStyle(PZColor.ink)
                         }
@@ -175,7 +198,7 @@ struct CrosswordGame: View {
                     Label(AppLanguage.text("Siguiente", "Next"), systemImage: "return")
                         .font(PZFont.chip)
                         .frame(maxWidth: 220)
-                        .frame(height: 40)
+                        .frame(height: tight ? 36 : 40)
                         // Acción principal: ficha encendida con el color del juego.
                         .pzVolume(PZ.crossword, radius: PZRadius.chip)
                         .foregroundStyle(.white)
@@ -185,7 +208,7 @@ struct CrosswordGame: View {
             }
         }
         .padding(.horizontal, PZSpace.sm)
-        .padding(.vertical, PZSpace.sm)
+        .padding(.vertical, tight ? PZSpace.xs : PZSpace.sm)
         .background(.bar)
     }
 
@@ -290,7 +313,7 @@ struct CrosswordGame: View {
 
     // MARK: Clue bar
 
-    private var clueBar: some View {
+    private func clueBar(tight: Bool = false) -> some View {
         HStack(spacing: 12) {
             Button { move(-1) } label: {
                 Image(systemName: "chevron.left")
@@ -319,7 +342,7 @@ struct CrosswordGame: View {
             }
         }
         .buttonStyle(.plain)
-        .padding(.horizontal, 16).padding(.vertical, 14)
+        .padding(.horizontal, 16).padding(.vertical, tight ? 6 : 14)
         .background(PZColor.surface)
         .overlay(alignment: .top) { Divider() }
     }

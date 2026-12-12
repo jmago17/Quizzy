@@ -703,4 +703,42 @@ private struct PZVolumeModifier: ViewModifier {
             }
     }
 }
+// MARK: - Borde fundido de tiras desplazables
+
+/// Funde el borde de una tira horizontal SOLO del lado donde queda contenido oculto, en vez de cortarlo en seco
+/// (Josu, 2026-12-12, en la pantalla exterior del Duo). Va sobre el `ScrollView(.horizontal)`.
+private struct PZEdgeFade: ViewModifier {
+    var width: CGFloat
+    @State private var hidden = Hidden()
+
+    struct Hidden: Equatable {
+        var leading = false
+        var trailing = false
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .onScrollGeometryChange(for: Hidden.self) { g in
+                Hidden(leading: g.contentOffset.x > 1,
+                       trailing: g.contentOffset.x + g.containerSize.width < g.contentSize.width - 1)
+            } action: { _, now in hidden = now }
+            .mask {
+                HStack(spacing: 0) {
+                    LinearGradient(colors: [hidden.leading ? .clear : .black, .black],
+                                   startPoint: .leading, endPoint: .trailing)
+                        .frame(width: width)
+                    Color.black
+                    LinearGradient(colors: [.black, hidden.trailing ? .clear : .black],
+                                   startPoint: .leading, endPoint: .trailing)
+                        .frame(width: width)
+                }
+            }
+            .animation(.easeOut(duration: 0.15), value: hidden)
+    }
+}
+
+extension View {
+    /// Borde fundido donde una tira horizontal tiene más contenido (ver `PZEdgeFade`).
+    func pzEdgeFade(width: CGFloat = 28) -> some View { modifier(PZEdgeFade(width: width)) }
+}
 #endif
