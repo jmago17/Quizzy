@@ -168,7 +168,7 @@ struct MurdleGame: View {
                 HStack(alignment:.top,spacing:PZSpace.xl) { ScrollView { story.padding() }.frame(width:geo.size.width*0.38); ScrollView { notebook.padding() } }
             } else { ScrollView { VStack(spacing:PZSpace.lg) { story; notebook }.padding(PZSpace.screenH) } }
         }
-        .background(PZGameBackdrop(color: PZ.murdle)).navigationTitle(PuzzleKind.murdle.title).navigationBarTitleDisplayMode(.inline)
+        .background(PZGameBackdrop(color: PZ.murdle)).pzGameTitle(PuzzleKind.murdle.title)
         .onAppear { elapsed=progress.elapsed(puzzle.id); loadMarks() }
         .onReceive(tick) { _ in elapsed += 1; if elapsed%5==0 { progress.setElapsed(puzzle.id,elapsed) } }
         .sheet(item:$result) { PZResultSheet(result:$0) }.pzToast($toast).pzRules(.murdle)
@@ -819,28 +819,32 @@ struct MurdokuGame: View {
             if geometry.size.width >= MurdokuTheme.twoColumnMinWidth {
                 wideLayout(geometry.size)
             } else {
-                ScrollView {
-                    VStack(spacing: MurdokuTheme.sectionGap) {
-                        if sizeClass == .compact {
-                            Text(puzzle.title)
-                                .font(.title3.weight(.medium))
-                                .foregroundStyle(MurdokuTheme.text)
-                                .multilineTextAlignment(.center)
-                                .accessibilityAddTraits(.isHeader)
+                // Con la barra del sistema en vertical (exterior del Duo) el título del caso va
+                // en la columna de botones (`pzGameTitle`) y su fila se la queda el tablero.
+                PZBarAxisReader { titleInColumn in
+                    let titled = sizeClass == .compact && !titleInColumn
+                    ScrollView {
+                        VStack(spacing: MurdokuTheme.sectionGap) {
+                            if titled {
+                                Text(puzzle.title)
+                                    .font(.title3.weight(.medium))
+                                    .foregroundStyle(MurdokuTheme.text)
+                                    .multilineTextAlignment(.center)
+                                    .accessibilityAddTraits(.isHeader)
+                            }
+                            board(side: portraitBoardSide(geometry.size, titled: titled))
+                            controls
+                            sidebar
                         }
-                        board(side: portraitBoardSide(geometry.size))
-                        controls
-                        sidebar
+                        .padding(MurdokuTheme.screenPadding)
+                        .frame(maxWidth: .infinity)
                     }
-                    .padding(MurdokuTheme.screenPadding)
-                    .frame(maxWidth: .infinity)
                 }
             }
         }
         .environment(\.colorScheme, .dark)
         .background(PZGameBackdrop(color: PZ.murdoku))   // 2026-11-16: resplandor del color del juego
-        .navigationTitle(sizeClass == .compact ? "" : puzzle.title)
-        .navigationBarTitleDisplayMode(.inline)
+        .pzGameTitle(puzzle.title, onlyInColumn: sizeClass == .compact)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .onAppear {
             elapsed = progress.elapsed(puzzle.id)
@@ -879,9 +883,9 @@ struct MurdokuGame: View {
     /// Vertical: el ancho manda, pero en pantallas bajas (exterior del iPhone Duo,
     /// ~580 pt útiles) también el alto, para que segmentado, fichas y «Comprobar el
     /// caso» se vean sin desplazar. En un iPhone normal sobra alto y no cambia nada.
-    private func portraitBoardSide(_ size: CGSize) -> CGFloat {
+    private func portraitBoardSide(_ size: CGSize, titled: Bool) -> CGFloat {
         let byWidth = min(size.width - MurdokuTheme.screenPadding * 2, MurdokuTheme.boardMaxSide)
-        let titleBand: CGFloat = sizeClass == .compact ? 44 : 0
+        let titleBand: CGFloat = titled ? 44 : 0
         let byHeight = max(240, size.height - MurdokuTheme.controlsReserve - titleBand)
         return max(0, min(byWidth, byHeight))
     }

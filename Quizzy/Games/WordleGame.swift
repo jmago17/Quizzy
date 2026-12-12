@@ -28,6 +28,12 @@ struct WordleGame: View {
     @FocusState private var hardwareKeyboardFocused: Bool
 
     private let tick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
+    /// Alto real de cabecera y teclado, para repartir el alto en ventanas bajas.
+    @State private var statusHeight: CGFloat = 0
+    @State private var keyboardHeight: CGFloat = 0
+    /// Por debajo de este alto (exterior del iPhone Duo; mismo umbral que Trocitos y Decoder)
+    /// el tablero se queda con todo el alto que sobra de verdad.
+    private static let tightBelowHeight: CGFloat = 640
     private var rows: [String] { ["QWERTYUIOP", puzzle.id.hasPrefix("en-") ? "ASDFGHJKL" : "ASDFGHJKLÑ", "ZXCVBNM"] }
 
     var body: some View {
@@ -46,15 +52,23 @@ struct WordleGame: View {
                 // resize mid-game. The hint lives behind the bulb in the
                 // status row, so revealing it changes nothing on screen.
                 // Header + tracker + the room the system keyboard will take.
-                let reserved: CGFloat = 76 + 250
+                // En ventanas bajas (exterior del iPhone Duo) esa reserva fija dejaba ~70 pt
+                // vacíos bajo «Comprobar»: ahí se reserva lo que miden de verdad la cabecera
+                // y el teclado (medidos una vez; no cambian durante la partida).
+                let measured = statusHeight > 0 && keyboardHeight > 0 && geo.size.height < Self.tightBelowHeight
+                let reserved: CGFloat = measured
+                    ? statusHeight + keyboardHeight + PZSpace.md * 3 + PZSpace.sm
+                    : 76 + 250
                 let availableForBoard = max(220, geo.size.height - reserved)
                 let sideFromHeight = (availableForBoard - PZSpace.sm * 5) / 6
                 let sideFromWidth = (geo.size.width - PZSpace.lg * 2 - PZSpace.sm * 4) / 5
                 let side = min(76, sideFromHeight, sideFromWidth)
                 VStack(spacing: PZSpace.md) {
                     status
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { statusHeight = $0 }
                     board(maxSide: side).padding(.horizontal, PZSpace.lg)
                     keyboard
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { keyboardHeight = $0 }
                     Spacer(minLength: 0)
                 }
                 .padding(.top, PZSpace.md)
@@ -73,8 +87,7 @@ struct WordleGame: View {
             handleHardwareKey(press)
         }
         .simultaneousGesture(TapGesture().onEnded { claimHardwareKeyboardFocus() })
-        .navigationTitle(PuzzleKind.wordle.title)
-        .navigationBarTitleDisplayMode(.inline)
+        .pzGameTitle(PuzzleKind.wordle.title)
         .pzRules(.wordle)
         .pzToast($toast)
         .onAppear {

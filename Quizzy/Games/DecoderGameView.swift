@@ -1222,8 +1222,7 @@ struct DecoderGameView: View {
         // Fondo con el resplandor del juego. El aparato ya tiene su propio relieve
         // (carcasa, teclas, LEDs): no se le añade pzVolume para no duplicarlo.
         .background(PZGameBackdrop(color: PZ.decoder))
-        .navigationTitle("Decoder")
-        .navigationBarTitleDisplayMode(.inline)
+        .pzGameTitle("Decoder")
         // No bar material on this screen: back, title, "?" and options sit
         // directly on the canvas (they keep their own system contrast).
         .toolbarBackground(.hidden, for: .navigationBar)

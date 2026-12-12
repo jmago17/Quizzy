@@ -72,7 +72,7 @@ struct MazeGame: View {
                 }
             }
         }
-        .background(PZGameBackdrop(color: PZ.maze)).navigationTitle(AppLanguage.text("Laberinto", "Maze")).navigationBarTitleDisplayMode(.inline)
+        .background(PZGameBackdrop(color: PZ.maze)).pzGameTitle(AppLanguage.text("Laberinto", "Maze"))
         .toolbar {
             if mode == .ball {
                 ToolbarItem(placement: .topBarTrailing) {

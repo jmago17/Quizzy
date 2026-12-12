@@ -61,8 +61,7 @@ struct WordSearchGame: View {
             }
         }
         .background(PZGameBackdrop(color: PZ.wordsearch))
-        .navigationTitle(AppLanguage.text("Sopa de letras", "Word Search"))
-        .navigationBarTitleDisplayMode(.inline)
+        .pzGameTitle(AppLanguage.text("Sopa de letras", "Word Search"))
         .onAppear {
             hits = progress.found(puzzle.id)
             elapsed = progress.elapsed(puzzle.id)

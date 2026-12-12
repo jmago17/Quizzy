@@ -518,6 +518,116 @@ private struct PZHintAxisAwareButton: View {
     }
 }
 
+// MARK: - Título de juego
+
+extension View {
+    /// Título de la pantalla de un juego (título de navegación en línea).
+    ///
+    /// Con la barra del sistema en VERTICAL (pantalla exterior del iPhone Duo) los botones van en
+    /// una columna a un lado y el título se quedaba solo en una fila arriba: ~60 pt de alto para
+    /// una palabra, en la pantalla más baja de todas. Ahí el título sale de esa fila (que se
+    /// cierra sola y queda para el juego) y se escribe girado al pie de la columna de botones,
+    /// que estaba vacío. En el resto de pantallas no cambia nada.
+    ///
+    /// `onlyInColumn`: sin título en la barra horizontal (la pantalla ya lo escribe en su
+    /// contenido); solo se muestra cuando puede ir en la columna. Ver `PZBarAxisReader`.
+    func pzGameTitle(_ title: String, onlyInColumn: Bool = false) -> some View {
+        modifier(PZGameTitle(title: title, onlyInColumn: onlyInColumn))
+    }
+}
+
+/// Dice al contenido si la barra del sistema va en vertical, es decir, si `pzGameTitle` está
+/// escribiendo el título en la columna (y el contenido puede ahorrarse el suyo).
+struct PZBarAxisReader<Content: View>: View {
+    @ViewBuilder var content: (_ vertical: Bool) -> Content
+
+    var body: some View {
+        if #available(iOS 27.1, *) {
+            PZBarAxisProbe(content: content)
+        } else {
+            content(false)
+        }
+    }
+}
+
+@available(iOS 27.1, *)
+private struct PZBarAxisProbe<Content: View>: View {
+    @Environment(\.toolbarVerticalEdge) private var verticalEdge
+    let content: (Bool) -> Content
+
+    var body: some View { content(verticalEdge != nil) }
+}
+
+private struct PZGameTitle: ViewModifier {
+    let title: String
+    let onlyInColumn: Bool
+
+    func body(content: Content) -> some View {
+        if #available(iOS 27.1, *) {
+            content.modifier(PZAxisAwareGameTitle(title: title, onlyInColumn: onlyInColumn))
+        } else {
+            content.navigationTitle(onlyInColumn ? "" : title).navigationBarTitleDisplayMode(.inline)
+        }
+    }
+}
+
+@available(iOS 27.1, *)
+private struct PZAxisAwareGameTitle: ViewModifier {
+    @Environment(\.toolbarVerticalEdge) private var verticalEdge
+    let title: String
+    let onlyInColumn: Bool
+
+    /// El título va en la columna: hay barra vertical y hay algo que escribir.
+    private var inColumn: Bool { verticalEdge != nil && !title.isEmpty }
+
+    func body(content: Content) -> some View {
+        content
+            // En la columna el título de navegación se mantiene (VoiceOver, menú de atrás);
+            // solo se quita su hueco de la barra.
+            .navigationTitle(onlyInColumn && !inColumn ? "" : title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar(removing: inColumn ? .title : nil)
+            .toolbar {
+                if inColumn {
+                    // `.bottomBar` en una barra vertical = el pie de la columna. Sin fondo de
+                    // cristal: es un rótulo, no un botón.
+                    ToolbarItem(placement: .bottomBar) {
+                        PZQuarterTurn {
+                            Text(title)
+                                .font(.system(size: 17, weight: .semibold))
+                                .foregroundStyle(PZColor.ink)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.75)
+                                .frame(maxWidth: Self.maxLength)
+                                .rotationEffect(.degrees(90))
+                        }
+                        .accessibilityHidden(true)   // ya lo anuncia el título de navegación
+                    }
+                    .sharedBackgroundVisibility(.hidden)
+                    .axisBehavior(.verticalPreferred)
+                }
+            }
+    }
+
+    /// Largo máximo del rótulo: lo que queda bajo cuatro botones en la exterior del Duo.
+    /// Un título más largo encoge y, si aun así no cabe, se corta con puntos.
+    private static let maxLength: CGFloat = 230
+}
+
+/// Reserva el hueco de una vista girada un cuarto de vuelta (`rotationEffect` no cambia el
+/// tamaño que ocupa: sin esto un texto girado seguiría midiendo lo que tumbado).
+private struct PZQuarterTurn: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let view = subviews.first else { return .zero }
+        let size = view.sizeThatFits(.unspecified)
+        return CGSize(width: size.height, height: size.width)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: CGPoint(x: bounds.midX, y: bounds.midY), anchor: .center, proposal: .unspecified)
+    }
+}
+
 // MARK: - Definitions
 
 /// Wraps the system dictionary. iOS ships `UIReferenceLibraryViewController`,

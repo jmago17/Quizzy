@@ -57,8 +57,7 @@ struct SudokuGame: View {
         }
         .padding(.top, PZSpace.sm)
         .background(PZGameBackdrop(color: ink))
-        .navigationTitle("Sudoku")
-        .navigationBarTitleDisplayMode(.inline)
+        .pzGameTitle("Sudoku")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {

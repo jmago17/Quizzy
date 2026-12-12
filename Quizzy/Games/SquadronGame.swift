@@ -4,8 +4,9 @@
 //  MISMO motor del reloj (`QuizzyWatch/WatchPlanesView.swift`, compartido por `project.yml`). Aquí
 //  solo va lo propio del iPhone:
 //   · Campo lógico: el mundo está pensado en puntos de reloj (~190 de ancho). Se juega en un campo
-//     de 200 pt lógicos de ancho (más alto que el del reloj) y el lienzo se escala. En apaisado y
-//     en iPad el campo se limita a 320 de ancho y queda centrado entre dos bandas.
+//     de al menos 200 × 300 pt lógicos y el lienzo se escala. El campo llena SIEMPRE la ventana:
+//     en apaisado (interior del iPhone Duo girada, iPad, iPhone tumbado) es más ancho, no lleva
+//     bandas a los lados, y llegan más enemigos (`SkyWorld.phoneSpawnScale`).
 //   · Control: arrastre RELATIVO (el avión se mueve lo que se mueve el dedo, esté donde esté: así el
 //     dedo no lo tapa) en las dos direcciones. Un toque corto = tonel.
 //   · Marcador, vidas y barra de triple disparo pintados aquí, bajo la zona segura.
@@ -30,23 +31,25 @@ enum Squadron {
     static var blurb: String { AppLanguage.text("Arrastra para volar, toca para hacer un tonel", "Drag to fly, tap to barrel roll") }
 }
 
-/// Campo de juego dentro de la pantalla: escala y tamaño lógico.
+/// Campo de juego: escala y tamaño lógico. Ocupa la ventana entera, sin bandas.
 private struct SquadronField: Equatable {
     var full: CGSize = .zero
     var scale: CGFloat = 1
     var logical: CGSize = .zero
-    var originX: CGFloat = 0
     var safe = EdgeInsets()
+
+    /// Ancho lógico máximo. Una ventana muy tumbada (iPhone apaisado) no ensancha el campo más
+    /// que esto: se amplía la escala y el campo pierde alto (queda como el del reloj, ~220).
+    /// La interior del Duo girada (426) y el iPad apaisado (~432) quedan por debajo.
+    static let maxLogicalWidth: CGFloat = 480
 
     init() {}
     init(full: CGSize, safe: EdgeInsets) {
         self.full = full
         self.safe = safe
         guard full.width > 0, full.height > 0 else { return }
-        scale = min(full.width / 200, full.height / 300)
-        let w = min(320, full.width / scale)
-        logical = CGSize(width: w, height: full.height / scale)
-        originX = (full.width - w * scale) / 2
+        scale = max(min(full.width / 200, full.height / 300), full.width / Self.maxLogicalWidth)
+        logical = CGSize(width: full.width / scale, height: full.height / scale)
     }
     /// Fila del marcador, en puntos de pantalla.
     var hudY: CGFloat { safe.top + 24 }
@@ -131,7 +134,7 @@ struct SquadronGame: View {
         world.free2D = true
         world.swingRolls = false
         world.drawsHUD = false
-        world.spawnScale = 0.7
+        world.spawnScale = SkyWorld.phoneSpawnScale(width: layout.logical.width)
         world.topInset = (layout.safe.top + 44) / layout.scale
         world.bottomInset = max(26, (layout.safe.bottom + 34) / layout.scale)
         if restart {
@@ -151,8 +154,6 @@ struct SquadronGame: View {
     private func draw(_ ctx: inout GraphicsContext, size: CGSize) {
         guard field.logical.width > 0 else { return }
         var g = ctx
-        g.clip(to: Path(CGRect(x: field.originX, y: 0, width: field.logical.width * field.scale, height: size.height)))
-        g.translateBy(x: field.originX, y: 0)
         g.scaleBy(x: field.scale, y: field.scale)
         world.showsBanners = phase == .playing
         world.draw(&g, size: field.logical)
@@ -285,7 +286,7 @@ struct SquadronGame: View {
         let hi = field.logical.height - world.bottomInset
         let lo = min(hi, max(world.topInset + 110, field.logical.height * 0.42))
         let spanX = max(1, field.logical.width - 34), spanY = max(1, hi - lo)
-        let wantX = min(1, max(0, ((finger.x - field.originX) / field.scale - 17) / spanX))
+        let wantX = min(1, max(0, (finger.x / field.scale - 17) / spanX))
         let wantY = min(1, max(0, ((finger.y - Self.lead) / field.scale - lo) / spanY))
         let reach = 2000 * dt / field.scale          // puntos lógicos que puede recorrer en este fotograma
         control.x += max(-reach / spanX, min(reach / spanX, wantX - control.x))

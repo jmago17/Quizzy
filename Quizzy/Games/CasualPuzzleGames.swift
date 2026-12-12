@@ -316,8 +316,7 @@ struct HashtagGame: View {
             }
         }
         .background(PZGameBackdrop(color: PZ.hashtag))
-        .navigationTitle("Hashtag")
-        .navigationBarTitleDisplayMode(.inline)
+        .pzGameTitle("Hashtag")
         .onAppear {
             elapsed = progress.elapsed(puzzle.id)
             let saved = progress.fill(puzzle.id)
@@ -923,8 +922,7 @@ struct AnygramGame: View {
             handleHardwareKey(press)
         }
         .simultaneousGesture(TapGesture().onEnded { claimHardwareKeyboardFocus() })
-        .navigationTitle("Anygram")
-        .navigationBarTitleDisplayMode(.inline)
+        .pzGameTitle("Anygram")
         .onAppear {
             elapsed = progress.elapsed(puzzle.id)
             let savedWords = progress.found(puzzle.id)

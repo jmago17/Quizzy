@@ -1044,3 +1044,43 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     interior (el tablero de los tres lo cruza; no se usa `ArrangementView`); inglés; la exterior e iPhone «idénticos» está
     mirado en captura y razonado en el código, no comparado píxel a píxel.
 
+- 2026-12-12 (4) — **Exterior del Duo: el nombre del juego va en la columna de botones; Escuadrón apaisado sin franjas.** Josu,
+  con captura de Sopa en la exterior: «arregla también Escuadrón en apaisado. Luego, con el Duo cerrado, maximiza el espacio.
+  ¿Puedes mover el nombre del juego a ese espacio vacío [bajo los botones de la barra vertical] y usar lo que queda libre?».
+  - **Título en la columna** (`pzGameTitle(_:onlyInColumn:)` en `PuzzleDesignSystem.swift`; sustituye a
+    `.navigationTitle(…).navigationBarTitleDisplayMode(.inline)` en los 12 juegos con barra). Con la barra del sistema en
+    vertical (`toolbarVerticalEdge != nil`, iOS 27.1; se puede leer también desde el contenido, no solo desde un elemento
+    de barra) el título se quita de la fila de arriba con `.toolbar(removing: .title)` — **la fila se cierra sola: ~60 pt
+    más de alto** — y se escribe girado 90° al pie de la columna como `ToolbarItem(placement: .bottomBar)` con
+    `.sharedBackgroundVisibility(.hidden)` y `.axisBehavior(.verticalPreferred)`. `PZQuarterTurn` (un `Layout`) reserva el
+    hueco del texto girado; largo máximo 230 pt (encoge hasta 0,75 y luego corta). El título de navegación se conserva
+    (VoiceOver). En el resto de pantallas (iPhone, interior, iPad, iOS 26) no cambia nada.
+    Probado y descartado, por si se repite: `.topBarTrailing` lo mete en la cápsula de cristal de «?» y la bombilla, o lo
+    deja pegado bajo los botones (un `ToolbarSpacer(.flexible)` no lo baja); `.bottomBar` sin ocultar el fondo lo pinta
+    como un botón; título vacío también cierra la fila pero pierde el título para VoiceOver. Pintarlo desde el contenido
+    en esa columna también funciona (la app puede dibujar ahí), pero habría que adivinar cuántos botones hay.
+  - **Qué hace cada juego con la fila ganada** (visto en captura, exterior): Trocitos, Laberinto, Anygram, Decoder, mini y
+    Autodefinido crecen solos (ya repartían el alto); Sopa enseña las 10 palabras sin desplazar. **Palabro** reservaba
+    326 pt fijos para cabecera y teclado y dejaba ~70 pt vacíos bajo «Comprobar»: en ventanas bajas (< 640, como
+    Trocitos y Decoder) reserva lo que miden de verdad (`statusHeight`/`keyboardHeight`), fichas de ~42 → ~47 pt; en un
+    iPhone sigue igual. **Sabueso**: el título del caso iba en el contenido; en la exterior va en la columna
+    (`onlyInColumn` + `PZBarAxisReader`) y su fila se la queda el tablero (~300 → ~340 pt de lado).
+    Sin tocar, el tablero ya va a todo el ancho y lo que sobra queda debajo: Sudoku (~90 pt), Flechazo, Hashtag (tope de
+    330 con 350 de ancho útil) y Decoder. Elemental es texto.
+  - El «círculo negro» de Laberinto en la exterior (entrada anterior) ya no sale: estaba en la fila del título.
+  - **Escuadrón apaisado** (`SquadronGame.swift`): fuera el tope de 320 lógicos y las bandas; el campo llena siempre la
+    ventana. Escala = máx(mín(ancho/200, alto/300), ancho/480): interior del Duo girada 426×300 lógicos, iPad apaisado
+    ~432×300, iPhone tumbado 480×221 (antes 320×300 a escala 1,34 entre dos bandas enormes). Como el campo es más ancho,
+    llegan más enemigos: `SkyWorld.phoneSpawnScale(width:)` = 0,7 / √(ancho/220), 0,7 en vertical (igual que antes) y
+    0,50 a 426. Raíz y no proporción porque los que apuntan convergen en el mismo avión (criterio mío). Islas, cañones,
+    picos y barcos NO llegan más seguidos: en apaisado quedan más ralos.
+    `Tests/Squadron` (43): los cinco jefes caen en 426×300 y en 480×221; golpes del piloto en 6 min, 73–82 en apaisado
+    frente a 59–63 en vertical (el piloto solo se mueve de lado; orientativo).
+  - Verificado: build iOS con el reloj; las 13 suites; capturas en un `iPhone Duo` temporal (borrado): los 13 juegos en la
+    exterior antes/después, Sopa y Sabueso en 402×785, 669×951 y 951×669 (título arriba, como siempre), Escuadrón en
+    exterior, 669×951, 951×669, 874×402 y 1180×820. **Sin verificar:** nada en un Duo real (que el rótulo salga igual
+    que en el simulador, que no estorbe al pulgar); un título de caso largo de Sabueso con cuatro botones encima; la
+    exterior en APAISADO (no sé dónde va la barra ni el rótulo); abrir/cerrar a media partida; Palabro terminado en la
+    exterior (sale la barra de definición y el tablero encoge un poco en ese momento); inglés; VoiceOver; Escuadrón
+    apaisado jugado a mano (dificultad con el campo ancho y, en iPhone tumbado, con solo 221 de alto) y el pliegue, que
+    en la interior girada cruza el campo.

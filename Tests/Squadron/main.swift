@@ -16,7 +16,7 @@ struct Run { var zones: [Int] = []; var bosses: [SkyWorld.BossKind] = []; var hi
     setenv("QW_GOD", "1", 1)
     for (k, v) in env { setenv(k, v, 1) }
     let world = SkyWorld()
-    if phone { world.free2D = true; world.swingRolls = false; world.drawsHUD = false; world.spawnScale = 0.7; world.topInset = 53; world.bottomInset = 34 }
+    if phone { world.free2D = true; world.swingRolls = false; world.drawsHUD = false; world.spawnScale = SkyWorld.phoneSpawnScale(width: size.width); world.topInset = size.height > 400 ? 53 : 22; world.bottomInset = size.height > 400 ? 34 : 26 }
     world.reset(size: size)
     var run = Run(), x: CGFloat = 0.5, t: CGFloat = 0
     let dt: CGFloat = 1.0 / 60
@@ -56,6 +56,20 @@ struct Run { var zones: [Int] = []; var bosses: [SkyWorld.BossKind] = []; var hi
                 check(r.bosses.first == expected[z], "\(names[z]) (\(label)): jefe \(expected[z])")
                 check(r.zones.last == z + 1, "\(names[z]) (\(label)): jefe derribado en \(Int(r.seconds)) s, \(r.hits) golpes")
             }
+        }
+
+        // 1b. Campo apaisado (interior del iPhone Duo girada: 426 × 300; iPhone tumbado: 480 × 221): el campo
+        //     llena la ventana a lo ancho. Los jefes siguen cayendo y llegan más enemigos que en vertical.
+        check(SkyWorld.phoneSpawnScale(width: 200) == 0.7 && SkyWorld.phoneSpawnScale(width: 211) == 0.7, "apaisado: en vertical el ritmo de enemigos es el de siempre (0,7)")
+        check(SkyWorld.phoneSpawnScale(width: 426) < 0.55 && SkyWorld.phoneSpawnScale(width: 426) > 0.4, "apaisado: campo de 426 de ancho, más enemigos (\(SkyWorld.phoneSpawnScale(width: 426)))")
+        for (label, size) in [("Duo interior apaisada", CGSize(width: 426, height: 300)), ("iPhone apaisado", CGSize(width: 480, height: 221))] {
+            for z in 0..<5 {
+                let r = play(size: size, phone: true, seconds: 200, env: ["QW_ZONE": "\(z)", "QW_BOSS": "1"], untilZone: z + 1, render: true)
+                check(r.zones.last == z + 1 && r.draws > 0, "\(names[z]) (\(label)): jefe \(expected[z]) derribado en \(Int(r.seconds)) s, \(r.hits) golpes")
+            }
+            let r = play(size: size, phone: true, seconds: 360, env: [:])
+            let v = play(size: phone, phone: true, seconds: 360, env: [:])
+            print("info golpes en 6 min de piloto: \(label) \(r.hits) · vertical \(v.hits)")
         }
 
         // 2. Montaña sin jefe: un minuto de picos y desfiladeros. El piloto no debería estrellarse casi nunca.

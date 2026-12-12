@@ -141,6 +141,12 @@ final class SkyWorld: ArcadeWorld {
     var showsBanners = true
     /// Multiplica el tiempo entre enemigos: el campo del iPhone es más alto y quedaba vacío.
     var spawnScale: CGFloat = 1
+    /// `spawnScale` del iPhone/iPad según el ancho lógico del campo. En vertical (≤ 220), el 0,7
+    /// de siempre. Un campo más ancho recibe más enemigos, pero no en proporción al ancho (raíz):
+    /// los que apuntan convergen todos en el mismo avión.
+    static func phoneSpawnScale(width: CGFloat) -> CGFloat {
+        0.7 / max(1, width / 220).squareRoot()
+    }
     private var rollRequest = false
     func requestRoll() { rollRequest = true }
     /// 0…1: 1 = tonel disponible.

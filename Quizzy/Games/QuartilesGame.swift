@@ -199,8 +199,7 @@ struct QuartilesGame: View {
         // key presses, and nothing gave it back — so the hardware keyboard went
         // dead as soon as you tapped a tile. Re-claim it on any touch.
         .simultaneousGesture(TapGesture().onEnded { claimHardwareKeyboardFocus() })
-        .navigationTitle(PuzzleKind.quartiles.title)
-        .navigationBarTitleDisplayMode(.inline)
+        .pzGameTitle(PuzzleKind.quartiles.title)
         .onAppear {
             found = progress.found(puzzle.id)
             tileOrder = progress.tileOrder(puzzle.id, default: Array(puzzle.tiles.indices))

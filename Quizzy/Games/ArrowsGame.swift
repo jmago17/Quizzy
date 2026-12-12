@@ -75,8 +75,7 @@ struct ArrowsGame: View {
         }
         .padding(.top, PZSpace.md)
         .background(PZGameBackdrop(color: PZ.arrows))
-        .navigationTitle(PuzzleKind.arrows.title)
-        .navigationBarTitleDisplayMode(.inline)
+        .pzGameTitle(PuzzleKind.arrows.title)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button(AppLanguage.text("Empezar de nuevo", "Start over"), systemImage: "arrow.clockwise") {

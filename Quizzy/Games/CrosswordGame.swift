@@ -118,8 +118,7 @@ struct CrosswordGame: View {
         // on the container swallows taps meant for the cells and the on-screen
         // keys, which left the whole puzzle unresponsive.
         .simultaneousGesture(TapGesture().onEnded { claimHardwareKeyboardFocus() })
-        .navigationTitle(AppLanguage.text("Autodefinido", "Crossword"))
-        .navigationBarTitleDisplayMode(.inline)
+        .pzGameTitle(AppLanguage.text("Autodefinido", "Crossword"))
         .onAppear {
             // Discard saved letters that do not belong to this grid. A puzzle
             // id alone is not proof the layout matches: an earlier build could
