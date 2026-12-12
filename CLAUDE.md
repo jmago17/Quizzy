@@ -1024,3 +1024,23 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   - **Sin verificar:** NADA en un Duo real — el sentido de la bola (es el arreglo entero), el pliegue (ninguna pantalla usa
     `ArrangementView` ni `reservedRegions`; no sé si algún tablero queda partido por él), abrir/cerrar a media partida; tocar;
     inglés; iPad (Decoder y Autodefinido cambian ahí y solo está razonado).
+- 2026-12-12 (3) — **Trocitos, Anygram y Hashtag aprovechan la pantalla interior del Duo (y el iPad).** Josu: «arregla Trocitos,
+  Anygram y Hashtag» (los tres «funcionan pero desaprovechan» de la auditoría anterior). Los tres tenían un tope fijo de
+  iPhone. Se decide por el tamaño de la ventana, no por dispositivo; en un iPhone en vertical y en la exterior no cambia nada.
+  - **Trocitos:** con ancho regular la columna pasa de 460 a 600 pt (`wideBoardWidth`) y bajo los botones se guardan 104 pt
+    (`foundListReserve`) para que el título y la primera fila de encontradas se vean sin desplazar. La letra de la ficha
+    crece a partir de 81 pt de alto (también en el apaisado de iPad).
+  - **Anygram:** ventana ≥ 600×800 (`roomy`): casillas hasta 60 pt (antes 44) sin el tope de 300 pt de ancho, tablero centrado
+    en su hueco, rueda de 250 pt con letras y puntería a escala (`AnygramWheelLetter.scale`). **Apaisado** (ancho ≥ 700 y
+    > 1,2 × alto; interior girada, iPad e iPhone apaisados): tablero a la izquierda con todo el alto, rueda y palabras a la
+    derecha. Antes iba apilado: tablero diminuto en el centro, y en un iPhone apaisado ni cabía. En inglés el tope de alto
+    del tablero sube a 320 en esos dos casos (no sé por qué el inglés tenía tope propio; lo he mantenido).
+  - **Hashtag:** con ≥ 500 pt de ancho útil el tablero crece hasta lo que deja el alto, tope 520 (antes 330 fijo), y el marcador
+    se alinea con sus bordes. **Apaisado bajo** (iPhone apaisado): tablero a un lado y marcador, frase y leyenda al otro;
+    antes la fila de abajo quedaba fuera de pantalla sin poder tocarla (fallo viejo, visto al comprobar).
+  - Verificado: build iOS; las 13 suites de tests; capturas en un `iPhone Duo` temporal (borrado) con `devicectl appResize`:
+    exterior, 669×951, 951×669, 402×785 (≈ iPhone), 874×402 (≈ iPhone apaisado), 834×1150 y 1180×820 (≈ iPad).
+    **Sin verificar:** nada en un Duo, iPad o iPhone reales ni tocando (la rueda grande, las fichas grandes); el pliegue de la
+    interior (el tablero de los tres lo cruza; no se usa `ArrangementView`); inglés; la exterior e iPhone «idénticos» está
+    mirado en captura y razonado en el código, no comparado píxel a píxel.
+

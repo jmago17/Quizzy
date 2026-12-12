@@ -82,6 +82,12 @@ struct QuartilesGame: View {
     /// Widest the board is allowed to get. Beyond this the tiles stop growing
     /// and the grid centres itself instead of stretching edge to edge.
     private let maxBoardWidth: CGFloat = 460
+    /// Con ancho regular (interior del iPhone Duo, iPad en vertical) la columna puede ser más ancha:
+    /// con 460 el tablero se quedaba pequeño y dejaba media pantalla vacía.
+    private let wideBoardWidth: CGFloat = 600
+    /// Alto que se guarda bajo los botones, en ancho regular, para que el título de la lista de
+    /// encontradas y su primera fila se vean sin desplazar.
+    static let foundListReserve: CGFloat = 104
     /// Por debajo de este alto útil la pantalla cuenta como baja (exterior del iPhone Duo).
     static let tightBelowHeight: CGFloat = 640
     /// Alto mínimo de una ficha: el mínimo táctil. Solo se llega a él en pantallas bajas.
@@ -125,8 +131,8 @@ struct QuartilesGame: View {
                     // Everything shares the board's width so the column
                     // reads as one object instead of a wide bar sitting on
                     // top of a narrow grid.
-                    let column = min(geo.size.width - 32, maxBoardWidth)
                     let compact = horizontalSizeClass == .compact
+                    let column = min(geo.size.width - 32, compact ? maxBoardWidth : wideBoardWidth)
                     // Pantalla baja (exterior del iPhone Duo, 562 pt útiles): con las fichas ya en su
                     // mínimo aún faltaban 36 pt, así que marcador, entrada y márgenes se aprietan.
                     // Mismo umbral que Anygram y Decoder. En un iPhone normal no se toca nada.
@@ -143,7 +149,7 @@ struct QuartilesGame: View {
                     // (El punto de menos absorbe el redondeo a píxeles: si el contenido midiera una
                     // fracción más que la ventana, volvería el rebote.)
                     let boardRoom = geo.size.height - portraitAboveHeight - portraitActionsHeight
-                        - boardTop - boardBottom - bottomMargin - 1
+                        - boardTop - boardBottom - bottomMargin - (compact ? 0 : Self.foundListReserve) - 1
                     ScrollView {
                         VStack(spacing: 0) {
                             VStack(spacing: 0) {
@@ -400,7 +406,7 @@ struct QuartilesGame: View {
             }
         } label: {
             Text(text.lowercased())
-                .font(.system(size: min(max(height * 0.36, 15), 22), weight: .bold))
+                .font(.system(size: min(max(height * 0.36, 15), max(22, height * 0.27)), weight: .bold))
                 .minimumScaleFactor(0.5)
                 .lineLimit(1)
                 .strikethrough(exhausted && !sel, color: PZ.quartiles)

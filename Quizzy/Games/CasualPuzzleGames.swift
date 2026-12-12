@@ -246,30 +246,75 @@ struct HashtagGame: View {
         }.count
     }
 
-    var body: some View {
-        VStack(spacing: PZSpace.lg) {
-            HStack {
-                PZStat(label: AppLanguage.text("PALABRAS", "WORDS"), value: "\(solvedCount)/4")
-                Spacer()
-                PZStat(label: AppLanguage.text("TIEMPO", "TIME"), value: PuzzleTiming.clock(TimeInterval(elapsed)), alignment: .trailing)
-            }
+    /// Lado del tablero en un iPhone (y lo mínimo en cualquier pantalla).
+    private static let baseSide: CGFloat = 330
+    /// Tope en ventanas anchas (interior del iPhone Duo, iPad).
+    private static let maxSide: CGFloat = 520
 
-            Text(AppLanguage.text("Intercambia letras para reconstruir el #", "Swap letters to rebuild the #"))
-                .font(PZFont.summary)
-                .foregroundStyle(PZColor.inkSecondary)
-                .multilineTextAlignment(.center)
+    /// En ventanas anchas el tablero crece hasta lo que deja el alto; en un iPhone se queda en 330.
+    private func boardSide(in size: CGSize) -> CGFloat {
+        let width = size.width - 2 * PZSpace.screenH
+        let base = min(width, Self.baseSide)
+        guard width >= 500 else { return base }
+        // 180 = marcador, frase, leyenda, separaciones y márgenes de alrededor.
+        return max(base, min(width, size.height - 180, Self.maxSide))
+    }
 
-            board
-
-            HStack(spacing: PZSpace.md) {
-                Label(AppLanguage.text("Exacta", "Exact"), systemImage: "square.fill").foregroundStyle(PZColor.success)
-                Label(AppLanguage.text("En la palabra", "In the word"), systemImage: "square.fill").foregroundStyle(.yellow)
-                Label(AppLanguage.text("No pertenece", "Not in the word"), systemImage: "square").foregroundStyle(PZColor.inkSecondary)
-            }
-            .font(PZFont.caption)
+    private var stats: some View {
+        HStack {
+            PZStat(label: AppLanguage.text("PALABRAS", "WORDS"), value: "\(solvedCount)/4")
+            Spacer()
+            PZStat(label: AppLanguage.text("TIEMPO", "TIME"), value: PuzzleTiming.clock(TimeInterval(elapsed)), alignment: .trailing)
         }
-        .padding(PZSpace.screenH)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var prompt: some View {
+        Text(AppLanguage.text("Intercambia letras para reconstruir el #", "Swap letters to rebuild the #"))
+            .font(PZFont.summary)
+            .foregroundStyle(PZColor.inkSecondary)
+            .multilineTextAlignment(.center)
+    }
+
+    @ViewBuilder private var legendItems: some View {
+        Label(AppLanguage.text("Exacta", "Exact"), systemImage: "square.fill").foregroundStyle(PZColor.success)
+        Label(AppLanguage.text("En la palabra", "In the word"), systemImage: "square.fill").foregroundStyle(.yellow)
+        Label(AppLanguage.text("No pertenece", "Not in the word"), systemImage: "square").foregroundStyle(PZColor.inkSecondary)
+    }
+
+    var body: some View {
+        GeometryReader { geo in
+            // Ventana apaisada y baja (iPhone en apaisado): apilado, el tablero de 330 pt no cabía y
+            // la fila de abajo quedaba fuera, sin poder tocarla. Tablero a un lado, lo demás al otro.
+            let sideways = geo.size.width > geo.size.height * 1.2 && geo.size.height < Self.baseSide + 180
+            if sideways {
+                let side = max(200, min(geo.size.height - 2 * PZSpace.md, Self.maxSide))
+                HStack(spacing: PZSpace.xxl) {
+                    board(side: side).frame(width: side)
+                    VStack(alignment: .leading, spacing: PZSpace.lg) {
+                        stats
+                        prompt
+                        VStack(alignment: .leading, spacing: PZSpace.sm) { legendItems }
+                            .font(PZFont.caption)
+                    }
+                    .frame(width: 300)
+                }
+                .padding(.horizontal, PZSpace.screenH)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                let side = boardSide(in: geo.size)
+                VStack(spacing: PZSpace.lg) {
+                    stats
+                    prompt
+                    board(side: side)
+                    HStack(spacing: PZSpace.md) { legendItems }
+                        .font(PZFont.caption)
+                }
+                // Con el tablero grande, el marcador se alinea con sus bordes en vez de irse a los de la ventana.
+                .frame(maxWidth: side > Self.baseSide ? side : .infinity)
+                .padding(PZSpace.screenH)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
         .background(PZGameBackdrop(color: PZ.hashtag))
         .navigationTitle("Hashtag")
         .navigationBarTitleDisplayMode(.inline)
@@ -365,12 +410,10 @@ struct HashtagGame: View {
         }
     }
 
-    private var board: some View {
-        GeometryReader { geometry in
-            let spacing: CGFloat = 5
-            let side = min(geometry.size.width, 330)
-            let tileSide = (side - spacing * 4) / 5
-            VStack(spacing: spacing) {
+    private func board(side: CGFloat) -> some View {
+        let spacing: CGFloat = side > Self.baseSide ? 8 : 5
+        let tileSide = (side - spacing * 4) / 5
+        return VStack(spacing: spacing) {
                 ForEach(0..<5, id: \.self) { row in
                     HStack(spacing: spacing) {
                         ForEach(0..<5, id: \.self) { col in
@@ -385,9 +428,7 @@ struct HashtagGame: View {
                 }
             }
             .frame(width: side, height: side)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
-        .frame(height: 330)
+            .frame(maxWidth: .infinity)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(AppLanguage.text("Tablero con forma de almohadilla", "Hash-shaped board"))
     }
@@ -422,7 +463,7 @@ struct HashtagGame: View {
             }
         } label: {
             Text(String(letters[index]))
-                .font(.system(size: min(27, side * 0.45), weight: .heavy, design: .rounded))
+                .font(.system(size: min(max(27, side * 0.4), side * 0.45), weight: .heavy, design: .rounded))
                 .foregroundStyle(state == .neutral ? PZColor.ink : .white)
                 .shadow(color: .black.opacity(state == .neutral ? 0 : 0.3), radius: 0, y: 1)
                 .frame(width: side, height: side)
@@ -552,6 +593,8 @@ private struct AnygramWheel: View {
             let side = min(geo.size.width, side)
             let center = CGPoint(x: side / 2, y: side / 2)
             let radius = side * 0.34
+            // Rueda grande (interior del iPhone Duo, iPad): letras y puntería crecen con ella.
+            let scale = max(1, side / 196)
             let positions = letters.indices.map { index in
                 let angle = (Double(index) / Double(letters.count)) * Double.pi * 2 - Double.pi / 2
                 return CGPoint(x: center.x + cos(angle) * radius, y: center.y + sin(angle) * radius)
@@ -579,7 +622,7 @@ private struct AnygramWheel: View {
 
                 ForEach(letters.indices, id: \.self) { index in
                     let isSelected = selected.contains(index)
-                    AnygramWheelLetter(letter: letters[index], selected: isSelected)
+                    AnygramWheelLetter(letter: letters[index], selected: isSelected, scale: scale)
                         .position(positions[index])
                         .accessibilityLabel(AppLanguage.text("Letra \(String(letters[index]))", "Letter \(String(letters[index]))"))
                         .accessibilityValue(isSelected ? AppLanguage.text("seleccionada", "selected") : "")
@@ -594,7 +637,7 @@ private struct AnygramWheel: View {
                         guard let index = positions.indices.min(by: {
                             hypot(positions[$0].x - value.location.x, positions[$0].y - value.location.y)
                                 < hypot(positions[$1].x - value.location.x, positions[$1].y - value.location.y)
-                        }), hypot(positions[index].x - value.location.x, positions[index].y - value.location.y) < 30,
+                        }), hypot(positions[index].x - value.location.x, positions[index].y - value.location.y) < 30 * scale,
                               !selected.contains(index) else { return }
                         selected.append(index)
                         PZHaptics.tick()
@@ -631,7 +674,7 @@ private struct AnygramTile: View {
             shape.stroke(LinearGradient(colors: [.white.opacity(shown ? 0.45 : 0.14), .clear],
                                         startPoint: .top, endPoint: .bottom), lineWidth: 1)
             Text(shown ? String(letter) : "")
-                .font(.system(size: min(22, size * 0.52), weight: .heavy, design: .rounded))
+                .font(.system(size: min(max(22, size * 0.5), size * 0.52), weight: .heavy, design: .rounded))
                 .foregroundStyle(.white)
                 .shadow(color: .black.opacity(0.3), radius: 0, y: 1)
                 .scaleEffect(shown ? 1 : 0.4)
@@ -647,12 +690,13 @@ private struct AnygramTile: View {
 private struct AnygramWheelLetter: View {
     let letter: Character
     let selected: Bool
+    var scale: CGFloat = 1
 
     var body: some View {
         Text(String(letter))
-            .font(.system(size: 23, weight: .heavy, design: .rounded))
+            .font(.system(size: 23 * scale, weight: .heavy, design: .rounded))
             .foregroundStyle(selected ? .white : PZ.anygram.mix(with: .white, by: 0.35))
-            .frame(width: 44, height: 44)
+            .frame(width: 44 * scale, height: 44 * scale)
             .background {
                 Circle().fill(LinearGradient(
                     colors: selected ? [PZ.anygram.mix(with: .white, by: 0.2), PZ.anygram.mix(with: .black, by: 0.2)]
@@ -676,6 +720,11 @@ private struct AnygramBoard: View, Equatable {
     let cols: Int
     let english: Bool
     let maxHeight: CGFloat
+    /// Tope de ancho del tablero y de lado de casilla: 300 y 44 en un iPhone; más en ventanas amplias.
+    var widthCap: CGFloat = 300
+    var tileCap: CGFloat = 44
+    /// Arriba en un iPhone; centrado en su hueco cuando la ventana es amplia y sobra alto.
+    var centered = false
     let cells: [GridCell: Character]
     let shown: Set<GridCell>
     let found: Int
@@ -684,8 +733,8 @@ private struct AnygramBoard: View, Equatable {
     var body: some View {
         GeometryReader { geo in
             let spacing: CGFloat = 3
-            let available = min(geo.size.width, 300)
-            let widthTile = min(44, (available - spacing * CGFloat(cols - 1)) / CGFloat(cols))
+            let available = min(geo.size.width, widthCap)
+            let widthTile = min(tileCap, (available - spacing * CGFloat(cols - 1)) / CGFloat(cols))
             // Alto real ofrecido (ya limitado por maxHeight en inglés). Antes el español
             // solo miraba el ancho y desbordaba en pantallas bajas.
             let heightTile = (min(geo.size.height, maxHeight) - spacing * CGFloat(rows - 1)) / CGFloat(rows)
@@ -709,7 +758,7 @@ private struct AnygramBoard: View, Equatable {
                 }
             }
             .frame(width: width, height: height)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: centered ? .center : .top)
         }
         .frame(maxHeight: maxHeight)
         .accessibilityElement(children: .ignore)
@@ -805,12 +854,43 @@ struct AnygramGame: View {
             // no llega aquí porque no cabe de todos modos): rueda algo menor para dejar
             // alto al tablero.
             let short = geo.size.height < 640
+            // Ventana ancha y alta (interior del iPhone Duo, iPad en vertical): con los topes de
+            // iPhone el tablero se quedaba en un tercio del ancho y la rueda en 196 pt, con un
+            // hueco grande en medio. Aquí crecen los dos. Un iPhone no llega a 600 pt de ancho.
+            let roomy = geo.size.width >= 600 && geo.size.height >= 800
+            // Ventana apaisada (interior del iPhone Duo girada, iPad e iPhone en apaisado): apilado,
+            // el tablero quedaba diminuto en el centro con los lados vacíos (y en un iPhone ni
+            // cabía). Tablero a un lado con todo el alto; rueda y palabras al otro.
+            let wide = geo.size.width >= 700 && geo.size.width > geo.size.height * 1.2
+            let english = puzzle.id.hasPrefix("en-")
+            if wide {
+                HStack(spacing: PZSpace.xl) {
+                    VStack(spacing: 8) {
+                        header
+                        crosswordBoard(maxHeight: english ? 320 : .infinity, roomy: true)
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+
+                    VStack(spacing: 6) {
+                        candidateLabel(height: 28)
+                        wheel(side: min(250, max(150, geo.size.height - 150)))
+                        foundWords
+                    }
+                    .frame(width: min(max(geo.size.width * 0.38, 300), 380))
+                    .frame(maxHeight: .infinity)
+                }
+                .padding(.horizontal, PZSpace.screenH)
+                .padding(.top, 4)
+                .padding(.bottom, 6)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
             VStack(spacing: compact ? 5 : 8) {
                 header
                 // El tablero se queda con el alto que sobra (prioridad sobre el Spacer)
                 // y encoge sus casillas para caber: antes, en español, ignoraba el
                 // límite y en pantallas bajas se montaba encima de la rueda.
-                crosswordBoard(maxHeight: puzzle.id.hasPrefix("en-") ? (compact ? 190 : 220) : .infinity)
+                crosswordBoard(maxHeight: english ? (roomy ? 320 : (compact ? 190 : 220)) : .infinity,
+                               roomy: roomy)
                     .padding(.bottom, compact ? 12 : 18)
                     .layoutPriority(1)
 
@@ -818,14 +898,9 @@ struct AnygramGame: View {
                 // rueda y la tira de palabras al fondo, como antes.
                 Spacer(minLength: 0)
 
-                Text(candidate.isEmpty ? AppLanguage.text("Desliza para formar una palabra", "Swipe to form a word") : candidate)
-                    .font(candidate.isEmpty ? PZFont.body : PZFont.title)
-                    .foregroundStyle(candidate.isEmpty ? PZColor.inkTertiary : PZ.anygram)
-                    .lineLimit(1)
-                    .frame(height: compact ? 28 : 34)
-                    .accessibilityLabel(candidate.isEmpty ? AppLanguage.text("Ninguna letra seleccionada", "No letters selected") : candidate)
+                candidateLabel(height: compact ? 28 : 34)
 
-                wheel(side: short ? 160 : (compact ? 176 : 196))
+                wheel(side: roomy ? 250 : (short ? 160 : (compact ? 176 : 196)))
                 foundWords
             }
             .padding(.horizontal, PZSpace.screenH)
@@ -833,6 +908,7 @@ struct AnygramGame: View {
             .padding(.bottom, 6)
             .frame(maxWidth: 560, maxHeight: .infinity, alignment: .top)
             .frame(maxWidth: .infinity)
+            }
         }
         .background(PZGameBackdrop(color: PZ.anygram))
         .background {
@@ -892,6 +968,17 @@ struct AnygramGame: View {
         .pzRules(.anygram)
     }
 
+    /// La palabra que se va formando (o la invitación a deslizar).
+    private func candidateLabel(height: CGFloat) -> some View {
+        Text(candidate.isEmpty ? AppLanguage.text("Desliza para formar una palabra", "Swipe to form a word") : candidate)
+            .font(candidate.isEmpty ? PZFont.body : PZFont.title)
+            .foregroundStyle(candidate.isEmpty ? PZColor.inkTertiary : PZ.anygram)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .frame(height: height)
+            .accessibilityLabel(candidate.isEmpty ? AppLanguage.text("Ninguna letra seleccionada", "No letters selected") : candidate)
+    }
+
     private var header: some View {
         HStack {
             PZStat(label: AppLanguage.text("ENCONTRADAS", "FOUND"), value: "\(found.count)/\(puzzle.answers.count)")
@@ -900,9 +987,10 @@ struct AnygramGame: View {
         }
     }
 
-    private func crosswordBoard(maxHeight: CGFloat) -> some View {
+    private func crosswordBoard(maxHeight: CGFloat, roomy: Bool = false) -> some View {
         AnygramBoard(rows: puzzle.boardRows, cols: puzzle.boardCols, english: puzzle.id.hasPrefix("en-"),
-                     maxHeight: maxHeight, cells: boardCells, shown: revealedCells.union(hintedCells),
+                     maxHeight: maxHeight, widthCap: roomy ? .infinity : 300, tileCap: roomy ? 60 : 44, centered: roomy,
+                     cells: boardCells, shown: revealedCells.union(hintedCells),
                      found: found.count, total: puzzle.answers.count)
             .equatable()
     }
