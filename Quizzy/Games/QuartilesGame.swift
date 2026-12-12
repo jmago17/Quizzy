@@ -37,6 +37,18 @@ struct QuartilesGame: View {
     @State private var submitFlash: SubmitOutcome?
     /// Bumped on every rejection so the shake replays even for the same word.
     @State private var shakeTick = 0
+    /// Altos MEDIDOS de lo que acompaña al tablero en vertical: lo de encima (marcador, palabras,
+    /// entrada) y la fila de botones. Con ellos el tablero recibe justo el alto que sobra y, si todo
+    /// cabe, la pantalla no se desplaza. Los valores iniciales solo sirven para el primer cálculo.
+    @State private var portraitAboveHeight: CGFloat = 236
+    @State private var portraitActionsHeight: CGFloat = 68
+    /// La tira de palabras tiene más a ese lado: se funde el borde en vez de cortarlo en seco.
+    @State private var stripHidden = StripHidden()
+
+    struct StripHidden: Equatable {
+        var leading = false
+        var trailing = false
+    }
 
     enum SubmitOutcome: Equatable {
         case accepted
@@ -77,9 +89,10 @@ struct QuartilesGame: View {
     /// Widest the board is allowed to get. Beyond this the tiles stop growing
     /// and the grid centres itself instead of stretching edge to edge.
     private let maxBoardWidth: CGFloat = 460
-    /// Alto aproximado de lo que acompaña al tablero en vertical (marcador, palabras,
-    /// entrada, botones y márgenes). Medido en captura en la exterior del iPhone Duo.
-    static let portraitReserve: CGFloat = 300
+    /// Por debajo de este alto útil la pantalla cuenta como baja (exterior del iPhone Duo).
+    static let tightBelowHeight: CGFloat = 640
+    /// Alto mínimo de una ficha: el mínimo táctil. Solo se llega a él en pantallas bajas.
+    static let minTileHeight: CGFloat = 44
 
     var body: some View {
         GeometryReader { geo in
@@ -103,40 +116,70 @@ struct QuartilesGame: View {
 
                         ScrollView {
                             VStack(spacing: 0) {
-                                scoreBar
-                                inputBar
+                                scoreBar()
+                                inputBar()
                                 actions
                                 compactFoundList
                             }
                         }
+                        .scrollBounceBehavior(.basedOnSize)
                         .frame(width: panelWidth)
                         .frame(maxHeight: boardSide)
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .padding(.horizontal, 24)
                 } else {
+                    // Everything shares the board's width so the column
+                    // reads as one object instead of a wide bar sitting on
+                    // top of a narrow grid.
+                    let column = min(geo.size.width - 32, maxBoardWidth)
+                    let compact = horizontalSizeClass == .compact
+                    // Pantalla baja (exterior del iPhone Duo, 562 pt útiles): con las fichas ya en su
+                    // mínimo aún faltaban 36 pt, así que marcador, entrada y márgenes se aprietan.
+                    // Mismo umbral que Anygram y Decoder. En un iPhone normal no se toca nada.
+                    let tight = geo.size.height < Self.tightBelowHeight
+                    let boardTop: CGFloat = compact ? (tight ? 10 : 14) : 0
+                    let boardBottom: CGFloat = tight ? 10 : 14
+                    // En compacto no hay nada bajo los botones: basta un respiro. En ancho, la lista
+                    // de encontradas sigue debajo y necesita aire al final del desplazamiento.
+                    let bottomMargin: CGFloat = compact ? 8 : 40
+                    // Alto que le queda al tablero: el de la ventana menos lo MEDIDO alrededor. Antes
+                    // era una reserva fija (300) que se quedaba corta: en pantallas bajas (exterior
+                    // del iPhone Duo) el contenido medía algo más que la pantalla y se desplazaba
+                    // aunque todo estuviera a la vista. En un iPhone normal el límite no muerde.
+                    // (El punto de menos absorbe el redondeo a píxeles: si el contenido midiera una
+                    // fracción más que la ventana, volvería el rebote.)
+                    let boardRoom = geo.size.height - portraitAboveHeight - portraitActionsHeight
+                        - boardTop - boardBottom - bottomMargin - 1
                     ScrollView {
-                        // Everything shares the board's width so the column
-                        // reads as one object instead of a wide bar sitting on
-                        // top of a narrow grid.
-                        let column = min(geo.size.width - 32, maxBoardWidth)
                         VStack(spacing: 0) {
-                            scoreBar
-                            if horizontalSizeClass == .compact { compactFoundList }
-                            inputBar
-                            // Alto: en pantallas bajas (exterior del iPhone Duo) las fichas
-                            // encogen hasta 46 pt para que Enviar/Borrar se vean sin desplazar.
-                            // En un iPhone normal el límite no muerde (sobra alto).
-                            board(maxWidth: column, maxHeight: geo.size.height - Self.portraitReserve)
-                                .padding(.top, horizontalSizeClass == .compact ? 14 : 0)
-                                .padding(.bottom, 14)
+                            VStack(spacing: 0) {
+                                scoreBar(tight: tight)
+                                if compact { compactFoundList }
+                                inputBar(tight: tight)
+                            }
+                            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { portraitAboveHeight = $0 }
+                            board(maxWidth: column, maxHeight: boardRoom)
+                                .padding(.top, boardTop)
+                                .padding(.bottom, boardBottom)
                             actions
-                            if horizontalSizeClass != .compact { foundList }
+                                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { portraitActionsHeight = $0 }
+                            if !compact { foundList }
                         }
                         .frame(maxWidth: column)
                         .frame(maxWidth: .infinity)
-                        .padding(.horizontal, 16).padding(.bottom, 40)
+                        .padding(.horizontal, 16).padding(.bottom, bottomMargin)
+                        #if DEBUG
+                        // NR_TROLAYOUT=1: imprime alto de ventana y de contenido (¿cabe sin desplazar?).
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { content in
+                            if ProcessInfo.processInfo.environment["NR_TROLAYOUT"] != nil {
+                                print("TROLAYOUT ventana=\(geo.size) contenido=\(content) encima=\(portraitAboveHeight) botones=\(portraitActionsHeight) compacto=\(compact)")
+                            }
+                        }
+                        #endif
                     }
+                    // Si todo cabe no hay nada que desplazar: ni siquiera el rebote.
+                    .scrollBounceBehavior(.basedOnSize)
                 }
             }
         }
@@ -195,7 +238,8 @@ struct QuartilesGame: View {
         }
     }
 
-    private var scoreBar: some View {
+    /// `tight`: pantalla baja (exterior del iPhone Duo): menos aire arriba y abajo.
+    private func scoreBar(tight: Bool = false) -> some View {
         HStack(alignment: .firstTextBaseline) {
             stat(AppLanguage.text("PUNTOS", "POINTS"), "\(score)/\(puzzle.goalScore)")
             Spacer()
@@ -203,7 +247,7 @@ struct QuartilesGame: View {
             Spacer()
             stat(AppLanguage.text("JOYAS", "GEMS"), "\(quartilesFound)/5", trailing: true)
         }
-        .padding(.vertical, 14)
+        .padding(.vertical, tight ? 6 : 14)
     }
 
     private func stat(_ label: String, _ value: String, trailing: Bool = false) -> some View {
@@ -218,7 +262,8 @@ struct QuartilesGame: View {
         }
     }
 
-    private var inputBar: some View {
+    /// `tight`: pantalla baja: el campo baja de 56 a 40 pt (las fichas elegidas miden 38).
+    private func inputBar(tight: Bool = false) -> some View {
         HStack(spacing: 6) {
             if selection.isEmpty {
                 Text(AppLanguage.text("Toca las fichas", "Tap the tiles"))
@@ -236,7 +281,7 @@ struct QuartilesGame: View {
                 }
             }
         }
-        .frame(maxWidth: .infinity, minHeight: 56)
+        .frame(maxWidth: .infinity, minHeight: tight ? 40 : 56)
         .padding(10)
         // The whole field answers the submit: it washes green or red and the
         // border lights up, then fades. A toast alone was too easy to miss
@@ -330,7 +375,7 @@ struct QuartilesGame: View {
         // Height the tiles would like, and the height that actually fits.
         let preferred = max(tileWidth * 0.78, 46)
         let fitting = maxHeight.map { ($0 - spacing * (rows - 1)) / rows } ?? preferred
-        let tileHeight = min(preferred, max(fitting, 46))
+        let tileHeight = min(preferred, max(fitting, Self.minTileHeight))
 
         return LazyVGrid(columns: cols, spacing: spacing) {
             ForEach(tileOrder, id: \.self) { i in
@@ -475,6 +520,23 @@ struct QuartilesGame: View {
                     }
                 }
             }
+            // Borde fundido solo del lado donde quedan palabras ocultas (antes se cortaban en seco).
+            .onScrollGeometryChange(for: StripHidden.self) { g in
+                StripHidden(leading: g.contentOffset.x > 1,
+                            trailing: g.contentOffset.x + g.containerSize.width < g.contentSize.width - 1)
+            } action: { _, hidden in stripHidden = hidden }
+            .mask {
+                HStack(spacing: 0) {
+                    LinearGradient(colors: [stripHidden.leading ? .clear : .black, .black],
+                                   startPoint: .leading, endPoint: .trailing)
+                        .frame(width: 28)
+                    Color.black
+                    LinearGradient(colors: [.black, stripHidden.trailing ? .clear : .black],
+                                   startPoint: .leading, endPoint: .trailing)
+                        .frame(width: 28)
+                }
+            }
+            .animation(.easeOut(duration: 0.15), value: stripHidden)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.bottom, 12)

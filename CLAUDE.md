@@ -946,3 +946,40 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     comparar): reloj 10, 8, 15, 14, 16, 13 → 10, 8, 13, 10, 13, 11; iPhone 11, 12, 14, 15, 16, 10 → 10, 10, 9, 12, 11, 10.
   - `Tests/Squadron`: 3 comprobaciones nuevas de la curva (31). **Sin verificar:** jugado a mano; si el arranque en sí también
     le parece duro, eso es nivel 1 y no se ha tocado (`spawnT` inicial, `spawnScale` 0,7 en iPhone).
+- 2026-12-12 — **Trocitos: sin desplazamiento cuando todo cabe, y la tira de palabras ya no se corta en seco.** Josu, con el
+  Duo en la mano (pantalla exterior): «se muestra toda la pantalla, pero aun así te deja hacer scroll» y captura de la tira
+  de palabras cortada a ras del borde.
+  - **Causa MEDIDA** (gancho nuevo `NR_TROLAYOUT=1`, imprime `TROLAYOUT ventana=… contenido=…`): en la exterior del Duo la
+    ventana útil es 382×562 pt y el contenido medía 630 (68 de más): desplazamiento REAL, no solo rebote. La reserva fija
+    `portraitReserve = 300` era a ojo y debajo de los botones había 58 pt de margen vacío. En el iPhone 18 Pro pasaba lo
+    mismo (738 en 724). Hipótesis descartada: «cabe y es solo el rebote del `ScrollView`».
+  - Arreglo (`QuartilesGame.swift`, rama vertical): el tablero recibe el alto que sobra de verdad, con lo de encima y la
+    fila de botones MEDIDOS (`onGeometryChange` → `portraitAboveHeight`/`portraitActionsHeight`); fuera `portraitReserve`.
+    Margen inferior 40 → 8 en compacto (en ancho sigue 40: debajo va la lista de encontradas). Con las fichas en su mínimo
+    aún faltaban 36 pt, así que en pantallas bajas (`tightBelowHeight` = 640, el umbral de Anygram y Decoder) el marcador
+    pierde aire (14 → 6), el campo de entrada baja de 56 a 40 y los márgenes del tablero de 14 a 10. Ficha mínima 46 → 44
+    (`minTileHeight`; no se llega). `.scrollBounceBehavior(.basedOnSize)` en vertical y en el panel apaisado: el
+    `ScrollView` se queda solo como red por si algo no cabe (ventana muy baja; lista de encontradas en iPad).
+  - Tira de palabras (`compactFoundList`): máscara con degradado de 28 pt SOLO en el lado donde quedan palabras ocultas
+    (`onScrollGeometryChange` → `stripHidden`).
+  - Medido después: Duo exterior 562 de 562 (fichas de 46,8 pt), iPhone 18 Pro 706 de 724 con el tablero igual que antes.
+    Verificado: build iOS, todos los tests (`Tests/Aliens` falló 1 de 4, intermitente como `Squadron`, motor sin tocar),
+    capturas en un `iPhone Duo` temporal (borrado) con 0, 8 y 41 palabras y en iPhone 18 Pro.
+    **Sin verificar:** arrastrar de verdad (simulador sin toque: «no se desplaza» sale de que contenido ≤ ventana, no de
+    probarlo con el dedo), el fundido del lado izquierdo al desplazar la tira, el Duo real, la pantalla interior, iPad e inglés.
+  - Pendiente, visto de paso y NO tocado: las palabras nuevas se añaden al final de la tira y quedan fuera de la vista.
+- **iPhone Duo: fuentes y reglas** (buscado el 2026-12-12 a petición de Josu; lo que sigue son notas, no trabajo hecho):
+  - Apple: developer.apple.com/iphone-duo · «Preparing your app for iPhone Duo» (documentation/technologyoverviews/…) ·
+    HIG «Designing for iPhone Duo» · Tech Talks 111461–111466 · foro, hilo 847644 («A Summary of the iPhone Duo Group Lab»).
+    Repos: `artemnovichkov/iPhone-Duo-by-Examples` (MIT; un fichero por API; el útil) y `BleepingSwift/prepare-app-for-iphone-duo`.
+    La skill `swiftui-expert-skill` trae `references/iphone-duo.md` con lo mismo resumido.
+  - Reglas que aplican aquí: decidir por clases de tamaño y espacio ofrecido, nunca por dispositivo ni orientación (exterior =
+    ancho compacto; interior = ancho y alto regulares y **no respeta el bloqueo de orientación**: puede salir apaisada). La zona
+    segura es asimétrica (con la barra vertical, ~84 pt detrás y 0 delante): no suponer márgenes iguales. Una pantalla visual
+    que no se desplaza y ocupa todo es un patrón que el HIG da por bueno. Elementos de barra con título Y símbolo (los de
+    solo texto no pasan a la barra vertical). Juegos: cambiar de proporción antes que franjas negras y jugables en toda pose.
+    `ArrangementView` (.split) para dos zonas hermanas (tablero + panel) con el corte sobre el pliegue;
+    `GeometryProxy.reservedRegions(kind: .division)` para lienzos propios; `onHingeChange` solo para efectos, no para maquetar.
+    Todo eso es iOS 27.1 (`#available`). La exterior no tiene regiones reservadas.
+  - Para probar poses, Apple remite a **Device Hub** de Xcode 27.1 (cerrado, abierto, a medio plegar); no se ha probado aquí
+    (el Mac no tiene Simulator.app). Sigue sin verificarse NADA de la pantalla interior en ningún juego.
