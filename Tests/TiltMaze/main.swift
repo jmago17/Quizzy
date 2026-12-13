@@ -70,6 +70,7 @@ func play(_ level: TiltMazeLevel, limit: CGFloat = 180, sloppy: Bool = false) ->
             var t: CGFloat = 0
             while case .falling = ball.state, t < 2 { _ = ball.step(dt: 1.0 / 60, tilt: .zero, level: l); t += 1.0 / 60 }
             check(e == .fell && ball.falls == 1 && ball.pos == TiltMazeLevel.center(l.start), "caer en un agujero devuelve a la entrada")
+            check(l.checkpoints.isEmpty, "sin banderas")
             if let k = l.checkpoints.first {
                 var b2 = TiltBall(level: l); b2.pos = TiltMazeLevel.center(l.route[k])
                 let e2 = b2.step(dt: 1.0 / 60, tilt: .zero, level: l)

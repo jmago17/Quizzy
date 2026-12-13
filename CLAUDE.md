@@ -1084,3 +1084,35 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     exterior (sale la barra de definición y el tablero encoge un poco en ese momento); inglés; VoiceOver; Escuadrón
     apaisado jugado a mano (dificultad con el campo ancho y, en iPhone tumbado, con solo 221 de alto) y el pliegue, que
     en la interior girada cruza el campo.
+- 2026-12-13 — **Sopa con letra más grande; Laberinto de bola más rápido y sin banderas; Goteras llega al iPhone con
+  ilustraciones de Codex.** Pedidos de Josu: «Sopa de letras: la fuente es muy pequeña», «en Laberinto, el de la bola, que
+  vaya más rápido la bola, y sin checkpoints» y «trae el oil panic al móvil; rehazlo con más gráficos o mejor pídeselos a
+  ChatGPT o a Codex».
+  - **Sopa** (`WordSearchGame.swift`): letra de la rejilla del 45 % al 58 % de la casilla, en negrita redondeada (mín. 13);
+    palabras de la lista 14 → 16 pt. Las casillas están pegadas (1 pt): más grande y se tocarían.
+  - **Laberinto de bola** (`TiltMazeModel.swift`): `accel` 24 → 36 y `maxSpeed` 7 → 10,5 (×1,5; rozamiento igual). Sin
+    banderas: `checkpoints` vacío, al caer se vuelve a la ENTRADA. Los agujeros siguen evitando donde iban las banderas
+    (`formerFlags`) para que los tableros no cambien. Textos de reglas y ayuda actualizados. `Tests/TiltMaze` (300
+    tableros resueltos por el piloto también a la velocidad nueva; comprobación nueva «sin banderas»).
+  - **Goteras en iPhone/iPad** (`Quizzy/Games/LeaksGame.swift`, tercera tarjeta de Arcade, `PhoneArcade.leaks`; récord
+    `arcade.leaks.best`; sin tabla de Game Center, como Marcianitos de iPhone). Motor `LeakWorld` compartido con el reloj
+    (`project.yml`), con opciones nuevas cuyos valores por defecto son los del reloj: `pipeY`, `floorInset`,
+    `barrelInset`, `columns`, `speedScale`, `bucketRise`; el estado (gotas, charcos, chispas, cubo, vidas…) pasa a
+    `private(set)` para que el iPhone lo pinte. Campo de 200 lógicos de ancho (hasta 420 en apaisado, como Escuadrón).
+    El fontanero va hacia el dedo (700 lógicos/s como mucho); dedo al borde = bidón. La caída se acelera en proporción a
+    su largo (`speedScale` = caída / 127, la del reloj) para que el tiempo de reacción sea el mismo. Fontanero de ~118
+    lógicos (el que da a la boca del cubo 30 de ancho), con tope del 42 % del alto en campos bajos (iPhone tumbado: si no,
+    el cubo tocaba la tubería). Se balancea al andar y sale empapado 0,9 s tras un fallo. El reloj no cambia.
+  - **Ilustraciones** (`Assets.xcassets/Leaks/leaks-*`, 812 KB): fondo de sótano, fontanero, fontanero empapado, barril,
+    gota, charco y junta, generadas por Codex (`codex exec` con su herramienta de imágenes; encargo en
+    `Tools/leaks-art/BRIEF.md`: personaje propio, nada de Game & Watch ni Mario). Ojo, para repetirlo: Codex guarda lo que
+    genera en `~/.codex/generated_images/<sesión>/` y luego lo copia; las entregó sobre magenta aunque el PNG «tenga
+    alfa». Se quitó el fondo con `Tools/leaks-art/key.swift` (`swiftc -O key.swift -o key`; `key <in> <out> <lado máx>`:
+    quita el magenta con borde suave, limpia el tinte, recorta y reduce). Medidas usadas en `LeaksArt`: boca del cubo al
+    4,5 % del alto y 71 % del ancho del fontanero; suelo del fondo al 83,6 % (se pidió 86 %).
+  - Verificado: build iOS con el reloj; las 13 suites (`Leaks` 16/16: el reloj sigue igual); capturas en un `iPhone Duo`
+    temporal (borrado) de la Sopa (exterior antes/después, 402×785, 669×951) y de Goteras con piloto (exterior, 402×785,
+    951×669, 874×402); Goteras a 61 dibujados/s. **Sin verificar:** nada jugado con el dedo (arrastre, si 700/s es buena
+    velocidad, si la dificultad con el dedo es la buena: con el dedo es más fácil que con la Corona); la tarjeta de
+    Goteras en la portada (bajo el pliegue, sin captura); el laberinto de bola más rápido con el sensor real (puede
+    resultar demasiado vivo: se toca en `TiltBall.accel`/`maxSpeed`); iPad real; inglés.

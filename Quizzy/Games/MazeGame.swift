@@ -160,10 +160,10 @@ struct MazeGame: View {
     private var ballHelp: String { AppLanguage.text("Inclina para llevar la bola al agujero dorado.", "Tilt to roll the ball into the golden hole.") }
     private var ballHelp2: String {
         input.available
-            ? AppLanguage.text("Si cae en un agujero, vuelve a la última bandera. También puedes arrastrar sobre el tablero.",
-                               "Fall in a hole and you go back to the last flag. You can also drag on the board.")
-            : AppLanguage.text("Arrastra sobre el tablero para inclinarlo. Si cae en un agujero, vuelve a la última bandera.",
-                               "Drag on the board to tilt it. Fall in a hole and you go back to the last flag.")
+            ? AppLanguage.text("Si cae en un agujero, vuelve a la entrada. También puedes arrastrar sobre el tablero.",
+                               "Fall in a hole and you go back to the start. You can also drag on the board.")
+            : AppLanguage.text("Arrastra sobre el tablero para inclinarlo. Si cae en un agujero, vuelve a la entrada.",
+                               "Drag on the board to tilt it. Fall in a hole and you go back to the start.")
     }
 
     private func ballHint() {

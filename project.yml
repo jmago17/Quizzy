@@ -28,6 +28,8 @@ targets:
       - path: QuizzyWatch/WatchPlanesView.swift
       # Marcianitos en el iPhone (`AliensGame.swift`): el motor del reloj, con opciones. Desde 2026-12-06.
       - path: QuizzyWatch/WatchAliensView.swift
+      # Goteras en el iPhone (`LeaksGame.swift`): el motor del reloj, con ilustraciones. Desde 2026-12-13.
+      - path: QuizzyWatch/WatchLeaksView.swift
     # Game Center (2026-12-02, versión 1.1).
     entitlements:
       path: Quizzy/Quizzy.entitlements

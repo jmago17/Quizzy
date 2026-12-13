@@ -219,7 +219,9 @@ struct WordSearchGame: View {
         let picked = path.contains(cell)
         let locked = lockedCells.contains(cell)
         return Text(puzzle.grid[r][c])
-            .font(.system(size: max(11, size * 0.45), weight: .semibold))
+            // 2026-12-13 (Josu: «la fuente es muy pequeña»): 45 % → 58 % de la casilla y en negrita.
+            // Las casillas van pegadas (1 pt): más no cabe sin que las letras se toquen.
+            .font(.system(size: max(13, size * 0.58), weight: .bold, design: .rounded))
             .frame(width: size, height: size)
             .background { WordSearchCellFace(picked: picked, locked: locked) }
             .foregroundStyle(picked ? .white : .primary)
@@ -278,11 +280,11 @@ struct WordSearchGame: View {
                 let definable = done && PZDictionary.hasDefinition(for: w.word)
                 HStack(spacing: 4) {
                     Text(w.word.lowercased())
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.system(size: 16, weight: .semibold))
                         .strikethrough(done)
                     if definable {
                         Image(systemName: "character.book.closed")
-                            .font(.system(size: 9, weight: .semibold))
+                            .font(.system(size: 11, weight: .semibold))
                     }
                 }
                 .opacity(done ? 0.42 : 1)

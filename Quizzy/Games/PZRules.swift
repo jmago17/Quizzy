@@ -27,7 +27,7 @@ extension PuzzleKind {
                     AppLanguage.text("Las palabras se cruzan: una letra acertada ayuda en la definición perpendicular.", "Words cross: a correct letter helps solve the perpendicular clue.")]
         case .maze:
             return [AppLanguage.text("Modo Bola: inclina el móvil (o arrastra sobre el tablero) para llevar la bola al agujero dorado.", "Ball mode: tilt the phone (or drag on the board) to roll the ball into the golden hole."),
-                    AppLanguage.text("Si la bola cae en un agujero, vuelve a la última bandera que hayas pasado. «Recalibrar» toma la postura actual como plana.", "If the ball falls in a hole it returns to the last flag you passed. Recalibrate sets the current position as level."),
+                    AppLanguage.text("Si la bola cae en un agujero, vuelve a la entrada. «Recalibrar» toma la postura actual como plana.", "If the ball falls in a hole it goes back to the start. Recalibrate sets the current position as level."),
                     AppLanguage.text("Modo Camino: usa el mando para moverte desde la flecha de entrada hasta la estrella de salida.", "Path mode: use the directional control to move from the entrance arrow to the exit star."),
                     AppLanguage.text("No puedes atravesar las paredes del laberinto.", "You cannot pass through maze walls."),
                     AppLanguage.text("Puedes retroceder sobre tu propio camino sin reiniciar.", "You can retrace your path without restarting."),

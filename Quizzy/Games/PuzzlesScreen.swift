@@ -102,6 +102,7 @@ struct PuzzlesScreen: View {
     @State private var sudokuNext: SudokuLevel = .medium
     @AppStorage(Squadron.bestKey, store: PuzzleProgress.shared.defaults) private var squadronBest = 0
     @AppStorage(PhoneAliens.bestKey, store: PuzzleProgress.shared.defaults) private var aliensBest = 0
+    @AppStorage(PhoneLeaks.bestKey, store: PuzzleProgress.shared.defaults) private var leaksBest = 0
 
     private var offered: [PuzzleKind] { PuzzleKind.offered(in: AppLanguage.current) }
     private var featured: PuzzleKind { progress.firstPending ?? offered.first ?? .wordsearch }
@@ -184,6 +185,7 @@ struct PuzzlesScreen: View {
             switch arcadeGame {
             case .planes: SquadronGame()
             case .aliens: AliensGame()
+            case .leaks: LeaksGame()
             }
         }
         .navigationTitle(AppLanguage.text("Juegos", "Games"))
@@ -245,6 +247,7 @@ struct PuzzlesScreen: View {
             }
             if ProcessInfo.processInfo.environment["NR_GAME"] == "planes" { arcadeOpen = true; arcadeGame = .planes }
             if ProcessInfo.processInfo.environment["NR_GAME"] == "aliens" { arcadeOpen = true; arcadeGame = .aliens }
+            if ProcessInfo.processInfo.environment["NR_GAME"] == "leaks" { arcadeOpen = true; arcadeGame = .leaks }
             // NR_SUDOKU_LEVEL=easy|medium|hard|quick (con NR_GAME=sudoku): abre uno de ese nivel en vez del diario.
             if let raw = ProcessInfo.processInfo.environment["NR_SUDOKU_LEVEL"], let level = SudokuLevel(rawValue: raw) {
                 route = .s(SudokuPuzzle.make(seed: 20261206, level: level))
@@ -390,7 +393,7 @@ struct PuzzlesScreen: View {
     private func arcadeSubtitle(_ game: PhoneArcade) -> String {
         if arcadeLocked(game) { return AppLanguage.text("Con Kuizzy completo", "With Kuizzy Complete") }
         if !pass.unlocked { return AppLanguage.text("Gratis hoy", "Free today") }
-        let best = game == .planes ? squadronBest : aliensBest
+        let best = switch game { case .planes: squadronBest; case .aliens: aliensBest; case .leaks: leaksBest }
         return best > 0 ? AppLanguage.text("Récord: \(best)", "Best: \(best)") : game.blurb
     }
 
@@ -960,11 +963,19 @@ struct PZArcadeCard: View {
 
 /// Arcades del iPhone (no son `PuzzleKind`). El orden fija cuál es el gratis cada día.
 enum PhoneArcade: String, CaseIterable, Hashable {
-    case planes, aliens
-    var title: String { self == .planes ? Squadron.title : PhoneAliens.title }
-    var color: Color { self == .planes ? Squadron.color : PhoneAliens.color }
-    var symbol: String { self == .planes ? "airplane" : "sparkles" }
-    var blurb: String { self == .planes ? Squadron.blurb : PhoneAliens.blurb }
+    case planes, aliens, leaks
+    var title: String {
+        switch self { case .planes: Squadron.title; case .aliens: PhoneAliens.title; case .leaks: PhoneLeaks.title }
+    }
+    var color: Color {
+        switch self { case .planes: Squadron.color; case .aliens: PhoneAliens.color; case .leaks: PhoneLeaks.color }
+    }
+    var symbol: String {
+        switch self { case .planes: "airplane"; case .aliens: "sparkles"; case .leaks: "drop.fill" }
+    }
+    var blurb: String {
+        switch self { case .planes: Squadron.blurb; case .aliens: PhoneAliens.blurb; case .leaks: PhoneLeaks.blurb }
+    }
 }
 
 struct PZGameCard: View {

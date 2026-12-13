@@ -9,7 +9,9 @@
 //    de la casilla de salida.
 //  · Agujeros en la ruta: pegados a un lado en los tramos rectos (hay que ir arrimado a la otra pared) y en la
 //    esquina exterior de las curvas (se cae quien se pasa). Callejones sin salida: agujero en el centro.
-//  · Dos banderas en la ruta: al caer, vuelves a la última que hayas pasado.
+//  · Sin banderas desde el 2026-12-13 (Josu: «más rápido y sin checkpoints»): al caer se vuelve a la entrada.
+//    El código de banderas sigue (lista vacía); los agujeros se colocan igual que con ellas para no cambiar
+//    los tableros.
 //
 
 import Foundation
@@ -51,9 +53,11 @@ struct TiltMazeLevel: Sendable {
         let route = Self.route(walls: walls, cols: cols, rows: rows, from: start, to: goal)
         var rng = SeededGenerator(seed: seed &* 0x2545_F491_4F6C_DD1D &+ 77)
 
-        // Banderas a un tercio y dos tercios de la ruta.
+        // Sin banderas (2026-12-13). Donde iban (a un tercio y dos tercios de la ruta) sigue sin haber
+        // agujeros: así los tableros no cambian.
         let n = route.count
-        let checkpoints = n >= 9 ? [n / 3, (2 * n) / 3] : []
+        let checkpoints: [Int] = []
+        let formerFlags = n >= 9 ? [n / 3, (2 * n) / 3] : []
         let onRoute = Set(route)
 
         var holes: [Hole] = []
@@ -62,7 +66,7 @@ struct TiltMazeLevel: Sendable {
         var lastHole = -10
         let budget = min(10, max(3, n / 3))
         var placed = 0
-        for i in 2..<max(2, n - 2) where placed < budget && i - lastHole >= 2 && !checkpoints.contains(i) {
+        for i in 2..<max(2, n - 2) where placed < budget && i - lastHole >= 2 && !formerFlags.contains(i) {
             guard rng.int(100) < 62 else { continue }
             let c = Self.center(route[i])
             let din = CGPoint(x: CGFloat(route[i].col - route[i - 1].col), y: CGFloat(route[i].row - route[i - 1].row))
@@ -150,7 +154,8 @@ struct TiltBall {
     enum State: Equatable { case rolling, falling(t: CGFloat, into: CGPoint), won }
 
     /// Aceleración por g de inclinación (casillas/s²), rozamiento (1/s), tope de velocidad y rebote.
-    static let accel: CGFloat = 24, friction: CGFloat = 1.4, maxSpeed: CGFloat = 7, bounce: CGFloat = 0.3
+    /// 2026-12-13: ×1,5 (antes 24 y 7). Josu: «que vaya más rápido la bola».
+    static let accel: CGFloat = 36, friction: CGFloat = 1.4, maxSpeed: CGFloat = 10.5, bounce: CGFloat = 0.3
     static let maxTilt: CGFloat = 0.5
     static let fallTime: CGFloat = 0.55
 
