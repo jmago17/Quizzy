@@ -13,6 +13,7 @@
 //     teletransportarse. Los bidones quedan en los bordes: llevar el dedo al borde = vaciar.
 //   · La caída de las gotas es más larga que en el reloj y se acelera en proporción
 //     (`LeakWorld.speedScale`) para que el tiempo de reacción sea el mismo.
+//  Récord en Game Center: `kuizzy.arcade.leaks.phone` (el del reloj es `kuizzy.arcade.leaks`).
 //  Misma estructura que `SquadronGame.swift` (botones de cristal, pausa automática al salir de la app).
 //  OJO: el cierre del `Canvas` captura la fecha del fotograma (ver nota de `WatchArcade.swift`).
 //
@@ -98,6 +99,9 @@ struct LeaksGame: View {
     #if DEBUG
     /// NR_DEMO=1: arranca sola con el piloto automático (capturas y medida de dibujados/s).
     private let demo = ProcessInfo.processInfo.environment["NR_DEMO"] == "1"
+    /// NR_DEMO_FOR=n (con NR_DEMO=1): el piloto suelta el mando a los n s y la partida acaba con puntos
+    /// (para comprobar el envío a Game Center: con 0 puntos no se envía nada).
+    private let demoFor = ProcessInfo.processInfo.environment["NR_DEMO_FOR"].flatMap(Double.init).map { CGFloat($0) }
     #endif
 
     /// Del dedo a la entrada del motor: el fontanero se coloca bajo el dedo.
@@ -419,7 +423,7 @@ struct LeaksGame: View {
         let dt = CGFloat(min(1.0 / 20, max(0, now.timeIntervalSince(last))))
         let before = control.x
         #if DEBUG
-        if demo {
+        if demo, demoFor.map({ world.time < $0 }) ?? true {
             let want = world.autopilot()
             control.x = min(1, max(0, control.x + max(-3 * dt, min(3 * dt, want - control.x))))
         }
@@ -439,6 +443,7 @@ struct LeaksGame: View {
             score = world.score
             record = score > best
             if record { best = score; PZHaptics.success() } else { PZHaptics.error() }
+            GameCenter.submit(score, board: GameCenterBoards.arcade(GameCenterBoards.phoneLeaks))
         }
         if world.score != score { score = world.score }
     }

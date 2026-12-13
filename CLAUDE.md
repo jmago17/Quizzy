@@ -1116,3 +1116,12 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     velocidad, si la dificultad con el dedo es la buena: con el dedo es más fácil que con la Corona); la tarjeta de
     Goteras en la portada (bajo el pliegue, sin captura); el laberinto de bola más rápido con el sensor real (puede
     resultar demasiado vivo: se toca en `TiltBall.accel`/`maxSpeed`); iPad real; inglés.
+- 2026-12-13 (2) — **Game Center: tabla de Goteras del iPhone.** Pedido de Josu. Creada por API: `kuizzy.arcade.leaks.phone`
+  (ASC `e7a345ff-3d4b-4555-9c7e-1cf334239bd5`; entero, mayor es mejor, mejor puntuación; «Goteras (iPhone) · récord» /
+  «Leaks (iPhone) · best»), aparte de la del reloj (`kuizzy.arcade.leaks`, «Goteras · récord»), como Escuadrón.
+  `GameCenterBoards.phoneLeaks`; `LeaksGame` la envía al perder. `Tests/GamesLanguage` cuenta 28. Gancho DEBUG nuevo
+  `NR_DEMO_FOR=n` (con `NR_DEMO=1`): el piloto suelta el mando a los n s y la partida acaba con puntos (con 0 no se envía).
+  - Verificado: build, `GamesLanguage`, y en iPhone 18 Pro (simulador) `GCSUBMIT kuizzy.arcade.leaks.phone 13` al perder.
+  - **Falta:** la tabla no sale hasta que vaya en un envío a revisión de la App Store junto con una versión (como las 27 de
+    la 1.1: `asc review items-add` con `gameCenterLeaderboardVersions`). Sin verificar con cuenta real. Marcianitos del
+    iPhone sigue sin tabla.

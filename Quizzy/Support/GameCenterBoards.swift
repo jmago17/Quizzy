@@ -12,7 +12,8 @@
 //    (la palabra de Palabro no es la misma en español que en inglés); Laberinto es igual en los dos.
 //    Flechazo: niveles superados en la partida del día, de mayor a menor.
 //    Fuera: los dos misterios (se repiten el mismo día y el tiempo no compara) y el reloj (sus tableros son otros).
-//  - Arcades: récord de siempre, de mayor a menor. Los del reloj por su id; Escuadrón del iPhone aparte.
+//  - Arcades: récord de siempre, de mayor a menor. Los del reloj por su id; Escuadrón y Goteras del iPhone aparte
+//    (Goteras del iPhone desde 2026-12-13; Marcianitos del iPhone no tiene).
 //
 
 import Foundation
@@ -26,6 +27,7 @@ enum GameCenterBoards {
     /// Arcades del reloj (ids de `WatchArcade`/`ArcadeInfo`) y el Escuadrón del iPhone.
     static let watchArcades = ["jump", "aliens", "planes", "bubbles", "leaks", "ink", "safe", "drift", "turret"]
     static let phoneSquadron = "squadron.phone"
+    static let phoneLeaks = "leaks.phone"
 
     /// Clasificación diaria del juego, o `nil` si no tiene.
     static func daily(_ kind: PuzzleKind, language: PuzzleLanguage) -> String? {
@@ -49,7 +51,7 @@ enum GameCenterBoards {
                 if let id = daily(kind, language: language), !ids.contains(id) { ids.append(id) }
             }
         }
-        return ids + (watchArcades + [phoneSquadron]).map(arcade)
+        return ids + (watchArcades + [phoneSquadron, phoneLeaks]).map(arcade)
     }
 }
 #endif

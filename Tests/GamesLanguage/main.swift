@@ -236,7 +236,8 @@ struct GamesLanguageChecks {
         precondition(progress.dailyBoard(puzzleID: enID, kind: kind) == "kuizzy.daily.wordsearch.en")
         precondition(progress.dailyBoard(puzzleID: "w-gen-12345", kind: kind) == nil)
         let boards = GameCenterBoards.all
-        precondition(boards.count == 27 && Set(boards).count == 27, "\(boards.count) clasificaciones")
+        precondition(boards.count == 28 && Set(boards).count == 28, "\(boards.count) clasificaciones")
+        precondition(boards.contains("kuizzy.arcade.leaks.phone"))
         precondition(GameCenterBoards.daily(.quartiles, language: .english) == nil)
         precondition(GameCenterBoards.daily(.murdle, language: .spanish) == nil && GameCenterBoards.daily(.murdoku, language: .english) == nil)
         precondition(GameCenterBoards.daily(.maze, language: .english) == GameCenterBoards.daily(.maze, language: .spanish))
