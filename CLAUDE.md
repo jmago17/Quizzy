@@ -1125,3 +1125,10 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   - **Falta:** la tabla no sale hasta que vaya en un envío a revisión de la App Store junto con una versión (como las 27 de
     la 1.1: `asc review items-add` con `gameCenterLeaderboardVersions`). Sin verificar con cuenta real. Marcianitos del
     iPhone sigue sin tabla.
+- 2026-12-13 (3) — **Game Center: tabla de Marcianitos del iPhone; título más grande en la exterior del Duo.** Pedidos de Josu.
+  - Tabla `kuizzy.arcade.aliens.phone` (ASC `6a66f785-de87-4725-9472-6e2b7e618bdf`; «Marcianitos (iPhone) · récord» /
+    «Martians (iPhone) · best»), aparte de la del reloj. `GameCenterBoards.phoneAliens`; `AliensGame` la envía al perder.
+    Ya son 29 (`Tests/GamesLanguage`). Verificado en simulador con el piloto: `GCSUBMIT kuizzy.arcade.aliens.phone 1665`.
+    **Falta lo mismo que en Goteras:** sale con el próximo envío de una versión a revisión.
+  - Rótulo de la columna (`pzGameTitle`): 17 pt seminegrita → 22 pt negrita. Visto en captura en la exterior (Sopa,
+    Sabueso con «La noche de Asuán», Autodefinido, Laberinto, Decoder): cabe entero bajo los botones.

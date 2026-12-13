@@ -593,8 +593,9 @@ private struct PZAxisAwareGameTitle: ViewModifier {
                     // cristal: es un rótulo, no un botón.
                     ToolbarItem(placement: .bottomBar) {
                         PZQuarterTurn {
+                            // 2026-12-13 (Josu: «aumenta el tamaño del título»): 17 → 22 pt, negrita.
                             Text(title)
-                                .font(.system(size: 17, weight: .semibold))
+                                .font(.system(size: 22, weight: .bold))
                                 .foregroundStyle(PZColor.ink)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.75)
