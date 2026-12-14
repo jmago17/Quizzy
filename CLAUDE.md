@@ -1150,3 +1150,16 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     de un Duo temporal (borrado): caben los tres botones. Sin verificar: que abra las clasificaciones (en el simulador no
     hay sesión de Game Center), el Duo real y VoiceOver.
 - 2026-12-14 (3) — Workflow «Build» de GitHub Actions desactivado (ver «Identidad en App Store Connect»).
+- 2026-12-14 (4) — **TestFlight público y versión 1.2 ENVIADA a revisión** (20:11 UTC, envío `f21fade1-04e3-4654-af03-2a58b60c92cd`,
+  `WAITING_FOR_REVIEW`). Pedido de Josu («lanza también el público. Y al app store»).
+  - «External TestFlight Build» con `main` en `1c0b923` → **build 134** (VALID), añadido a «Internal» y «Público» con
+    `--submit`: interno y externo `IN_BETA_TESTING` al momento. Etiqueta **`v1.2`** en `1c0b923`. (El 133 es el interno.)
+  - Versión 1.2 (`e17edbf4-a00c-4857-99d7-01ae9d1572b0`) creada con `asc versions create --copy-metadata-from 1.1.1
+    --exclude-fields whatsNew` (descripción, palabras clave, URLs y texto promocional copiados; las capturas se heredan
+    solas), publicación automática (`AFTER_APPROVAL`). «Novedades» nuevas en es-ES, es-MX y en-US.
+  - El envío lleva la versión y las 2 tablas nuevas (versiones de tabla `a74e1795…` Goteras iPhone y `04dddebd…`
+    Marcianitos iPhone; los ids salen de `GET /v2/gameCenterLeaderboards/{id}/versions`, `asc` no tiene ese comando).
+  - Notas de revisión reescritas: trofeo de la portada (ya no «Ajustes → Clasificaciones»), sensor del laberinto de bola,
+    y la compra se llama «Kuizzy Complete» (antes decían «Kuizzy Full»).
+  - **Pendiente/sin tocar:** la descripción de la tienda sigue diciendo «Doce pasatiempos» y no nombra Sudoku ni el
+    laberinto de bola. Sudoku no tiene tabla de Game Center (no está en `timedDaily`).
