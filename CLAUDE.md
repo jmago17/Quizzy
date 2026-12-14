@@ -31,6 +31,9 @@ Regenerar solo al añadir/quitar ficheros o cambiar `project.yml`.
   testers externos. Para eso está "External TestFlight Build" (`e1b67099-d55d-4598-9dc6-ce1673bd750e`, copia con
   `buildDistributionAudience: APP_STORE_ELIGIBLE`, solo manual, creada por API el 2026-11-24). Xcode Cloud pone su propio número de build;
   subir solo desde ahí (si se sube a mano un número mayor, ajustar el "next build number" del producto).
+- **GitHub Actions** (`.github/workflows/build.yml`, workflow "Build"): DESACTIVADO el 2026-12-14 (`gh workflow disable Build`)
+  por cuota de minutos. Fallaba en cada push desde el 2026-12-09 (runner con Xcode 26.6 / SDK iOS 26.5). No es señal de
+  nada: la comprobación real es el build local y Xcode Cloud. Reactivar con `gh workflow enable Build` si hace falta.
 - TestFlight: grupo interno "Internal" con dos testers (correos fuera del repo).
 - **Regla desde 2026-11-27 (Josu):** tras cada cambio con build y tests en verde, ya en `main`, lanzar "Internal TestFlight Build"
   sin preguntar. Si algo falla, no se lanza y se dice qué falló. El externo («Público») sigue siendo solo cuando lo pida.
