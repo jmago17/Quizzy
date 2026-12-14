@@ -1142,3 +1142,11 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   fecha. Comprobado: el entorno da el eje aunque la barra esté oculta (si no, nunca se mostraría).
   - Verificado en captura: exterior (Duo temporal, borrado), 669×951 y 402×785 sin cambios. Sin verificar en el Duo real
     ni con VoiceOver.
+- 2026-12-14 (2) — **Clasificaciones en la portada, no en Ajustes.** Pedido de Josu («no escondida en ajustes»).
+  Botón trofeo (`leaderboardButton` en `PuzzlesScreen`) delante del engranaje: en la cápsula de `tabHeader` y, con el Duo
+  cerrado, como primer `ToolbarItem` de la columna. La sección «Game Center» de `QuizzySettingsView` desaparece; su
+  aviso «Inicia sesión en Game Center» se mueve a `PuzzlesScreen` y su pie (cambio a las 7:00) pasa a `accessibilityHint`.
+  - Verificado: build iOS, `Tests/FreeTier` y `Tests/GamesLanguage` en verde, capturas en iPhone 18 Pro y en la exterior
+    de un Duo temporal (borrado): caben los tres botones. Sin verificar: que abra las clasificaciones (en el simulador no
+    hay sesión de Game Center), el Duo real y VoiceOver.
+- 2026-12-14 (3) — Workflow «Build» de GitHub Actions desactivado (ver «Identidad en App Store Connect»).

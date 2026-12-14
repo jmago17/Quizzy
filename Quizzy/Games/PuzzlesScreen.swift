@@ -86,6 +86,8 @@ struct PuzzlesScreen: View {
     /// «Kuizzy completo» (2026-11-30): candados y pantalla de venta.
     @ObservedObject private var pass = KuizzyPass.shared
     @State private var paywall: PaywallRequest?
+    /// Clasificaciones sin Game Center disponible (2026-12-14: el trofeo pasa de Ajustes a la portada).
+    @State private var gameCenterOff = false
     @State private var generated: [PuzzleKind: AnyPuzzle] = [:]
     @State private var generating = Set<PuzzleKind>()
     /// "Jugar otro" pedido desde la hoja de resultado y aún generándose: se muestra un aviso
@@ -201,6 +203,7 @@ struct PuzzlesScreen: View {
         .toolbar(isTabRoot && !headerInColumn ? .hidden : .visible, for: .navigationBar)
         .toolbar {
             if headerInColumn {
+                ToolbarItem(placement: .topBarTrailing) { leaderboardButton.tint(PZColor.ink) }
                 ToolbarItem(placement: .topBarTrailing) {
                     if let headerAccessory { headerAccessory.tint(PZColor.ink) }
                 }
@@ -218,6 +221,11 @@ struct PuzzlesScreen: View {
         }
         .sheet(item: $completedResult) { PZResultSheet(result: $0) }
         .sheet(item: $paywall) { KuizzyPaywall(reason: $0.reason) }
+        .alert("Game Center", isPresented: $gameCenterOff) {
+            Button(AppLanguage.text("Aceptar", "OK"), role: .cancel) {}
+        } message: {
+            Text(AppLanguage.text("Inicia sesión en Game Center en la app Ajustes del iPhone.", "Sign in to Game Center in the iPhone Settings app."))
+        }
         .onReceive(NotificationCenter.default.publisher(for: .pzNewSameGame)) { note in
             guard let rawValue = note.object as? String,
                   let kind = PuzzleKind(rawValue: rawValue),
@@ -275,6 +283,18 @@ struct PuzzlesScreen: View {
     }
 
     // MARK: Header
+
+    /// Clasificaciones de Game Center: el tiempo del diario de cada juego y el récord de cada arcade.
+    private var leaderboardButton: some View {
+        Button { if !GameCenter.showLeaderboards() { gameCenterOff = true } } label: {
+            Image(systemName: "trophy")
+                .font(.body.weight(.semibold))
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel(AppLanguage.text("Clasificaciones", "Leaderboards"))
+        .accessibilityHint(AppLanguage.text("Las diarias cambian a las 7:00, hora de Madrid", "Daily leaderboards reset at 1:00 a.m. Eastern"))
+    }
 
     private var generateMenu: some View {
         Menu {
@@ -337,6 +357,7 @@ struct PuzzlesScreen: View {
             detail: streak > 0 ? AppLanguage.text("Racha · \(streak) día\(streak == 1 ? "" : "s")", "Streak · \(streak) day\(streak == 1 ? "" : "s")") : nil)
             .overlay(alignment: .topTrailing) {
                 HStack(spacing: 0) {
+                    leaderboardButton
                     if let headerAccessory { headerAccessory }
                     generateMenu
                 }
