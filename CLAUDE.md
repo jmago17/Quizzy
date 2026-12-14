@@ -1132,3 +1132,10 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     **Falta lo mismo que en Goteras:** sale con el próximo envío de una versión a revisión.
   - Rótulo de la columna (`pzGameTitle`): 17 pt seminegrita → 22 pt negrita. Visto en captura en la exterior (Sopa,
     Sabueso con «La noche de Asuán», Autodefinido, Laberinto, Decoder): cabe entero bajo los botones.
+- 2026-12-14 — **Portada: con el Duo cerrado, la cabecera va a la columna.** Pedido de Josu («mueve eso ahí», con captura).
+  `PuzzlesScreen` lee el eje de la barra (`PZBarAxisReader`); en la raíz de pestaña con barra vertical muestra la barra
+  (antes oculta) con ajustes y «+» arriba (`.topBarTrailing`, en blanco) y «Juegos» al pie (`pzGameTitle`), y quita
+  `tabHeader`: la lista sube ~110 pt. Se pierde el saludo («Buenos días») en ese modo; la racha sigue en la línea de la
+  fecha. Comprobado: el entorno da el eje aunque la barra esté oculta (si no, nunca se mostraría).
+  - Verificado en captura: exterior (Duo temporal, borrado), 669×951 y 402×785 sin cambios. Sin verificar en el Duo real
+    ni con VoiceOver.

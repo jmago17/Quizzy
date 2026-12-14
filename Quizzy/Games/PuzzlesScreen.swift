@@ -109,10 +109,17 @@ struct PuzzlesScreen: View {
     private var others: [PuzzleKind] { offered.filter { $0 != featured } }
 
     var body: some View {
+        PZBarAxisReader { screen(columnBar: $0) }
+    }
+
+    /// `columnBar`: barra del sistema en vertical (exterior del Duo). Desde 2026-12-14 (Josu: «mueve eso
+    /// ahí»), en la raíz de pestaña la cabecera (Juegos, ajustes y nuevos puzzles) pasa a la columna.
+    private func screen(columnBar: Bool) -> some View {
         let _ = languageSelection
-        ScrollView {
+        let headerInColumn = isTabRoot && columnBar
+        return ScrollView {
             LazyVStack(alignment: .leading, spacing: PZSpace.lg) {
-                if isTabRoot { tabHeader }
+                if isTabRoot && !headerInColumn { tabHeader }
                 progressHeader
                 if let topBar {
                     topBar
@@ -188,11 +195,17 @@ struct PuzzlesScreen: View {
             case .leaks: LeaksGame()
             }
         }
-        .navigationTitle(AppLanguage.text("Juegos", "Games"))
-        .navigationBarTitleDisplayMode(.inline)
+        .pzGameTitle(AppLanguage.text("Juegos", "Games"), onlyInColumn: false)
         // Raíz de pestaña (iPhone Tabs): sin barra; el encabezado serif sube a la zona segura.
-        .toolbar(isTabRoot ? .hidden : .visible, for: .navigationBar)
+        // Con la barra en vertical sí hay barra: es la columna, donde va la cabecera.
+        .toolbar(isTabRoot && !headerInColumn ? .hidden : .visible, for: .navigationBar)
         .toolbar {
+            if headerInColumn {
+                ToolbarItem(placement: .topBarTrailing) {
+                    if let headerAccessory { headerAccessory.tint(PZColor.ink) }
+                }
+                ToolbarItem(placement: .topBarTrailing) { generateMenu.tint(PZColor.ink) }
+            }
             ToolbarItem(placement: .topBarLeading) {
                 if let onExit {
                     Button(AppLanguage.text("Portada", "Home"), systemImage: "chevron.left", action: onExit)
