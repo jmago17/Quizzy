@@ -156,6 +156,18 @@ struct WatchAnygramView: View {
             return p.count == 2 ? GridCell(row: p[0], col: p[1]) : nil
         })
         finished = progress.isDone(puzzle.id)
+        // Partidas guardadas atascadas: palabras completadas solo con letras reveladas.
+        absorbCompletedWords()
+    }
+
+    /// Igual que en `AnygramGame`: las respuestas con todas sus casillas a la vista cuentan como encontradas.
+    private func absorbCompletedWords() {
+        guard !finished else { return }
+        let words = puzzle.wordsCompleted(shown: shown, found: found)
+        guard !words.isEmpty else { return }
+        withAnimation(.snappy) { found.formUnion(words) }
+        persistWords()
+        if found.count == puzzle.answers.count { finish() }
     }
 
     private func persistWords() {
@@ -169,6 +181,7 @@ struct WatchAnygramView: View {
         progress.setFill(puzzle.id, Dictionary(uniqueKeysWithValues: hinted.map {
             ("\($0.row),\($0.col)", String(boardCells[$0] ?? " "))
         }))
+        absorbCompletedWords()
         return true
     }
 
@@ -194,7 +207,7 @@ struct WatchAnygramView: View {
             withAnimation(.snappy) { _ = found.insert(word) }
             persistWords()
             WHaptics.success()
-            if found.count == puzzle.answers.count { finish() }
+            if found.count == puzzle.answers.count { finish() } else { absorbCompletedWords() }
             return
         }
         guard (english ? EnglishPuzzleLexicon.wordSet : PuzzleLexicon.wordSet).contains(word) else {

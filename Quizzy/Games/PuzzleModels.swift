@@ -488,6 +488,17 @@ struct AnygramPuzzle: Identifiable, Sendable, Hashable {
         return result
     }
 
+    /// Respuestas que aún no cuentan como encontradas pero ya tienen todas sus casillas a la vista
+    /// (letras reveladas, gratis o pagadas, más los cruces con palabras ya encontradas). Cuentan como
+    /// encontradas: antes la partida se quedaba sin terminar si la última palabra se completaba así.
+    func wordsCompleted(shown: Set<GridCell>, found: Set<String>) -> [String] {
+        var words: [String] = []
+        for entry in entries where !found.contains(entry.word) && !words.contains(entry.word) {
+            if entry.cells.allSatisfy(shown.contains) { words.append(entry.word) }
+        }
+        return words
+    }
+
     /// Tope de pasos de la búsqueda de tablero (por intento). Determinista: misma semilla →
     /// mismo puzzle. Sin tope, la búsqueda es exponencial: mediana 0,36 s pero p90 3 s y máx. 7 s
     /// (100 semillas, Mac, -O); "Jugar otro" sin precalculado se quedaba esperando eso.

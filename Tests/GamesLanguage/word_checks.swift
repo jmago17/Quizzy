@@ -49,6 +49,13 @@ func runWordLanguageChecks() {
         let a = AnygramPuzzle.generate(seed: seed, language: .english)!
         wheelVariants.insert(String(a.letters.sorted()))
         precondition(a.answers.count >= 8 && a.answers.count == a.entries.count)
+        // Regresión 2026-12-15: una palabra completada solo con letras reveladas cuenta como encontrada.
+        let last = a.entries[a.entries.count - 1]
+        let othersFound = Set(a.answers.filter { $0 != last.word })
+        precondition(a.wordsCompleted(shown: [], found: othersFound).isEmpty)
+        precondition(a.wordsCompleted(shown: Set(last.cells.dropLast()), found: othersFound).isEmpty)
+        precondition(a.wordsCompleted(shown: Set(last.cells), found: othersFound) == [last.word])
+        precondition(a.wordsCompleted(shown: Set(a.entries.flatMap(\.cells)), found: []).count == Set(a.answers).count)
         var cells: [GridCell: Character] = [:]
         for entry in a.entries {
             var counts = Dictionary(a.letters.map { ($0, 1) }, uniquingKeysWith: +)

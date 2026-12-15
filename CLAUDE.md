@@ -1163,3 +1163,15 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     y la compra se llama «Kuizzy Complete» (antes decían «Kuizzy Full»).
   - **Pendiente/sin tocar:** la descripción de la tienda sigue diciendo «Doce pasatiempos» y no nombra Sudoku ni el
     laberinto de bola. Sudoku no tiene tabla de Game Center (no está en `timedDaily`).
+- 2026-12-15 — **Anygram: una palabra completada con letras reveladas no contaba y la partida no acababa nunca.** Josu: «cuando
+  una palabra se forma entera a partir de letras extra, no te la da como completa». Causa (leída en el código): solo `submit()`
+  marcaba palabras encontradas; las letras gratis (cada 3 extras) y las pagadas solo pintaban casillas. Si la última palabra
+  quedaba entera así, ya no había casilla oculta (la bombilla «Revelar letra» se desactivaba) y deslizarla era la única salida.
+  - Arreglo: `AnygramPuzzle.wordsCompleted(shown:found:)` (en `PuzzleModels.swift`, compartido con el reloj) devuelve las
+    respuestas con todas sus casillas a la vista (reveladas + cruces). `absorbCompletedWords()` en `AnygramGame` y en
+    `WatchAnygramView` las da por encontradas y termina si eran las últimas; se llama tras revelar una letra (gratis o
+    pagada), tras encontrar o revelar una palabra (los cruces pueden completar otra) y al abrir la partida, para
+    desatascar las ya guardadas. No suma penalización ni avisa con toast: el tablero y el contador lo muestran.
+  - Test: 4 comprobaciones nuevas en `Tests/GamesLanguage/word_checks.swift` (modo `english`). Verificado: build iOS con el
+    reloj, `GamesLanguage` `all` y `spanish-anygram`. **Sin verificar:** jugándolo (ni simulador ni iPhone/reloj): que una
+    partida atascada se cierre sola al reabrirla y salga la hoja de resultado.

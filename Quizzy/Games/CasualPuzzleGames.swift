@@ -936,6 +936,8 @@ struct AnygramGame: View {
                 return GridCell(row: parts[0], col: parts[1])
             })
             claimHardwareKeyboardFocus()
+            // Partidas guardadas atascadas: palabras completadas solo con letras reveladas.
+            absorbCompletedWords()
             #if DEBUG
             // Ayuda de verificación: NR_AUTOWIN=1 termina la partida al abrirla para llegar a la hoja de resultado.
             if ProcessInfo.processInfo.environment["NR_AUTOWIN"] == "1", !AnygramAutoWin.used {
@@ -1119,7 +1121,19 @@ struct AnygramGame: View {
         progress.setFill(puzzle.id, Dictionary(uniqueKeysWithValues: hintedCells.map {
             ("\($0.row),\($0.col)", String(boardCells[$0] ?? " "))
         }))
+        absorbCompletedWords()
         return true
+    }
+
+    /// Da por encontradas las respuestas que ya tienen todas sus casillas a la vista (letras reveladas
+    /// y cruces) y termina si eran las últimas. Antes no se contaban y la partida no acababa nunca.
+    private func absorbCompletedWords() {
+        guard !finished else { return }
+        let words = puzzle.wordsCompleted(shown: revealedCells.union(hintedCells), found: found)
+        guard !words.isEmpty else { return }
+        withAnimation(PZAnim.reveal) { found.formUnion(words) }
+        persistWords()
+        if found.count == puzzle.answers.count { finish() }
     }
 
     private func revealLetter() {
@@ -1138,7 +1152,7 @@ struct AnygramGame: View {
         persistWords()
         toast = PZToast(text: AppLanguage.text("\(entry.word) revelada · +90 s", "\(entry.word) revealed · +90 s"), kind: .info)
         PZHaptics.warning()
-        if found.count == puzzle.answers.count { finish() }
+        if found.count == puzzle.answers.count { finish() } else { absorbCompletedWords() }
     }
 
     private func submit() {
@@ -1163,7 +1177,7 @@ struct AnygramGame: View {
             found.insert(candidate)
             persistWords()
             PZHaptics.success()
-            if found.count == puzzle.answers.count { finish() }
+            if found.count == puzzle.answers.count { finish() } else { absorbCompletedWords() }
             return
         }
 
