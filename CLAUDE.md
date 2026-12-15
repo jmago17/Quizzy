@@ -1175,3 +1175,8 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   - Test: 4 comprobaciones nuevas en `Tests/GamesLanguage/word_checks.swift` (modo `english`). Verificado: build iOS con el
     reloj, `GamesLanguage` `all` y `spanish-anygram`. **Sin verificar:** jugándolo (ni simulador ni iPhone/reloj): que una
     partida atascada se cierre sola al reabrirla y salga la hoja de resultado.
+- 2026-12-15 (2) — **Versión 1.2.1 ENVIADA a revisión** (22:21 UTC, envío `50884426-6b4b-441e-9d5b-ed1f50e13149`, `WAITING_FOR_REVIEW`).
+  Pedido de Josu (la 1.2 ya estaba en la tienda). Solo lleva el arreglo de Anygram de la entrada anterior. **Build 138**
+  («External TestFlight Build», `37e47a3`, VALID; NO añadido a los grupos de TestFlight). Etiqueta **`v1.2.1`**. Versión
+  `f56f4922-2bb4-4261-80b7-2eef66f249e5`, copiada de la 1.2 sin «Novedades» (nuevas en es-ES, es-MX y en-US),
+  publicación automática. Notas de revisión: línea nueva sobre la 1.2.1 delante de las de la 1.2.
