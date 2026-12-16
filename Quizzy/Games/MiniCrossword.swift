@@ -41,7 +41,7 @@ enum MiniCrosswordGenerator {
     /// through the week: quick grids on weekdays, the bigger ones at the
     /// weekend when there is more time to sit with them.
     static let shapesByWeekday: [[Shape]] = [
-        // 0 · Sunday — biggest
+        // 0 · Sunday — biggest (in Spanish, Sunday uses `bigShapes` instead)
         [.make(7, 7, [(0,3),(1,1),(1,3),(2,1),(3,2),(3,4),(4,5),(5,3),(5,5),(6,3)], 67),
          .make(7, 7, [(0,5),(1,3),(1,5),(3,1),(3,2),(3,4),(3,5),(5,1),(5,3),(6,1)], 67)],
         // 1 · Monday — smallest, most interlocked
@@ -70,6 +70,28 @@ enum MiniCrosswordGenerator {
          .make(6, 6, [(0,3),(0,4),(1,0),(4,5),(5,1),(5,2)], 87)]
     ]
 
+    /// Rejilla grande (9×9, 27–30 palabras): el crucigrama de los domingos en español y, en
+    /// «Jugar otro», una de cada cinco semillas. Sustituye al Autodefinido (fuera del catálogo desde
+    /// el 2026-12-16). Formas buscadas al azar (simétricas, palabras de 3 a 5 letras, sin casillas
+    /// huérfanas) y medidas: cada una se llenó en 40/40 semillas, en < 0,1 s en el Mac con -O.
+    /// En inglés no: su banco tiene 87 palabras y ni el mini llega a llenarse siempre.
+    static let bigShapes: [Shape] = [
+        .make(9, 9, [(0,0),(0,4),(0,8),(1,0),(1,4),(2,3),(3,0),(3,3),(3,7),(4,2),(4,6),(5,1),(5,5),(5,8),(6,5),(7,4),(7,8),(8,0),(8,4),(8,8)], 73),
+        .make(9, 9, [(0,1),(0,7),(0,8),(1,5),(2,3),(2,4),(3,2),(3,4),(4,0),(4,1),(4,7),(4,8),(5,4),(5,6),(6,4),(6,5),(7,3),(8,0),(8,1),(8,7)], 68),
+        .make(9, 9, [(0,4),(0,5),(1,3),(1,5),(1,6),(2,3),(2,5),(3,0),(3,2),(3,7),(4,4),(5,1),(5,6),(5,8),(6,3),(6,5),(7,2),(7,3),(7,5),(8,3),(8,4)], 73),
+        .make(9, 9, [(0,3),(0,7),(1,4),(2,3),(3,2),(3,3),(3,7),(4,0),(4,3),(4,5),(4,8),(5,1),(5,5),(5,6),(6,5),(7,4),(8,1),(8,5)], 66)
+    ]
+
+    /// Día de la semana de `dayIndex` con 0 = domingo. `dayIndex` 0 es el 1 de enero de 2026, que fue
+    /// JUEVES: hasta el 2026-12-16 se usaba `dayIndex % 7` y las formas iban desfasadas 4 días
+    /// (el 7×7 «del domingo» salía los jueves).
+    static func weekday(dayIndex: Int) -> Int { (((dayIndex + 4) % 7) + 7) % 7 }
+
+    /// El diario de ese día es grande (domingo, español).
+    static func isBig(dayIndex: Int, language: PuzzleLanguage) -> Bool {
+        language == .spanish && weekday(dayIndex: dayIndex) == 0
+    }
+
     private struct Slot {
         let cells: [GridCell]
         let across: Bool
@@ -80,7 +102,8 @@ enum MiniCrosswordGenerator {
 
     /// The daily puzzle: shape follows the weekday, seed follows the date.
     static func daily(dayIndex: Int, language: PuzzleLanguage = .spanish) -> CrosswordPuzzle? {
-        let shapes = shapesByWeekday[((dayIndex % 7) + 7) % 7]
+        let shapes = isBig(dayIndex: dayIndex, language: language)
+            ? bigShapes : shapesByWeekday[weekday(dayIndex: dayIndex)]
         let seed = UInt64(abs(dayIndex)) &* 131 &+ 251
         for offset in 0..<(shapes.count * 3) {
             let shape = shapes[offset % shapes.count]
@@ -96,6 +119,15 @@ enum MiniCrosswordGenerator {
     /// A one-off puzzle, for the "new puzzle" action. Picks any shape.
     static func generate(seed: UInt64, language: PuzzleLanguage = .spanish) -> CrosswordPuzzle? {
         var rng = SeededGenerator(seed: seed)
+        // Una de cada cinco, grande (solo español). Se decide con la semilla y no con `rng`, para que
+        // las demás semillas den el mismo crucigrama que antes.
+        if language == .spanish, seed % 5 == 0 {
+            for shape in rng.shuffled(bigShapes) {
+                if let puzzle = build(shape: shape, seed: rng.next(), id: "minicross-\(seed)", language: language) {
+                    return puzzle
+                }
+            }
+        }
         let all = shapesByWeekday.flatMap { $0 }
         for shape in rng.shuffled(all) {
             if let puzzle = build(shape: shape, seed: rng.next(), id: "\(language == .english ? "en-" : "")minicross-\(seed)", language: language) {

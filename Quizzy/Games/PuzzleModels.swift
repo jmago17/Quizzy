@@ -16,10 +16,12 @@ struct PuzzleBundle: Codable {
 
 enum PuzzleKind: String, CaseIterable, Identifiable, Sendable {
     // Legacy cases remain decodable, but are not offered or generated.
+    // `.crossword` (Autodefinido) salió del catálogo el 2026-12-16: el crucigrama es `.minicross`,
+    // que los domingos (en español) es una rejilla grande de 9×9.
     case quartiles, wordsearch, crossword, maze, wordle, trivia, numbers, anygram, hashtag, murdle, murdoku, minicross, ladder, decoder, arrows, sudoku
 
     static let allCases: [PuzzleKind] = [
-        .quartiles, .wordsearch, .crossword, .maze, .wordle,
+        .quartiles, .wordsearch, .maze, .wordle,
         .anygram, .hashtag, .murdle, .murdoku, .minicross, .decoder, .arrows, .sudoku
     ]
     /// Availability is separate from decoding: saved games and identifiers remain valid.
@@ -42,7 +44,7 @@ enum PuzzleKind: String, CaseIterable, Identifiable, Sendable {
         case .hashtag:    return "Hashtag"
         case .murdle:     return "Elemental"
         case .murdoku:    return AppLanguage.text("Sabueso", "Sleuth")
-        case .minicross:  return AppLanguage.text("Mini crucigrama", "Mini Crossword")
+        case .minicross:  return AppLanguage.text("Crucigrama", "Crossword")
         case .ladder:     return "Escalera de palabras"
         case .decoder:    return "Decoder"
         case .arrows:     return AppLanguage.text("Flechazo", "Fly Out")
@@ -62,7 +64,7 @@ enum PuzzleKind: String, CaseIterable, Identifiable, Sendable {
         case .hashtag:    return AppLanguage.text("Reconstruye cuatro palabras cruzadas", "Rebuild four crossing words")
         case .murdle:     return AppLanguage.text("Resuelve un asesinato por deducción", "Solve a mystery through deduction")
         case .murdoku:    return AppLanguage.text("Sitúa a los sospechosos y descubre al asesino", "Place the suspects and find the murderer")
-        case .minicross:  return AppLanguage.text("Rejilla entrelazada que cambia cada día", "An interlocking grid that changes daily")
+        case .minicross:  return AppLanguage.text("Rejilla entrelazada; los domingos, grande", "An interlocking grid that changes daily")
         case .ladder:     return "Cambia una letra en cada peldaño"
         case .decoder:    return AppLanguage.text("Descifra el código de colores en siete intentos", "Crack the colour code in seven attempts")
         case .arrows:     return AppLanguage.text("Niveles sin fin; tres choques y se acaba", "Endless levels; three crashes and you are out")

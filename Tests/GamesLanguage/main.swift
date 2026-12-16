@@ -17,7 +17,8 @@ struct GamesLanguageChecks {
         }
         AppLanguage.setSelection("invalid", in: testDefaults)
         precondition(AppLanguage.selected(in: testDefaults) == "system")
-        precondition(PuzzleKind.allCases.count == 13)  // +Decoder, +Flechazo, +Sudoku
+        precondition(PuzzleKind.allCases.count == 12)  // +Decoder, +Flechazo, +Sudoku; −Autodefinido (2026-12-16)
+        precondition(!PuzzleKind.allCases.contains(.crossword) && PuzzleKind(rawValue: "crossword") == .crossword)
         precondition(!PuzzleKind.allCases.contains(.trivia) && !PuzzleKind.allCases.contains(.numbers) && !PuzzleKind.allCases.contains(.ladder))
         catalogDefinitionChecks()
         localizedMetadataChecks()
@@ -38,7 +39,7 @@ struct GamesLanguageChecks {
             await progressChecks()
             catalogProgressChecks()
         }
-        print("PASS mode: \(mode); language selection/persistence and catalog ES13/EN12 checked in every mode")
+        print("PASS mode: \(mode); language selection/persistence and catalog ES12/EN11 checked in every mode")
     }
 
     static func stage(_ message: String) {
@@ -47,11 +48,11 @@ struct GamesLanguageChecks {
 
     static func catalogDefinitionChecks() {
         let es = PuzzleKind.offered(in: .spanish), en = PuzzleKind.offered(in: .english)
-        precondition(es == PuzzleKind.allCases && es.count == 13)
-        precondition(en == es.filter { $0 != .quartiles } && en.count == 12)
+        precondition(es == PuzzleKind.allCases && es.count == 12)
+        precondition(en == es.filter { $0 != .quartiles } && en.count == 11)
         precondition(en.first == .wordsearch && !en.contains(.quartiles))
         precondition(PuzzleKind(rawValue: "quartiles") == .quartiles)
-        print("PASS offered catalog: ES13 / EN12; Quartiles remains decodable")
+        print("PASS offered catalog: ES12 / EN11; Quartiles and Autodefinido remain decodable")
     }
 
     @MainActor static func catalogProgressChecks() {
@@ -75,11 +76,11 @@ struct GamesLanguageChecks {
             progress.markDone(id)
             progress.rememberTodaysPuzzleID(id, kind: kind)
         }
-        // Kuizzy completo (2026-11-30): sin pagar, un misterio está con candado y el día son 11 (EN); pagando, 12.
+        // Kuizzy completo (2026-11-30): sin pagar, un misterio está con candado y el día son 10 (EN); pagando, 11.
         UserDefaults.standard.set(false, forKey: FreeTier.unlockedKey)
-        precondition(progress.todaysKinds.count == 11 && progress.doneCount == 11 && progress.firstPending == nil)
+        precondition(progress.todaysKinds.count == 10 && progress.doneCount == 10 && progress.firstPending == nil)
         UserDefaults.standard.set(true, forKey: FreeTier.unlockedKey)
-        precondition(progress.doneCount == 12 && progress.firstPending == nil)
+        precondition(progress.doneCount == 11 && progress.firstPending == nil)
         progress.noteDayIfComplete()
         precondition(progress.streak >= 1)
         UserDefaults.standard.removeObject(forKey: FreeTier.unlockedKey)
@@ -89,7 +90,7 @@ struct GamesLanguageChecks {
         precondition(progress.firstPending == .quartiles)
         precondition(progress.found(esID) == ["EXISTING-SPANISH"])
         precondition(progress.fill(esID) == ["0,0": "S"] && progress.elapsed(esID) == 73)
-        print("PASS EN recommendations/daily totals exclude Quartiles; eleven games complete day; ES and EN saved Quartiles data preserved")
+        print("PASS EN recommendations/daily totals exclude Quartiles; ten games complete day; ES and EN saved Quartiles data preserved")
     }
 
     @MainActor static func localizedMetadataChecks() {
@@ -97,7 +98,7 @@ struct GamesLanguageChecks {
             // Nombres propios desde 2026-11-18/20 (marcas ajenas fuera): Trocitos/Snippets, Palabro, Elemental, Sabueso/Sleuth.
             .quartiles: "Snippets", .wordsearch: "Word Search", .crossword: "Crossword",
             .maze: "Maze", .wordle: "Palabro", .anygram: "Anygram", .hashtag: "Hashtag",
-            .murdle: "Elemental", .murdoku: "Sleuth", .minicross: "Mini Crossword", .decoder: "Decoder", .arrows: "Fly Out", .sudoku: "Sudoku"
+            .murdle: "Elemental", .murdoku: "Sleuth", .minicross: "Crossword", .decoder: "Decoder", .arrows: "Fly Out", .sudoku: "Sudoku"
         ]
         let original = AppLanguage.selected(in: testDefaults)
         defer { AppLanguage.setSelection(original, in: testDefaults) }
@@ -111,7 +112,7 @@ struct GamesLanguageChecks {
                 precondition(!combined.contains(spanish), "Spanish game metadata in English: \(combined)")
             }
         }
-        print("PASS English title/blurb/difficulty metadata for all twelve games")
+        print("PASS English title/blurb/difficulty metadata for all eleven games")
     }
 
     static func spanishAndMazeChecks() {
@@ -138,9 +139,23 @@ struct GamesLanguageChecks {
                 }
                 precondition(compose(target, []))
             }
+            stage("Spanish big crossword seed \(seed)")
+            // Crucigrama grande (2026-12-16): domingos en español; el 4/1/2026 (dayIndex 3) fue domingo.
+            precondition(MiniCrosswordGenerator.weekday(dayIndex: 0) == 4 && MiniCrosswordGenerator.weekday(dayIndex: 3) == 0)
+            let sunday = 3 + 7 * Int(seed % 40)
+            precondition(MiniCrosswordGenerator.isBig(dayIndex: sunday, language: .spanish))
+            precondition(!MiniCrosswordGenerator.isBig(dayIndex: sunday, language: .english))
+            precondition(!MiniCrosswordGenerator.isBig(dayIndex: sunday + 1, language: .spanish))
+            let big = MiniCrosswordGenerator.daily(dayIndex: sunday, language: .spanish)!
+            precondition(big.rows == 9 && big.cols == 9 && big.entries.count >= 25, "big crossword: \(big.rows)x\(big.cols) \(big.entries.count)")
+            let weekdayGrid = MiniCrosswordGenerator.daily(dayIndex: sunday + 1, language: .spanish)!
+            precondition(weekdayGrid.rows <= 7 && weekdayGrid.entries.count < big.entries.count)
+            let extra = MiniCrosswordGenerator.generate(seed: seed * 5, language: .spanish)!
+            precondition(extra.rows == 9 && extra.entries.count >= 25)
             stage("Spanish crossword and Mini seed \(seed)")
             let crosswords = [ProceduralPuzzleGenerator.crossword(seed: seed, language: .spanish),
-                              MiniCrosswordGenerator.daily(dayIndex: Int(seed), language: .spanish)]
+                              MiniCrosswordGenerator.daily(dayIndex: Int(seed), language: .spanish),
+                              MiniCrosswordGenerator.daily(dayIndex: 3 + 7 * Int(seed % 40), language: .spanish)]
             for candidate in crosswords {
                 guard let c = candidate else { preconditionFailure("Spanish generation failed") }
                 var covered = Set<String>()

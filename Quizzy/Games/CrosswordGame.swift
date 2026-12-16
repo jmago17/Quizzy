@@ -27,9 +27,16 @@ struct CrosswordGame: View {
 
     private var entry: CrossEntry { puzzle.entries[current] }
 
-    /// Color del fondo: el del mini crucigrama o el del autodefinido. Solo estético.
+    /// El crucigrama (`.minicross`, también el grande de los domingos) o un autodefinido antiguo
+    /// (`.crossword`, fuera del catálogo desde el 2026-12-16; solo partidas guardadas). Decide nombre,
+    /// reglas, pista y «Jugar otro». Los tiempos se siguen guardando como `.crossword` (Game Center y medias).
+    private var gameKind: PuzzleKind {
+        puzzle.id.contains("minicross") ? .minicross : .crossword
+    }
+
+    /// Color del fondo: el del crucigrama o el del autodefinido antiguo. Solo estético.
     private var backdropColor: Color {
-        puzzle.id.contains("minicross") ? PZ.minicross : PZ.crossword
+        gameKind == .minicross ? PZ.minicross : PZ.crossword
     }
 
     /// True when the selected clue is already filled in correctly.
@@ -118,7 +125,7 @@ struct CrosswordGame: View {
         // on the container swallows taps meant for the cells and the on-screen
         // keys, which left the whole puzzle unresponsive.
         .simultaneousGesture(TapGesture().onEnded { claimHardwareKeyboardFocus() })
-        .pzGameTitle(AppLanguage.text("Autodefinido", "Crossword"))
+        .pzGameTitle(gameKind.title)
         .onAppear {
             // Discard saved letters that do not belong to this grid. A puzzle
             // id alone is not proof the layout matches: an earlier build could
@@ -148,12 +155,12 @@ struct CrosswordGame: View {
         }
         
         .toolbar {
-            PZHintToolbarItem(kind: .crossword,
+            PZHintToolbarItem(kind: gameKind,
                              isAvailable: !finished && !entryIsSolved,
                              used: progress.hintsUsed(puzzle.id)) { revealCurrentEntry() }
         }
         .pzToast($toast)
-        .pzRules(.crossword)
+        .pzRules(gameKind)
         .sheet(item: $result) { r in PZResultSheet(result: r) }
     }
 
@@ -490,15 +497,15 @@ struct CrosswordGame: View {
             }
             resultMessage = AppLanguage.text("\(PuzzleTiming.clock(TimeInterval(finalElapsed))) · \(PuzzleTiming.comparison(elapsed: TimeInterval(finalElapsed), average: avg.seconds, personal: avg.personal, kind: .crossword))\n\(puzzle.entries.count) definiciones resueltas", "\(PuzzleTiming.clock(TimeInterval(finalElapsed))) · \(PuzzleTiming.comparison(elapsed: TimeInterval(finalElapsed), average: avg.seconds, personal: avg.personal, kind: .crossword))\n\(puzzle.entries.count) clues solved")
             result = PZResult(
-                kind: .crossword,
+                kind: gameKind,
                 didWin: true,
-                headline: AppLanguage.text("¡Autodefinido resuelto!", "Crossword solved!"),
+                headline: AppLanguage.text("¡\(gameKind.title) resuelto!", "Crossword solved!"),
                 detail: nil,
                 metrics: [
                     (AppLanguage.text("Definiciones", "Clues"), "\(puzzle.entries.count)"),
                     (AppLanguage.text("Tiempo", "Time"), PuzzleTiming.clock(TimeInterval(finalElapsed)))
                 ],
-                shareText: AppLanguage.text("NewsRaider Autodefinido · \(puzzle.entries.count) definiciones · \(PuzzleTiming.clock(TimeInterval(finalElapsed)))", "NewsRaider Crossword · \(puzzle.entries.count) clues · \(PuzzleTiming.clock(TimeInterval(finalElapsed)))"))
+                shareText: AppLanguage.text("Kuizzy \(gameKind.title) · \(puzzle.entries.count) definiciones · \(PuzzleTiming.clock(TimeInterval(finalElapsed)))", "Kuizzy Crossword · \(puzzle.entries.count) clues · \(PuzzleTiming.clock(TimeInterval(finalElapsed)))"))
             return
         }
         // current word

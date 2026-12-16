@@ -61,7 +61,7 @@ extension PuzzleKind {
         case .numbers:
             return [AppLanguage.text("Usa los 6 números para acercarte al objetivo.", "Use the 6 numbers to get close to the target."), AppLanguage.text("Combina dos números con +, −, × o ÷. Cada resultado vuelve a la mesa.", "Combine two numbers using +, −, × or ÷. Each result returns to the table."), AppLanguage.text("Las divisiones deben ser exactas y cada número solo se usa una vez.", "Division must be exact and each number can only be used once."), AppLanguage.text("Exacto gana; si no, cuenta la menor distancia.", "An exact answer wins; otherwise the smallest distance counts.")]
         case .minicross:
-            return [AppLanguage.text("Crucigrama compacto donde cada letra pertenece a la vez a una palabra horizontal y a una vertical.", "A compact crossword in which each letter belongs to a horizontal and a vertical word."),
+            return [AppLanguage.text("Crucigrama entrelazado: casi todas las letras pertenecen a la vez a una palabra horizontal y a una vertical. Entre semana es pequeño; los domingos, una rejilla grande con muchas más palabras.", "A compact crossword in which each letter belongs to a horizontal and a vertical word."),
                     AppLanguage.text("Toca una casilla para escribir; tócala otra vez para cambiar entre horizontal y vertical.", "Tap a square to type; tap again to switch between across and down."),
                     AppLanguage.text("Cada letra que aciertes te ayuda en la palabra perpendicular.", "Every correct letter helps with the perpendicular word."),
                     AppLanguage.text("Completa todas las definiciones para terminar.", "Complete all the clues to finish.")]

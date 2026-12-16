@@ -273,6 +273,11 @@ struct PuzzlesScreen: View {
             if let raw = ProcessInfo.processInfo.environment["NR_SUDOKU_LEVEL"], let level = SudokuLevel(rawValue: raw) {
                 route = .s(SudokuPuzzle.make(seed: 20261206, level: level))
             }
+            // NR_CROSS_BIG=1 abre un crucigrama grande de 9×9 (el de los domingos), para capturas.
+            if ProcessInfo.processInfo.environment["NR_CROSS_BIG"] == "1",
+               let p = MiniCrosswordGenerator.generate(seed: 20261215, language: .spanish) {
+                route = .x(p)
+            }
             // NR_PAYWALL=1 abre la pantalla de venta (capturas); NR_PASS=0/1 fuerza sin pagar/pagado.
             if ProcessInfo.processInfo.environment["NR_PAYWALL"] == "1" { newPuzzle(.wordle) }
             #endif

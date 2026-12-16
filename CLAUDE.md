@@ -1180,3 +1180,28 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   («External TestFlight Build», `37e47a3`, VALID; NO añadido a los grupos de TestFlight). Etiqueta **`v1.2.1`**. Versión
   `f56f4922-2bb4-4261-80b7-2eef66f249e5`, copiada de la 1.2 sin «Novedades» (nuevas en es-ES, es-MX y en-US),
   publicación automática. Notas de revisión: línea nueva sobre la 1.2.1 delante de las de la 1.2.
+- 2026-12-16 — **Fuera el Autodefinido: queda solo «Crucigrama», grande los domingos.** Josu: «Autodefinido y crucigrama son muy
+  parecidos. Deja solo crucigrama. De vez en cuando, en lugar de un mini, uno no mini con más palabras». Versión **1.3**.
+  - El «Autodefinido» no era un autodefinido (definiciones en casillas): era un crucigrama disperso (`ProceduralPuzzleGenerator
+    .crossword`) en la misma vista que el mini. `.crossword` sale de `PuzzleKind.allCases` (se sigue decodificando; las partidas
+    guardadas abren igual). `.minicross` pasa a llamarse **«Crucigrama» / «Crossword»**. Catálogo: 12 en español, 11 en inglés.
+  - **Grande:** `MiniCrosswordGenerator.bigShapes`, 4 formas de 9×9 (27–30 palabras de 3 a 5 letras; el mini da 10–16). Buscadas
+    al azar con un script (simétricas, sin casillas huérfanas, conexas) y medidas con el generador real: 36 candidatas, 4
+    elegidas, **160/160 llenas** (40 semillas cada una), < 0,1 s en el Mac con -O. Salen en el diario de los **domingos en español**
+    y en «Jugar otro» cuando `seed % 5 == 0` (también solo español). En inglés no: el banco tiene 87 palabras.
+  - **Bug viejo arreglado de paso:** las formas «por día de la semana» usaban `dayIndex % 7`, pero `dayIndex` 0 es el 1/1/2026,
+    JUEVES: iban desfasadas 4 días (el 7×7 «del domingo» salía los jueves). Ahora `MiniCrosswordGenerator.weekday(dayIndex:)`.
+    El diario de hoy no cambia (está en `PuzzleSnapshotStore`); a partir de mañana cada día tiene la forma que dice el comentario.
+  - Vista (`CrosswordGame`, `gameKind`): título, reglas, bombilla y «Jugar otro» del mini eran los del Autodefinido (el mini
+    ofrecía «Jugar otro Autodefinido»). Ahora salen del tipo real. Los tiempos se siguen guardando como `.crossword` (Game Center
+    y medias, sin cambios). El texto de compartir decía «NewsRaider»: ahora «Kuizzy» (solo aquí; Hashtag, Anygram, Laberinto,
+    Sopa y el genérico siguen diciendo «NewsRaider», sin tocar). Regla nueva del crucigrama (es). Gancho DEBUG `NR_CROSS_BIG=1`.
+  - Game Center: las tablas del Autodefinido (`kuizzy.daily.crossword.*`) quedan sin uso; la del mini se llama todavía «Mini
+    crucigrama» en ASC (no renombrada).
+  - Verificado: `GamesLanguage` (`all`, `fingerprint`, `spanish-wide`, comprobaciones nuevas del grande y del día de la semana),
+    las demás suites (`Squadron` falló 1 vez, la intermitente de siempre; 43/43 al repetir), build iOS, capturas en iPhone 18 Pro
+    del 9×9 (cabe sin desplazar), del mini y de la portada («0 de 12»). **Sin verificar:** jugar el grande con el dedo; si el
+    grande es demasiado largo o difícil; el 9×9 en la exterior del Duo y en apaisado; inglés.
+  - **Pendiente para la ficha de la tienda:** la descripción habla del autodefinido y una de las capturas es del autodefinido.
+- 2026-12-16 — Build 138 (1.2.1) añadido al grupo «Público», pero Apple rechaza la revisión beta: «This version and prior versions
+  are closed for beta review submission» (la 1.2.1 está en revisión de la App Store). No llega a los testers externos.
