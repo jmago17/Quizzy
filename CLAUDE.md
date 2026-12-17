@@ -1230,4 +1230,9 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   - Capturas sacadas en un iPhone 18 Pro y un iPad Pro 13" TEMPORALES (borrados): el iPhone 18 Pro compartido lo estaba usando
     otra sesión (Printables, con `xcodebuild` en marcha) y no se tocó.
   - **Sin verificar:** la ficha vista en la tienda (no se ve hasta publicar la 1.3); que Apple apruebe la revisión beta del 142.
+- 2026-12-17 (2) — **Versión 1.3 ENVIADA a revisión** (06:29 UTC, envío `298c8040-fab0-4470-8321-e25fc41e56df`, `WAITING_FOR_REVIEW`).
+  Pedido de Josu. **Build 142** (`c5fca1c`) asociado a la versión `060cb54f…`; publicación automática. Etiqueta **`v1.3`**.
+  `asc validate`: 0 errores. Notas de revisión (detalle `26160d0c-95ef-47e5-a3c7-ff61f24a5c91`): la línea de la 1.2.1 pasa a
+  explicar la 1.3 (crucigramas unidos, grande de 9×9 los domingos en español) y menciona que incluye el arreglo de Anygram.
+  Sin tablas de Game Center nuevas en el envío (las del Autodefinido quedan sin uso, no se borran).
 
