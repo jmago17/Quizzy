@@ -356,8 +356,7 @@ final class PuzzleProgress: ObservableObject {
         #endif
     }
 
-    /// Clasificación diaria de una partida, si es la de hoy. El minicrucigrama guarda su tiempo como
-    /// `.crossword`, así que se mira también ese tipo.
+    /// Solo el diario vigente puede entrar en la clasificación.
     func dailyBoard(puzzleID: String, kind: PuzzleKind) -> String? {
         let language = PuzzleLanguage.from(puzzleID: puzzleID)
         let kinds = kind == .crossword ? [kind, .minicross] : [kind]
@@ -439,7 +438,7 @@ final class PuzzleProgress: ObservableObject {
         defaults.removeObject(forKey: "en|newsraider.wordleRecent")
         defaults.removeObject(forKey: "en|newsraider.puzzleFullDays")
         defaults.removeObject(forKey: "newsraider.dailyPuzzleIDs")
-        defaults.removeObject(forKey: "newsraider.puzzleSnapshots.v1")
+        PuzzleSnapshotStore.clear(defaults: defaults)
         DecoderStore(defaults: defaults).wipeAll()
         objectWillChange.send()
     }

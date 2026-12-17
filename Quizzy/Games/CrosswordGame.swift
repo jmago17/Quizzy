@@ -29,7 +29,7 @@ struct CrosswordGame: View {
 
     /// El crucigrama (`.minicross`, también el grande de los domingos) o un autodefinido antiguo
     /// (`.crossword`, fuera del catálogo desde el 2026-12-16; solo partidas guardadas). Decide nombre,
-    /// reglas, pista y «Jugar otro». Los tiempos se siguen guardando como `.crossword` (Game Center y medias).
+    /// reglas, pista y «Jugar otro».
     private var gameKind: PuzzleKind {
         puzzle.id.contains("minicross") ? .minicross : .crossword
     }
@@ -488,14 +488,14 @@ struct CrosswordGame: View {
             let alreadyRecorded = finished
             finished = true
             let finalElapsed = elapsed
-            let avg = PuzzleTiming.average(kind: .crossword, itemCount: puzzle.entries.count)
+            let avg = PuzzleTiming.average(kind: gameKind, itemCount: puzzle.entries.count)
             if !alreadyRecorded {
                 progress.setElapsed(puzzle.id, finalElapsed)
-                progress.recordTime(TimeInterval(finalElapsed), kind: .crossword, puzzleID: puzzle.id)
+                progress.recordTime(TimeInterval(finalElapsed), kind: gameKind, puzzleID: puzzle.id)
                 progress.markDone(puzzle.id)
                 progress.noteDayIfComplete()
             }
-            resultMessage = AppLanguage.text("\(PuzzleTiming.clock(TimeInterval(finalElapsed))) · \(PuzzleTiming.comparison(elapsed: TimeInterval(finalElapsed), average: avg.seconds, personal: avg.personal, kind: .crossword))\n\(puzzle.entries.count) definiciones resueltas", "\(PuzzleTiming.clock(TimeInterval(finalElapsed))) · \(PuzzleTiming.comparison(elapsed: TimeInterval(finalElapsed), average: avg.seconds, personal: avg.personal, kind: .crossword))\n\(puzzle.entries.count) clues solved")
+            resultMessage = AppLanguage.text("\(PuzzleTiming.clock(TimeInterval(finalElapsed))) · \(PuzzleTiming.comparison(elapsed: TimeInterval(finalElapsed), average: avg.seconds, personal: avg.personal, kind: gameKind))\n\(puzzle.entries.count) definiciones resueltas", "\(PuzzleTiming.clock(TimeInterval(finalElapsed))) · \(PuzzleTiming.comparison(elapsed: TimeInterval(finalElapsed), average: avg.seconds, personal: avg.personal, kind: gameKind))\n\(puzzle.entries.count) clues solved")
             result = PZResult(
                 kind: gameKind,
                 didWin: true,

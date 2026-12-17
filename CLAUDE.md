@@ -1236,3 +1236,32 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   explicar la 1.3 (crucigramas unidos, grande de 9×9 los domingos en español) y menciona que incluye el arreglo de Anygram.
   Sin tablas de Game Center nuevas en el envío (las del Autodefinido quedan sin uso, no se borran).
 
+- 2026-12-17 (3) — Mantenimiento local sobre `104071c`, rama `maintenance/dailies-progress`. Sin cambio de versión,
+  producto, precio ni límites. Sin push ni operaciones en ASC. Árbol limpio de partida, sin Swift vacíos ni simuladores activos.
+  - iPhone: la caché por idioma reutilizaba el día anterior. Ahora guarda por día/idioma, observa medianoche, aparición
+    y activación, y conserva la partida de la ruta. En Watch el bloqueo por juego impedía lanzar el nuevo Anygram y el
+    resultado antiguo se publicaba incluso con el otro idioma (reproducido con generador lento). Se cancelan las tareas
+    al cambiar de clave y se comprueba de nuevo antes de guardar. La partida visible se conserva hasta «Jugar otro» o salir.
+  - Snapshots: en una carrera de prueba solo sobrevivieron 5 de 24 escrituras. El problema era la operación compuesta,
+    no el formato v1. Bloqueo común para escritura, poda y borrado. Se devuelve la primera rejilla guardada, incluso si
+    la precarga acaba tarde. Se respeta el ID del Anygram incluido que 1.3 podía haber usado sin guardar snapshot.
+  - StoreKit: cancelar sync daba «No hay ninguna compra». Se separan cancelación, error, verificación incierta y ausencia
+    confirmada. Exclusión de compra/restauración y aviso en Ajustes. Se conservan derechos ante fallo de sync.
+  - Game Center: el tiempo ya quedaba guardado localmente, pero tras un error solo había un log. Cola persistente por
+    jugador, tabla y periodo con la mejor marca y confirmación. Reintento al autenticar, reconectar, activar o enviar.
+    Diarios con corte a las 06 UTC y comprobación de la instancia de GameKit. Los vencidos sin confirmar se conservan
+    inactivos. Sin identidad autenticada solo se guarda en local. watchOS usa playerID obsoleto porque el SDK 27.3
+    excluye gamePlayerID y teamPlayerID. Verificar con cuentas reales antes de distribuir.
+  - La racha empezaba siempre hoy y daba 0 aunque ayer estuviera completo. Se permite empezar ayer. Crucigrama usa
+    minicross para tiempos, medias y récord de la tarjeta. Solo se recuperan tiempos históricos identificables por
+    completed:minicross- o completed:en-minicross-, nunca la serie agregada de Autodefinido.
+  - Medición reproducible con QUIZZY_BENCH_HISTORY=1 en Tests/GamesLanguage/run.py --mode progress. En Mac, Swift -O,
+    MainActor, 25 llamadas a setElapsed tras calentamiento, 100/1.000/3.000 partidas sintéticas con tiempos, palabras y
+    rellenos. Medianas 0,33/2,83/20,72 ms y p95 0,37/2,91/23,32 ms. Coste creciente, sin alternativa compatible medida.
+    Se mantiene el historial actual. Pendiente perfilar iPhone y reloj antes de plantear migración.
+  - Pasan GamesLanguage --mode all y FreeTier (2.859 comprobaciones). Pruebas aisladas con reloj y generador controlados,
+    fixture v1, escrituras concurrentes, poda, racha, récord, restauración y cola con reinicio, cambio de cuenta y corte UTC.
+    No se ha ejecutado la interfaz ni una actualización instalada sobre 1.3. Pendientes dispositivos, StoreKit y Game Center reales.
+  - Pasa también GamesLanguage --mode spanish-anygram. Build Debug genérico ARM64 de Quizzy y QuizzyWatch correcto con
+    Xcode beta, sin firma ni arranque de simuladores. Se descartó el fallo de macros del intento aislado con swift-frontend
+    porque faltaba el plugin SwiftUI y Xcode compiló los mismos ficheros.

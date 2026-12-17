@@ -111,7 +111,15 @@ extension PuzzleProgress {
     /// Best (fastest) recorded time for a kind.
     func best(_ kind: PuzzleKind) -> TimeInterval? {
         let samples = defaults.dictionary(forKey: "newsraider.puzzleTimings") as? [String: [Double]] ?? [:]
-        return samples[Self.languageKey(kind.rawValue, language: AppLanguage.current, kind: kind)]?.min()
+        let language = AppLanguage.current
+        let recent = samples[Self.languageKey(kind.rawValue, language: language, kind: kind)]?.min()
+        guard kind == .minicross else { return recent }
+        // Older versions mixed both games in "crossword". Only per-puzzle IDs are unambiguous.
+        let prefix = language == .english ? "completed:en-minicross-" : "completed:minicross-"
+        return samples.reduce(recent) { best, entry in
+            guard entry.key.hasPrefix(prefix), let time = entry.value.first else { return best }
+            return min(best ?? time, time)
+        }
     }
 
     /// Consecutive days where all offered puzzles were completed.
@@ -120,6 +128,7 @@ extension PuzzleProgress {
         guard !log.isEmpty else { return 0 }
         let cal = Calendar(identifier: .gregorian)
         let fmt = DateFormatter()
+        fmt.locale = Locale(identifier: "en_US_POSIX")
         fmt.dateFormat = "yyyy-MM-dd"
         fmt.calendar = cal
         let days = Set(log)
@@ -127,6 +136,10 @@ extension PuzzleProgress {
         var cursor = PuzzleSeed.effectiveDate()
         // Today only breaks the streak once it is over, so start from today
         // and walk backwards while each day is present.
+        if !days.contains(fmt.string(from: cursor)),
+           let yesterday = cal.date(byAdding: .day, value: -1, to: cursor) {
+            cursor = yesterday
+        }
         while days.contains(fmt.string(from: cursor)) {
             count += 1
             guard let prev = cal.date(byAdding: .day, value: -1, to: cursor) else { break }

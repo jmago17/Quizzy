@@ -57,6 +57,11 @@ struct QuizzySettingsView: View {
                 }
             }
             .sheet(isPresented: $showingPass) { KuizzyPaywall() }
+            .alert(AppLanguage.text("Kuizzy completo", "Kuizzy Complete"),
+                   isPresented: Binding(get: { !showingPass && pass.message != nil },
+                                        set: { if !$0 && !showingPass { pass.message = nil } })) {
+                Button(AppLanguage.text("Aceptar", "OK")) { pass.message = nil }
+            } message: { Text(pass.message ?? "") }
             .task { await pass.loadProduct() }
             .confirmationDialog(AppLanguage.text("¿Borrar todo el progreso?", "Clear all progress?"),
                                 isPresented: $confirmingReset, titleVisibility: .visible) {

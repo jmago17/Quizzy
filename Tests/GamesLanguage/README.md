@@ -15,7 +15,7 @@ app data. Generated source and executable live in a temporary directory.
 The bounded default covers 21 English seeds; one Spanish seed for word search,
 Quartiles, crossword, Mini, Hashtag and Wordle; Maze connectivity; 600 bilingual
 Murdle cases; 32 Murdoku cases with an independent exhaustive solver; language
-selection; English game names and the ES10/EN9 offering; progress/timing/history isolation; word-grid
+selection; English game names and the ES12/EN11 offering; progress/timing/history isolation; word-grid
 snapshot roundtrip; concurrent generation with explicit ES/EN inputs.
 
 Spanish Anygram's existing large-vocabulary generator is separate:
@@ -45,3 +45,13 @@ manual checks in `estado.md`; these tests do not certify them.
 Quartiles remains in generator/data compatibility checks but is no longer offered
 in English. The `progress` mode verifies nine-game completion/recommendations and
 retention of both Spanish and historical English Quartiles progress.
+
+The progress mode also runs maintenance regressions. It extracts the list and Watch
+job methods into small test hosts with controlled dates and a blocking generator.
+It reads a v1 fixture, exercises concurrent writes and pruning, and uses injected
+StoreKit and leaderboard responses. It does not exercise SwiftUI presentation,
+OS lifecycle notifications, real accounts or the network.
+
+To time 25 MainActor updates per isolated history size after a warm-up, run
+`QUIZZY_BENCH_HISTORY=1 python3 Tests/GamesLanguage/run.py --mode progress`.
+The measurement covers the synchronous call, excluding deferred disk writes.

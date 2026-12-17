@@ -38,6 +38,7 @@ struct GamesLanguageChecks {
             stage("progress checks")
             await progressChecks()
             catalogProgressChecks()
+            await maintenanceChecks()
         }
         print("PASS mode: \(mode); language selection/persistence and catalog ES12/EN11 checked in every mode")
     }

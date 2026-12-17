@@ -42,13 +42,21 @@ sources.append(core('PuzzleModels.swift').replace('UserDefaults(suiteName: "quiz
 sources.append(core('DecoderCore.swift'))  # PuzzleKind.decoder: seed salt, stats ids, DecoderStore wipe
 sources += [core(n) for n in ['WordleModel.swift','MazeModel.swift','PuzzleGenerator.swift','MiniCrossword.swift','PuzzleStats.swift','PuzzleSnapshotStore.swift','AnygramPrefetch.swift','AnygramDefaultData.swift','SudokuModel.swift']]
 sources.append(core('EnglishPuzzleLexicon.swift'))
-# Kuizzy completo (2026-11-30): PuzzleStats cuenta los diarios de hoy con `FreeTier` (solo las reglas, sin StoreKit).
-_pass=(root/'Quizzy/Support/KuizzyPass.swift').read_text()
-sources.append(_pass[_pass.index('enum FreeTier'):_pass.index('/// Estado de la compra.')])
+# Exercise the real restore path with injected sync/read closures, never contact StoreKit.
+sources.append(core('../Support/KuizzyPass.swift').replace('UserDefaults.standard', 'testDefaults'))
+sources.append('@MainActor\n' + block(core('../Support/GameCenter.swift'), 'final class ScoreQueue'))
+# Extract the non-UI state transitions. The test hosts provide a clock and a blocking generator.
+watch=(root/'QuizzyWatch/QuizzyWatchApp.swift').read_text()
+sources.append((Path(__file__).parent/'maintenance.swift').read_text()
+    .replace('// PREPARE_LIST', block(screen, 'private func prepareList('))
+    .replace('// RESET_JOBS', block(watch, 'private func resetJobs('))
+    .replace('// GENERATE', block(watch, 'private func generate(').replace('DailyKey()', 'clock')))
+assert '.NSCalendarDayChanged' in screen and '.onChange(of: phase)' in screen
+assert 'kind: gameKind, puzzleID: puzzle.id' in core('CrosswordGame.swift')
 for name, types in [('CasualPuzzleGames.swift',['struct HashtagPuzzle','private enum HashtagBank']),('MurdleGame.swift',['struct MurdlePuzzle','struct MurdokuPuzzle'])]:
     text=(games/name).read_text()
     sources += [block(text,t) for t in types]
-sources.append((Path(__file__).parent/'main.swift').read_text())
+sources.append((Path(__file__).parent/'main.swift').read_text().replace('UserDefaults.standard', 'testDefaults'))
 for name in ['logic_checks.swift','word_checks.swift','spanish_wide.swift']:
     p=Path(__file__).parent/name
     if p.exists(): sources.append(p.read_text())

@@ -79,9 +79,11 @@ struct PuzzlesScreen: View {
     @AppStorage(AppLanguage.storageKey) private var languageSelection = "system"
     @Environment(\.locale) private var interfaceLocale
     @Environment(\.horizontalSizeClass) private var hubSizeClass
-    @State private var cachedGames: [PuzzleLanguage: [PuzzleKind: AnyPuzzle]] = [:]
+    @Environment(\.scenePhase) private var phase
+    @State private var dailyKey = DailyKey()
+    @State private var loadedKey: DailyKey?
+    @State private var cachedGames: [DailyKey: [PuzzleKind: AnyPuzzle]] = [:]
     @State private var generationToken = UUID()
-    @State private var generationLanguage = AppLanguage.current
     @ObservedObject private var progress = PuzzleProgress.shared
     /// «Kuizzy completo» (2026-11-30): candados y pantalla de venta.
     @ObservedObject private var pass = KuizzyPass.shared
@@ -243,21 +245,24 @@ struct PuzzlesScreen: View {
         .onReceive(NotificationCenter.default.publisher(for: .pzOpenNextGame)) { note in
             guard let rawValue = note.object as? String,
                   let kind = PuzzleKind(rawValue: rawValue),
-                  offered.contains(kind),
+                  offered.contains(kind), loadedKey == DailyKey(),
                   let next = puzzle(kind) else { return }
             route = next
         }
-        .task(id: interfaceLocale.identifier + languageSelection) {
-            generationToken = UUID()
-            if generationLanguage != AppLanguage.current {
-                // Return to the hub; never put Spanish content under English chrome.
-                // Each game persists edits under its unchanged ID on disappearance.
-                route = nil
-                completedResult = nil
+        .onAppear { dailyKey = DailyKey() }
+        .onChange(of: phase) { _, value in
+            if value == .active {
+                dailyKey = DailyKey()
+                GameCenter.retry()
             }
-            generationLanguage = AppLanguage.current
-            generated = cachedGames[generationLanguage] ?? [:]
-            generating.removeAll()
+        }
+        .onChange(of: interfaceLocale.identifier + languageSelection) { dailyKey = DailyKey() }
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
+            dailyKey = DailyKey()
+        }
+        .task(id: dailyKey) {
+            guard dailyKey == DailyKey() else { return }
+            prepareList(for: dailyKey)
             await generateDailyGames()
             #if DEBUG
             // NR_GAME=wordle opens a game directly — verification aid only.
@@ -456,6 +461,10 @@ struct PuzzlesScreen: View {
     }
 
     private func open(_ item: AnyPuzzle, kind: PuzzleKind) {
+        guard loadedKey == DailyKey(), puzzle(kind)?.id == item.id else {
+            dailyKey = DailyKey()
+            return
+        }
         guard offered.contains(kind) else { return }
         if isLocked(kind) {
             let free = FreeTier.freeMystery(day: PuzzleSeed.dayIndex())
@@ -510,10 +519,27 @@ struct PuzzlesScreen: View {
 
     // MARK: Generation
 
+    private func prepareList(for key: DailyKey) {
+        if loadedKey != key {
+            // Navigation owns a copy of the open puzzle, independent of the list.
+            if let loadedKey, loadedKey.day == key.day {
+                cachedGames[loadedKey] = generated
+            } else {
+                cachedGames.removeAll()
+            }
+            generated = cachedGames.removeValue(forKey: key) ?? [:]
+            preparingKind = nil
+            loadedKey = key
+        }
+        generationToken = UUID()
+        generating.removeAll()
+    }
+
     private func puzzle(_ kind: PuzzleKind) -> AnyPuzzle? {
         guard offered.contains(kind) else { return nil }
-        guard generationLanguage == AppLanguage.current else { return fallbackPuzzle(kind) }
-        return generated[kind] ?? fallbackPuzzle(kind)
+        guard loadedKey == dailyKey else { return nil }
+        // Never offer a bundled grid while the corresponding daily is still loading.
+        return generated[kind] ?? (generating.contains(kind) ? nil : fallbackPuzzle(kind))
     }
 
     private func fallbackPuzzle(_ kind: PuzzleKind) -> AnyPuzzle? {
@@ -559,18 +585,22 @@ struct PuzzlesScreen: View {
     @MainActor private func generateDailyGames() async {
         let language = AppLanguage.current
         let token = generationToken
-        let day = PuzzleSeed.dayIndex()
+        let date = Date()
+        let key = DailyKey(date: date, language: language)
+        guard loadedKey == key else { return }
+        let day = key.day
         let available = PuzzleKind.offered(in: language)
+        // Up to and including v1.3 the bundled board had a daily ID but no snapshot. A late
+        // prefetch may have filled the slot with a different board overnight.
+        let previous = progress.todaysPuzzleID(.anygram)
+        if language == .spanish, generated[.anygram] == nil,
+           let bundled = AnygramDefault.puzzle, previous == bundled.id {
+            generated[.anygram] = .a(bundled)
+        }
         for kind in available where generated[kind] == nil {
             if let saved = PuzzleSnapshotStore.load(kind: kind, language: language, day: day,
                                                     defaults: progress.defaults) {
-                let puzzle: AnyPuzzle
-                switch saved {
-                case .quartiles(let p): puzzle = .q(p)
-                case .wordSearch(let p): puzzle = .w(p)
-                case .crossword(let p): puzzle = kind == .minicross ? .x(p) : .c(p)
-                case .anygram(let p): puzzle = .a(p)
-                }
+                let puzzle = fromGrid(saved, kind: kind)
                 generated[kind] = puzzle
                 progress.rememberTodaysPuzzleID(puzzle.id, kind: kind)
             }
@@ -580,16 +610,17 @@ struct PuzzlesScreen: View {
         // no se genera nada en el arranque. El de mañana y un aleatorio se preparan en segundo plano.
         if generated[.anygram] == nil, language == .spanish, available.contains(.anygram),
            let fallbackPuzzle = AnygramDefault.puzzle,
-           progress.todaysPuzzleID(.anygram) == fallbackPuzzle.id || !progress.isDone(fallbackPuzzle.id) {
-            generated[.anygram] = .a(fallbackPuzzle)
-            progress.rememberTodaysPuzzleID(fallbackPuzzle.id, kind: .anygram)
+           previous == nil, !progress.isDone(fallbackPuzzle.id),
+           progress.elapsed(fallbackPuzzle.id) == 0, progress.found(fallbackPuzzle.id).isEmpty,
+           progress.fill(fallbackPuzzle.id).isEmpty {
+            let game = saveDailyGrid(.a(fallbackPuzzle), kind: .anygram, language: language, day: day)
+            generated[.anygram] = game
+            progress.rememberTodaysPuzzleID(game.id, kind: .anygram)
         }
-        cachedGames[language] = generated
         AnygramPrefetch.ensureReady(language: language, defaults: progress.defaults)
         let pending = available.filter { generated[$0] == nil }
         guard !pending.isEmpty else { return }
 
-        let today = PuzzleSeed.dayIndex()
         generating.formUnion(pending)
 
         // Built concurrently, not one after another. Sequentially the heavier
@@ -600,28 +631,27 @@ struct PuzzlesScreen: View {
         // they are ready instead of all at the end.
         await withTaskGroup(of: (PuzzleKind, AnyPuzzle?).self) { group in
             for kind in pending {
-                let seed = PuzzleSeed.daily(kind: kind)
+                let seed = PuzzleSeed.daily(kind: kind, date: date)
                 group.addTask(priority: .userInitiated) {
                     #if DEBUG
                     let t0 = CFAbsoluteTimeGetCurrent()
                     defer { NSLog("PZGEN %@ %d ms", kind.rawValue, Int((CFAbsoluteTimeGetCurrent() - t0) * 1000)) }
                     #endif
-                    return (kind, Self.make(kind, seed: seed, dayIndex: today, language: language))
+                    return (kind, Self.make(kind, seed: seed, dayIndex: day, language: language))
                 }
             }
             for await (kind, game) in group {
                 guard !Task.isCancelled, token == generationToken,
-                      language == AppLanguage.current else { continue }
-                if let game {
+                      key == DailyKey() else { continue }
+                if let candidate = game {
+                    let game = saveDailyGrid(candidate, kind: kind, language: language, day: day)
                     generated[kind] = game
-                    cachedGames[language] = generated
                     remember(game)
                     // Record which concrete puzzle is today's, so completion
                     // is matched against the id that will actually be written
                     // when the player finishes — not one recomputed from the
                     // seed.
                     progress.rememberTodaysPuzzleID(game.id, kind: kind)
-                    saveDailyGrid(game, kind: kind, language: language, day: today)
                 }
                 generating.remove(kind)
             }
@@ -687,11 +717,10 @@ struct PuzzlesScreen: View {
                 }
             }.value
             await MainActor.run {
+                guard token == generationToken, loadedKey == DailyKey(), language == AppLanguage.current else { return }
                 if preparingKind == kind { preparingKind = nil }
-                guard token == generationToken, language == AppLanguage.current else { return }
                 if let game {
                     generated[kind] = game
-                    cachedGames[language] = generated
                     remember(game)
                     if openWhenReady { route = game }
                 } else { error = AppLanguage.text("Prueba de nuevo: esta semilla no produjo una rejilla válida.", "Try again: this seed did not produce a valid grid.") }
@@ -701,16 +730,26 @@ struct PuzzlesScreen: View {
         }
     }
 
-    private func saveDailyGrid(_ game: AnyPuzzle, kind: PuzzleKind, language: PuzzleLanguage, day: Int) {
+    private func fromGrid(_ grid: PuzzleSnapshotStore.Grid, kind: PuzzleKind) -> AnyPuzzle {
+        switch grid {
+        case .quartiles(let p): return .q(p)
+        case .wordSearch(let p): return .w(p)
+        case .crossword(let p): return kind == .minicross ? .x(p) : .c(p)
+        case .anygram(let p): return .a(p)
+        }
+    }
+
+    private func saveDailyGrid(_ game: AnyPuzzle, kind: PuzzleKind, language: PuzzleLanguage, day: Int) -> AnyPuzzle {
         let grid: PuzzleSnapshotStore.Grid
         switch game {
         case .q(let p): grid = .quartiles(p)
         case .w(let p): grid = .wordSearch(p)
         case .c(let p), .x(let p): grid = .crossword(p)
         case .a(let p): grid = .anygram(p)
-        default: return
+        default: return game
         }
-        PuzzleSnapshotStore.save(grid, kind: kind, language: language, day: day, defaults: progress.defaults)
+        let saved = PuzzleSnapshotStore.save(grid, kind: kind, language: language, day: day, defaults: progress.defaults)
+        return fromGrid(saved, kind: kind)
     }
 
     /// Records what a freshly built puzzle used, so later rounds can avoid it.
@@ -732,7 +771,7 @@ struct PuzzlesScreen: View {
 
     private func setDebugDay(_ value: Int) {
         progress.debugDayOffset = value
-        regenerateAllDaily()
+        dailyKey = DailyKey()
     }
 
     /// Drops the cached puzzles so the daily set is rebuilt for the new date.

@@ -83,22 +83,38 @@ final class KuizzyPass: ObservableObject {
     }
 
     /// Mira las compras vigentes (sin red si ya están en el dispositivo).
-    func refresh() async {
-        var owned = false
-        for await entitlement in Transaction.currentEntitlements {
-            if case .verified(let t) = entitlement, t.productID == FreeTier.productID, t.revocationDate == nil { owned = true }
+    private static func entitlement() async -> Bool? {
+        var uncertain = false
+        for await result in Transaction.currentEntitlements {
+            switch result {
+            case .verified(let transaction) where transaction.productID == FreeTier.productID:
+                return transaction.revocationDate == nil
+            case .unverified(let transaction, _) where transaction.productID == FreeTier.productID:
+                uncertain = true
+            default: continue
+            }
         }
+        return uncertain || Task.isCancelled ? nil : false
+    }
+
+    private var revision = 0
+
+    func refresh() async {
+        revision += 1
+        let version = revision
+        guard let owned = await Self.entitlement(), revision == version, !Task.isCancelled else { return }
         set(owned)
     }
 
     func purchase() async {
+        guard !busy else { return }
+        busy = true
+        defer { busy = false }
         await loadProduct()
         guard let product else {
             message = AppLanguage.text("La tienda no responde. Prueba más tarde.", "The store is not responding. Try again later.")
             return
         }
-        busy = true
-        defer { busy = false }
         do {
             switch try await product.purchase() {
             case .success(let result):
@@ -121,16 +137,40 @@ final class KuizzyPass: ObservableObject {
     }
 
     func restore() async {
+        await restore(sync: { try await AppStore.sync() }, read: { await Self.entitlement() })
+    }
+
+    func restore(sync: () async throws -> Void, read: () async -> Bool?) async {
+        guard !busy else { return }
         busy = true
+        message = nil
+        revision += 1
         defer { busy = false }
-        try? await AppStore.sync()
-        await refresh()
-        if !unlocked {
-            message = AppLanguage.text("No hay ninguna compra que restaurar con esta cuenta.", "There is no purchase to restore on this account.")
+        do {
+            try await sync()
+            try Task.checkCancellation()
+            let version = revision
+            let owned = await read()
+            guard !Task.isCancelled, version == revision else { return }
+            guard let owned else {
+                message = AppLanguage.text("No se pudo verificar la compra.", "The purchase could not be verified.")
+                return
+            }
+            set(owned)
+            if !owned {
+                message = AppLanguage.text("No hay ninguna compra que restaurar con esta cuenta.", "There is no purchase to restore on this account.")
+            }
+        } catch is CancellationError {
+            return
+        } catch StoreKitError.userCancelled {
+            return
+        } catch {
+            message = AppLanguage.text("No se pudieron restaurar las compras. Inténtalo más tarde.", "Could not restore purchases. Try again later.")
         }
     }
 
     private func set(_ owned: Bool) {
+        revision += 1
         #if DEBUG
         if ProcessInfo.processInfo.environment["NR_PASS"] != nil || ProcessInfo.processInfo.environment["QW_PASS"] != nil {
             unlocked = FreeTier.unlocked

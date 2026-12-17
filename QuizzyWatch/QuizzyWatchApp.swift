@@ -138,25 +138,27 @@ final class WatchHub: ObservableObject {
     @Published private(set) var puzzles: [PuzzleKind: WatchPuzzle] = [:]
     @Published private(set) var preparing: Set<PuzzleKind> = []
     private(set) var language = AppLanguage.current
-    private var loadedDay: Int?
+    private var loadedKey: DailyKey?
+    private var jobs: [PuzzleKind: Task<Void, Never>] = [:]
 
     var offered: [PuzzleKind] { Self.kinds.filter { PuzzleKind.offered(in: language).contains($0) } }
 
     /// Carga (o recarga si cambió el día/idioma) los diarios. Lo lento (Anygram) va en segundo plano.
     func refreshIfNeeded() {
-        let day = PuzzleSeed.dayIndex()
-        let lang = AppLanguage.current
-        guard loadedDay != day || lang != language else { return }
-        loadedDay = day
+        let date = Date()
+        let key = DailyKey(date: date)
+        guard loadedKey != key else { return }
+        resetJobs(for: key)
+        let lang = key.language
         language = lang
         puzzles = [:]
-        for kind in offered { loadDaily(kind, day: day) }
+        for kind in offered { loadDaily(kind, day: key.day, date: date) }
         AnygramPrefetch.ensureReady(language: lang, defaults: PuzzleProgress.shared.defaults)
     }
 
-    private func loadDaily(_ kind: PuzzleKind, day: Int) {
+    private func loadDaily(_ kind: PuzzleKind, day: Int, date: Date) {
         let lang = language
-        let seed = PuzzleSeed.daily(kind: kind)
+        let seed = PuzzleSeed.daily(kind: kind, date: date)
         let defaults = PuzzleProgress.shared.defaults
         switch kind {
         case .wordle:
@@ -170,17 +172,18 @@ final class WatchHub: ObservableObject {
         case .sudoku:
             puzzles[kind] = .sudoku(Self.watchSudoku(seed: seed))
         case .anygram:
-            // Solo si es de la semilla del reloj: hasta 2026-12-06 el reloj usaba la del iPhone.
-            if case .anygram(let p)? = PuzzleSnapshotStore.load(kind: kind, language: lang, day: day, defaults: defaults),
-               p.id.hasSuffix("-\(seed)") {
+            // Preserve a frozen board even if it predates the watch-specific seed.
+            if case .anygram(let p)? = PuzzleSnapshotStore.load(kind: kind, language: lang, day: day, defaults: defaults) {
                 puzzles[kind] = .anygram(p)
                 return
             }
             generate(kind) { AnygramPuzzle.generate(seed: seed, language: lang).map(WatchPuzzle.anygram) } store: { puzzle in
                 // Igual que el iPhone: el diario se congela para que un cambio de listas no lo altere.
                 if case .anygram(let p) = puzzle {
-                    PuzzleSnapshotStore.save(.anygram(p), kind: kind, language: lang, day: day, defaults: defaults)
+                    let grid = PuzzleSnapshotStore.save(.anygram(p), kind: kind, language: lang, day: day, defaults: defaults)
+                    if case .anygram(let saved) = grid { return .anygram(saved) }
                 }
+                return puzzle
             }
         default:
             break
@@ -217,16 +220,28 @@ final class WatchHub: ObservableObject {
         }
     }
 
+    private func resetJobs(for key: DailyKey) {
+        for task in jobs.values { task.cancel() }
+        jobs.removeAll()
+        preparing.removeAll()
+        loadedKey = key
+    }
+
     private func generate(_ kind: PuzzleKind, _ make: @escaping @Sendable () -> WatchPuzzle?,
-                          store: ((WatchPuzzle) -> Void)? = nil) {
-        guard !preparing.contains(kind) else { return }
+                          store: ((WatchPuzzle) -> WatchPuzzle)? = nil) {
+        guard let key = loadedKey, jobs[kind] == nil else { return }
         preparing.insert(kind)
-        Task {
+        jobs[kind] = Task {
             let box = await Task.detached(priority: .userInitiated) { WatchPuzzleBox(make()) }.value
+            guard !Task.isCancelled, loadedKey == key else { return }
+            jobs[kind] = nil
             preparing.remove(kind)
+            guard key == DailyKey() else {
+                refreshIfNeeded()
+                return
+            }
             guard let puzzle = box.value else { return }
-            store?(puzzle)
-            puzzles[kind] = puzzle
+            puzzles[kind] = store?(puzzle) ?? puzzle
         }
     }
 
@@ -259,6 +274,8 @@ struct WatchHomeView: View {
     @EnvironmentObject private var hub: WatchHub
     @ObservedObject private var progress = PuzzleProgress.shared
     @Environment(\.scenePhase) private var phase
+    @Environment(\.locale) private var locale
+    @AppStorage(AppLanguage.storageKey) private var languageSelection = "system"
     @State private var path = NavigationPath()
     /// Kuizzy completo (2026-11-30): un arcade gratis al día; los demás, con candado.
     @ObservedObject private var pass = KuizzyPass.shared
@@ -327,7 +344,14 @@ struct WatchHomeView: View {
             }
             #endif
         }
-        .onChange(of: phase) { _, new in if new == .active { hub.refreshIfNeeded() } }
+        .onChange(of: locale.identifier + languageSelection) { hub.refreshIfNeeded() }
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in hub.refreshIfNeeded() }
+        .onChange(of: phase) { _, new in
+            if new == .active {
+                hub.refreshIfNeeded()
+                GameCenter.retry()
+            }
+        }
     }
 
     private func row(_ kind: PuzzleKind) -> some View {
@@ -411,17 +435,18 @@ struct WatchGameScreen: View {
     let kind: PuzzleKind
     @EnvironmentObject private var hub: WatchHub
     @State private var passRequest: WatchPassRequest?
+    @State private var playing: WatchPuzzle?
 
     var body: some View {
         Group {
-            if hub.preparing.contains(kind) || hub.puzzles[kind] == nil {
+            if let puzzle = playing ?? (hub.preparing.contains(kind) ? nil : hub.puzzles[kind]) {
+                content(puzzle).id(puzzle.id).onAppear { playing = puzzle }
+            } else {
                 VStack(spacing: 8) {
                     ProgressView()
                     Text(AppLanguage.text("Preparando \(kind.title)…", "Preparing \(kind.title)…"))
                         .font(.footnote).foregroundStyle(WTheme.inkSecondary)
                 }
-            } else if let puzzle = hub.puzzles[kind] {
-                content(puzzle).id(puzzle.id)
             }
         }
         .containerBackground(WTheme.color(kind).gradient.opacity(0.35), for: .navigation)
@@ -431,8 +456,10 @@ struct WatchGameScreen: View {
     @ViewBuilder private func content(_ puzzle: WatchPuzzle) -> some View {
         // «Jugar otro» es de pago (2026-11-30): sin pagar, sale la pantalla de venta.
         let another = {
-            if KuizzyPass.shared.unlocked { hub.playAnother(kind) }
-            else {
+            if KuizzyPass.shared.unlocked {
+                playing = nil
+                hub.playAnother(kind)
+            } else {
                 passRequest = WatchPassRequest(reason: AppLanguage.text(
                     "El \(kind.title) de hoy es gratis. Para jugar otro, Kuizzy completo.",
                     "Today's \(kind.title) is free. Play another with Kuizzy Complete."))
