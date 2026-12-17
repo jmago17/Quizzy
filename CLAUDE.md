@@ -1202,6 +1202,32 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     las demás suites (`Squadron` falló 1 vez, la intermitente de siempre; 43/43 al repetir), build iOS, capturas en iPhone 18 Pro
     del 9×9 (cabe sin desplazar), del mini y de la portada («0 de 12»). **Sin verificar:** jugar el grande con el dedo; si el
     grande es demasiado largo o difícil; el 9×9 en la exterior del Duo y en apaisado; inglés.
-  - **Pendiente para la ficha de la tienda:** la descripción habla del autodefinido y una de las capturas es del autodefinido.
+  - ~~Pendiente para la ficha de la tienda~~: hecho el 2026-12-17 (entrada de ese día).
 - 2026-12-16 — Build 138 (1.2.1) añadido al grupo «Público», pero Apple rechaza la revisión beta: «This version and prior versions
   are closed for beta review submission» (la 1.2.1 está en revisión de la App Store). No llega a los testers externos.
+- 2026-12-17 — **1.3 en TestFlight público y ficha de la 1.3 preparada (SIN enviar a la tienda).** Pedido de Josu («lanza el
+  externo de la 1.3 al grupo Público. Y arregla la description y la captura del AppStore»).
+  - La 1.2.1 ya estaba aprobada y en la tienda (`READY_FOR_SALE`): lo del build 138 en «Público» queda sin objeto.
+  - «External TestFlight Build» con `main` en `c5fca1c` → **build 142** (VALID), notas «Qué probar» es-ES/en-US, añadido a
+    «Internal» y «Público» con `--submit`: interno `IN_BETA_TESTING`, externo `WAITING_FOR_BETA_REVIEW` (1.º de la 1.3).
+  - **Versión 1.3 creada en ASC** (`060cb54f-fba9-4ec3-8079-9b26c29790c8`, `PREPARE_FOR_SUBMISSION`, publicación automática,
+    copiada de la 1.2.1 sin «Novedades»). SIN build asociado y SIN enviar (Josu no lo ha pedido). Para enviarla: asociar el
+    142 (o uno posterior del workflow externo) y crear el envío.
+  - **Textos** (fuente nueva `metadata/version/1.3/`, subidos con `asc metadata push --app 6835185679 --version 1.3
+    --platform IOS --dir metadata`): fuera «Mini crucigrama, Autodefinido» → «Crucigrama: mini cada día y grande los
+    domingos»; añadidos Sudoku y el laberinto de bola (pendiente desde la 1.2); en inglés «KUIZZY FULL» → «KUIZZY COMPLETE»
+    (el nombre real de la compra). «Doce pasatiempos» vuelve a ser cierto (12 en español). Palabras clave: «autodefinido» →
+    «sudoku» (es-ES) / «crucigrama» (es-MX); en-US «brain» y «riddle» → «sudoku» (límite de 100). «Novedades» es-ES/es-MX/en-US.
+  - **Capturas**: rehechas la 2.ª (portada: salía la tarjeta «Autodefinido») y la 7.ª (era el Autodefinido; ahora el 9×9 en
+    español con «CRUCIGRAMA · Mini cada día, grande el domingo» y el mini en inglés con «CROSSWORD · A fresh grid every
+    day»), en iPhone 6,9" e iPad 13", es-ES y en-US (8 ficheros). Se borraron solo esas dos de cada juego, se subieron las
+    nuevas y se reordenó; las otras 7 son las de siempre (no se re-subieron para no recomprimirlas). Comprobado por suma de
+    control que las 8 de ASC son las nuevas y que los 4 juegos tienen 9 en orden, `COMPLETE`.
+  - `Tools/ficha/` actualizado: el crucigrama se captura con `NR_CROSS_BIG=1` en español y `NR_GAME=minicross` en inglés;
+    `compose.py` sin la entrada `crossword`; `enmarcar.sh` con `minicross` en el orden.
+  - **El crucigrama en inglés es SIEMPRE un 4×4** (`EnglishPuzzleLexicon.crossword`: las 60 semillas probadas dan 4×4, 8
+    palabras). La captura lo enseña tal cual; en el iPad se ve pobre. No tocado.
+  - Capturas sacadas en un iPhone 18 Pro y un iPad Pro 13" TEMPORALES (borrados): el iPhone 18 Pro compartido lo estaba usando
+    otra sesión (Printables, con `xcodebuild` en marcha) y no se tocó.
+  - **Sin verificar:** la ficha vista en la tienda (no se ve hasta publicar la 1.3); que Apple apruebe la revisión beta del 142.
+

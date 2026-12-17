@@ -8,7 +8,7 @@
 # Ojo: `frames frame -o` SOBRESCRIBE si dos entradas se llaman igual; por eso cada tanda va a su carpeta.
 set -euo pipefail
 S=$1; PY=${2:-python3}; HERE=$(cd "$(dirname "$0")" && pwd)
-ORDER=murdoku,hub,wordle,anygram,decoder,arrows,crossword,planes,watch
+ORDER=murdoku,hub,wordle,anygram,decoder,arrows,minicross,planes,watch
 rm -rf "$S/framed" "$S/out2"; mkdir -p "$S/framed/watch"
 frames frame -o "$S/framed/watch" "$S/raw/APP_WATCH_ULTRA" > /dev/null
 for l in es en; do

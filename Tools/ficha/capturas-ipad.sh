@@ -31,6 +31,6 @@ for lang in es en; do xcrun simctl spawn $U defaults write $BID appLanguage $lan
   shot pad/$lang anygram 16 SIMCTL_CHILD_NR_GAME=anygram SIMCTL_CHILD_NR_ANYFOUND=6
   shot pad/$lang decoder 16 SIMCTL_CHILD_NR_GAME=decoder SIMCTL_CHILD_NR_DECODER_FIXTURE=mid
   shot pad/$lang arrows 14 SIMCTL_CHILD_NR_GAME=arrows SIMCTL_CHILD_NR_ARROWS_LEVEL=4
-  shot pad/$lang crossword 14 SIMCTL_CHILD_NR_GAME=crossword
+  if [ $lang = es ]; then shot pad/$lang minicross 14 SIMCTL_CHILD_NR_CROSS_BIG=1; else shot pad/$lang minicross 14 SIMCTL_CHILD_NR_GAME=minicross; fi
   shot pad/$lang planes 11 SIMCTL_CHILD_NR_GAME=planes SIMCTL_CHILD_NR_DEMO=1
 done

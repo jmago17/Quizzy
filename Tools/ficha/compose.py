@@ -1,6 +1,6 @@
 """Compone capturas de la App Store: titular arriba + dispositivo.
 Uso: compose.py <iphone|ipad> <es|en> <dir_capturas> <dir_reloj> <dir_salida> <orden,separado,por,comas>
-  p. ej. murdoku,hub,wordle,anygram,decoder,arrows,crossword,planes,watch
+  p. ej. murdoku,hub,wordle,anygram,decoder,arrows,minicross,planes,watch
 Si las capturas ya traen el marco real del dispositivo (ficheros `*_framed.png` de `frames`, ver `enmarcar.sh`), se pegan
 tal cual con su sombra; si no, se dibuja un marco genérico de esquinas redondeadas."""
 import sys, os
@@ -32,8 +32,7 @@ T = {
   'anygram': ('ANYGRAM', 'Encuentra todos\nlos anagramas', (95, 205, 190)),
   'decoder': ('DECODER', 'Descifra el código\nde colores', (240, 170, 70)),
   'arrows': ('FLECHAZO', 'Niveles sin fin,\ntres vidas', (235, 120, 150)),
-  'crossword': ('CRUCIGRAMAS', 'Autodefinido, mini\ny sopa de letras', (130, 160, 235)),
-  'minicross': ('CRUCIGRAMAS', 'Autodefinido, mini\ny sopa de letras', (130, 160, 235)),
+  'minicross': ('CRUCIGRAMA', 'Mini cada día,\ngrande el domingo', (130, 160, 235)),
   'planes': ('ESCUADRÓN', 'Y un arcade\npara desconectar', (240, 200, 80)),
   'watch': ('APPLE WATCH', 'Arcades con\nla Corona Digital', (240, 120, 100)),
   'foot': 'Sin anuncios · Sin registro · Sin suscripción',
@@ -45,8 +44,7 @@ T = {
   'anygram': ('ANYGRAM', 'Find every\nanagram', (95, 205, 190)),
   'decoder': ('DECODER', 'Crack the\ncolour code', (240, 170, 70)),
   'arrows': ('FLY OUT', 'Endless levels,\nthree lives', (235, 120, 150)),
-  'crossword': ('CROSSWORDS', 'Crossword, mini\nand word search', (130, 160, 235)),
-  'minicross': ('CROSSWORDS', 'Crossword, mini\nand word search', (130, 160, 235)),
+  'minicross': ('CROSSWORD', 'A fresh grid\nevery day', (130, 160, 235)),
   'planes': ('SQUADRON', 'And an arcade\nto unwind', (240, 200, 80)),
   'watch': ('APPLE WATCH', 'Arcade games on\nthe Digital Crown', (240, 120, 100)),
   'foot': 'No ads · No sign-up · No subscription',

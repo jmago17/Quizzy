@@ -27,8 +27,8 @@ for lang in es en; do
   shot $lang anygram 16 SIMCTL_CHILD_NR_GAME=anygram SIMCTL_CHILD_NR_ANYFOUND=6
   shot $lang decoder 16 SIMCTL_CHILD_NR_GAME=decoder SIMCTL_CHILD_NR_DECODER_FIXTURE=mid
   shot $lang arrows 14 SIMCTL_CHILD_NR_GAME=arrows SIMCTL_CHILD_NR_ARROWS_LEVEL=4
-  shot $lang minicross 14 SIMCTL_CHILD_NR_GAME=minicross
-  shot $lang crossword 14 SIMCTL_CHILD_NR_GAME=crossword
+  # Crucigrama: en español, el grande de los domingos (NR_CROSS_BIG); en inglés no hay grande, el mini del día.
+  if [ $lang = es ]; then shot $lang minicross 14 SIMCTL_CHILD_NR_CROSS_BIG=1; else shot $lang minicross 14 SIMCTL_CHILD_NR_GAME=minicross; fi
   shot $lang planes 11 SIMCTL_CHILD_NR_GAME=planes SIMCTL_CHILD_NR_DEMO=1
   shot $lang paywall 12 SIMCTL_CHILD_NR_PAYWALL=1 SIMCTL_CHILD_NR_PASS=0
 done
