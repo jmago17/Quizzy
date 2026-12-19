@@ -814,6 +814,90 @@ private struct PZVolumeModifier: ViewModifier {
             }
     }
 }
+// MARK: - Cristal de las fichas del icono
+
+/// Acabado «caramelo de cristal» de las fichas del icono de la app (Josu, 2026-12-19): degradado claro arriba y
+/// oscuro abajo, franja de brillo en la mitad superior, borde que brilla arriba y se apaga abajo, y sombra.
+/// `pzGlassCard` lo aplica a una tarjeta oscura con un tinte suave del juego; `PZCandyTile` es la ficha a color pleno.
+extension View {
+    func pzGlassCard(_ tint: Color, radius: CGFloat = PZRadius.card) -> some View {
+        modifier(PZGlassCardModifier(tint: tint, radius: radius))
+    }
+}
+
+private struct PZGlassCardModifier: ViewModifier {
+    let tint: Color
+    let radius: CGFloat
+
+    func body(content: Content) -> some View {
+        let shape = PZRadius.rect(radius)
+        content
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background {
+                shape
+                    .fill(LinearGradient(colors: [PZColor.surface.mix(with: tint, by: 0.14).mix(with: .white, by: 0.06),
+                                                  PZColor.surface.mix(with: tint, by: 0.06).mix(with: .black, by: 0.18)],
+                                         startPoint: .top, endPoint: .bottom))
+                    .overlay(alignment: .top) { PZGloss(radius: radius, strength: 0.13) }
+                    .clipShape(shape)
+                    .overlay {
+                        shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.30), tint.opacity(0.22), .black.opacity(0.35)],
+                                                          startPoint: .top, endPoint: .bottom), lineWidth: 1)
+                    }
+                    .shadow(color: .black.opacity(0.45), radius: 8, y: 5)
+                    .shadow(color: tint.opacity(0.10), radius: 14)
+            }
+    }
+}
+
+/// Franja de brillo de la mitad superior, con el borde inferior suave (como el reflejo de las fichas del icono).
+private struct PZGloss: View {
+    let radius: CGFloat
+    var strength: Double
+
+    var body: some View {
+        GeometryReader { geo in
+            PZRadius.rect(max(radius - 3, 2))
+                .fill(LinearGradient(colors: [.white.opacity(strength), .white.opacity(strength * 0.25), .clear],
+                                     startPoint: .top, endPoint: .bottom))
+                .frame(height: geo.size.height * 0.52)
+                .padding(.horizontal, 3)
+                .padding(.top, 2)
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+/// Ficha de color pleno con el acabado del icono, para el símbolo de cada juego en la portada.
+struct PZCandyTile: View {
+    let symbol: String
+    let color: Color
+    var side: CGFloat = 44
+    var symbolSize: CGFloat = 18
+
+    var body: some View {
+        let radius = side * 0.28
+        let shape = PZRadius.rect(radius)
+        Image(systemName: symbol)
+            .font(.system(size: symbolSize, weight: .bold))
+            .foregroundStyle(.white)
+            .shadow(color: .black.opacity(0.25), radius: 1, y: 1)
+            .frame(width: side, height: side)
+            .background {
+                shape
+                    .fill(LinearGradient(colors: [color.mix(with: .white, by: 0.26), color.mix(with: .black, by: 0.18)],
+                                         startPoint: .top, endPoint: .bottom))
+                    .overlay(alignment: .top) { PZGloss(radius: radius, strength: 0.45) }
+                    .clipShape(shape)
+                    .overlay {
+                        shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.55), .clear, .black.opacity(0.25)],
+                                                          startPoint: .top, endPoint: .bottom), lineWidth: 1)
+                    }
+                    .shadow(color: .black.opacity(0.40), radius: 3, y: 2)
+            }
+    }
+}
+
 // MARK: - Borde fundido de tiras desplazables
 
 /// Funde el borde de una tira horizontal SOLO del lado donde queda contenido oculto, en vez de cortarlo en seco

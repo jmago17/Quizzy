@@ -852,11 +852,7 @@ struct PZFeaturedCard: View {
         let _ = languageSelection
         VStack(alignment: .leading, spacing: PZSpace.lg) {
             HStack(alignment: .top, spacing: PZSpace.md) {
-                Image(systemName: kind.symbol)
-                    .font(.system(size: 26, weight: .semibold))
-                    .foregroundStyle(ink)
-                    .frame(width: 56, height: 56)
-                    .background(PZColor.wash(ink), in: PZRadius.rect(PZRadius.tile))
+                PZCandyTile(symbol: kind.symbol, color: ink, side: 56, symbolSize: 26)
                     .accessibilityHidden(true)
                 Spacer(minLength: PZSpace.sm)
                 PZCapsuleBadge(text: heroEyebrow, color: badgeColor)
@@ -883,7 +879,7 @@ struct PZFeaturedCard: View {
                 .pzPrimaryPill()
         }
         .padding(PZSpace.xl)
-        .pzCard(PZRadius.hero)
+        .pzGlassCard(ink, radius: PZRadius.hero)
         .accessibilityElement(children: .combine)
         .accessibilityHint(state.hint)
     }
@@ -968,11 +964,7 @@ struct PZArcadeCard: View {
 
     var body: some View {
         HStack(spacing: PZSpace.md) {
-            Image(systemName: symbol)
-                .font(.system(size: 18, weight: .semibold))
-                .foregroundStyle(color)
-                .frame(width: 44, height: 44)
-                .background(PZColor.wash(color), in: Circle())
+            PZCandyTile(symbol: symbol, color: color)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: PZSpace.xxs) {
                 Text(title).font(PZFont.title).foregroundStyle(PZColor.ink)
@@ -993,7 +985,7 @@ struct PZArcadeCard: View {
         .padding(.horizontal, PZSpace.lg)
         .padding(.vertical, PZSpace.md)
         .frame(minHeight: 72)
-        .pzCard(PZRadius.card)
+        .pzGlassCard(color)
         .accessibilityElement(children: .combine)
         .accessibilityValue(locked ? AppLanguage.text("Bloqueado hoy", "Locked today") : "")
         .opacity(locked ? 0.72 : 1)
@@ -1029,11 +1021,7 @@ struct PZGameCard: View {
     var body: some View {
         let _ = languageSelection
         HStack(spacing: PZSpace.md) {
-            Image(systemName: kind.symbol)
-                .font(.system(size: 18, weight: .semibold))
-                .foregroundStyle(PZ.color(kind))
-                .frame(width: 44, height: 44)
-                .background(PZColor.wash(PZ.color(kind)), in: Circle())
+            PZCandyTile(symbol: kind.symbol, color: PZ.color(kind))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: PZSpace.xxs) {
                 Text(kind.title)
@@ -1066,7 +1054,7 @@ struct PZGameCard: View {
         .padding(.horizontal, PZSpace.lg)
         .padding(.vertical, PZSpace.md)
         .frame(minHeight: 72)
-        .pzCard(PZRadius.card)
+        .pzGlassCard(PZ.color(kind))
         .accessibilityElement(children: .combine)
         .accessibilityValue(locked ? AppLanguage.text("Bloqueado hoy", "Locked today") : state.label)
         .accessibilityHint(locked ? AppLanguage.text("Ver Kuizzy completo", "See Kuizzy Complete") : state.hint)

@@ -1236,3 +1236,15 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   explicar la 1.3 (crucigramas unidos, grande de 9×9 los domingos en español) y menciona que incluye el arreglo de Anygram.
   Sin tablas de Game Center nuevas en el envío (las del Autodefinido quedan sin uso, no se borran).
 
+- 2026-12-19 — **Portada: tarjetas con el acabado de cristal de las fichas del icono.** Josu: «ese acabado como cristal que
+  tienen [las fichas del icono], ¿puedes darles ese toque a los cuadrados que contienen los nombres de los juegos?».
+  - `PuzzleDesignSystem.swift` (sección «Cristal de las fichas del icono»): `.pzGlassCard(tint, radius:)` = marino con un tinte
+    del 14 % del color del juego en degradado, franja de brillo en la mitad de arriba (`PZGloss`), borde que brilla arriba y
+    oscurece abajo, y sombra. `PZCandyTile` = ficha cuadrada de color pleno con el mismo acabado y símbolo en blanco.
+  - Aplicado en `PZFeaturedCard`, `PZGameCard` y `PZArcadeCard` (antes `.pzCard` plana e icono en círculo lavado). `.pzCard`
+    sigue igual para el resto. Esto deja sin efecto «portada y tarjetas siguen planas» (2026-11-17).
+  - **Decisión mía:** el color pleno de caramelo va en la ficha del icono de cada tarjeta, no en la tarjeta entera (doce
+    tarjetas saturadas recargaban la portada y se leían peor). Primer intento con tinte del 20 %: en la destacada salía terroso.
+  - Verificado: build iOS, `GamesLanguage --mode all`, `FreeTier`, capturas de la portada en iPhone 18 Pro (pagado y sin pagar).
+    **Sin verificar:** tarjetas con candado y las de Arcade (bajo el pliegue, sin captura; mismo código), iPad, exterior del
+    Duo, iPhone real y fluidez del desplazamiento con las sombras.
