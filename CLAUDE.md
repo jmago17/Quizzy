@@ -1270,3 +1270,12 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   capturas encendido y apagado en iPhone 18 Pro. **Sin verificar:** los demás colores (solo se ven Trocitos, Sopa, Laberinto y
   Palabro), candados/insignias, Arcade, iPad, Duo, y fluidez al desplazar (cada tarjeta lleva desenfoques y dos sombras).
   Idea de Josu pendiente: pedir los rectángulos a ChatGPT/Codex como imagen (ver respuesta de ese día).
+- 2026-12-19 (5) — **PRUEBA, rama `prueba/caramelo-codex` (sin fusionar): fichas de caramelo dibujadas por Codex.** Idea de Josu.
+  Encargo en `Tools/candy-art/BRIEF.md` (Trocitos, sin símbolo, ficha cuadrada y tarjeta 3:1, pensada para 9 partes);
+  `codex exec -s workspace-write -C Tools/candy-art "Lee BRIEF.md…"` las dejó en la carpeta en ~2 min, con alfa real PERO con halo
+  rojo alrededor de la tarjeta y motas sueltas en la ficha (pese a pedir lo contrario). `Tools/candy-art/slice.swift`
+  (`swiftc -O`; `slice <in> <out> <alto_px>`) limpia (alfa < 150 fuera), recorta y reduce. Recursos `Candy/candy-trocitos-*`.
+  Se ven solo en DEBUG con `NR_CANDY_IMG=1` y solo en Trocitos (`PZCardStyle.art`); la tarjeta va con `capInsets` 26/30/20/30.
+  - Resultado (capturas en `Quizzy-20261114/shots-caramelo/`): la **ficha pequeña de Codex gana** (bisel acolchado de verdad;
+    la del código tiene un canto que parece otra capa debajo). La **tarjeta grande de Codex pierde**: el grano de la imagen se
+    estira en rayas verticales y el brillo de arriba queda en una franja fina. Pendiente de que Josu elija.
