@@ -1279,6 +1279,20 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   - Resultado (capturas en `Quizzy-20261114/shots-caramelo/`): la **ficha pequeña de Codex gana** (bisel acolchado de verdad;
     la del código tiene un canto que parece otra capa debajo). La **tarjeta grande de Codex pierde**: el grano de la imagen se
     estira en rayas verticales y el brillo de arriba queda en una franja fina. Pendiente de que Josu elija.
-
-## 2026-12-20 · Candy
-14 variantes de trocitos en Tools/candy-art, PNG 1024×1024 comprobados. Aliens usa magenta tras dos fallos de transparencia central. Revisar motas exteriores y tonos antes de integrar.
+- 2026-12-20 — **Fichas de caramelo de Codex en todos los juegos; tarjeta de color con bisel integrado.** Josu: «sí, encarga las
+  fichas de todos los colores a Codex». Cierra la prueba de la entrada anterior (fuera `NR_CANDY_IMG` y la tarjeta de imagen).
+  - 14 fichas más (`Tools/candy-art/BRIEF-colores.md`, referencia `trocitos_tile.png`, un color por juego/arcade, ya pasado por
+    `Color.candy`). Recursos `Candy/candy-<rawValue>` (168 px = 56 pt @3x, 592 KB en total) para los 12 juegos y los 3 arcades
+    del iPhone; `PZCardStyle.art(id)` = `"candy-\(id)"` y `PZCandyTile` dibuja la de código si falta el recurso.
+  - **Tropiezo, para no repetirlo:** `codex exec … -i img "encargo"` se quedó 4 h colgado en «Reading prompt from stdin»: `-i`
+    admite varias imágenes y se tragó el encargo como otra. Poner el encargo ANTES de `-i` y `< /dev/null`. Codex hizo además un
+    commit por su cuenta (las PNG y una nota suelta al final de este fichero, sustituida por esta entrada).
+  - Aliens vino sobre magenta: `Tools/leaks-art/key.swift` y luego `slice.swift`. Las demás, solo `slice.swift`; ninguna tenía
+    motas que movieran el recorte. Palabro tiene un cuadro interior algo más oscuro (se nota poco a 44 pt).
+  - `PZCandySurface` (tarjeta con «Tarjetas de color» y ficha de respaldo) rehecha sin el canto desplazado, que parecía otra capa:
+    bisel acolchado ancho (`strokeBorder` desenfocado, claro arriba-izquierda y oscuro abajo-derecha), oscurecido interior abajo,
+    media luna de brillo y filo de luz arriba.
+  - Verificado: build, `GamesLanguage --mode all`, `FreeTier`, hoja de contactos de las 15 sobre marino y capturas de la portada
+    con el interruptor apagado y encendido en iPhone 18 Pro (`Quizzy-20261114/shots-caramelo/fichas-codex-*.png`). **Sin
+    verificar:** las tarjetas bajo el pliegue (solo se ven Trocitos, Sopa, Laberinto y Palabro; el resto, en la hoja de
+    contactos), candados e insignias, iPad, Duo, iPhone real y fluidez al desplazar.

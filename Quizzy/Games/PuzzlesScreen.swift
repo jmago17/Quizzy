@@ -163,7 +163,7 @@ struct PuzzlesScreen: View {
                 LazyVGrid(columns: hubColumns, spacing: PZSpace.md) {
                     ForEach(arcadeOrder, id: \.self) { game in
                         Button { openArcade(game) } label: {
-                            PZArcadeCard(title: game.title, symbol: game.symbol, color: game.color,
+                            PZArcadeCard(title: game.title, symbol: game.symbol, color: game.color, art: PZCardStyle.art(game.rawValue),
                                          subtitle: arcadeSubtitle(game), locked: arcadeLocked(game))
                         }
                         .buttonStyle(.plain)
@@ -853,7 +853,7 @@ struct PZFeaturedCard: View {
         let _ = languageSelection
         VStack(alignment: .leading, spacing: PZSpace.lg) {
             HStack(alignment: .top, spacing: PZSpace.md) {
-                PZCandyTile(symbol: kind.symbol, color: ink, side: 56, symbolSize: 26, frosted: candy, art: PZCardStyle.art(kind))
+                PZCandyTile(symbol: kind.symbol, color: ink, side: 56, symbolSize: 26, frosted: candy, art: PZCardStyle.art(kind.rawValue))
                     .accessibilityHidden(true)
                 Spacer(minLength: PZSpace.sm)
                 PZCapsuleBadge(text: heroEyebrow, color: candy ? .white : badgeColor)
@@ -889,7 +889,7 @@ struct PZFeaturedCard: View {
             }
         }
         .padding(PZSpace.xl)
-        .pzGlassCard(ink, radius: PZRadius.hero, candy: candy, art: PZCardStyle.art(kind))
+        .pzGlassCard(ink, radius: PZRadius.hero, candy: candy)
         .accessibilityElement(children: .combine)
         .accessibilityHint(state.hint)
     }
@@ -971,13 +971,14 @@ struct PZArcadeCard: View {
     let title: String
     let symbol: String
     let color: Color
+    var art: String? = nil
     let subtitle: String
     var locked = false
     @AppStorage(PZCardStyle.candyKey) private var candy = false
 
     var body: some View {
         HStack(spacing: PZSpace.md) {
-            PZCandyTile(symbol: symbol, color: color, frosted: candy)
+            PZCandyTile(symbol: symbol, color: color, frosted: candy, art: art)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: PZSpace.xxs) {
                 Text(title).font(PZFont.title).foregroundStyle(PZCardStyle.ink(candy))
@@ -1035,7 +1036,7 @@ struct PZGameCard: View {
     var body: some View {
         let _ = languageSelection
         HStack(spacing: PZSpace.md) {
-            PZCandyTile(symbol: kind.symbol, color: PZ.color(kind), frosted: candy, art: PZCardStyle.art(kind))
+            PZCandyTile(symbol: kind.symbol, color: PZ.color(kind), frosted: candy, art: PZCardStyle.art(kind.rawValue))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: PZSpace.xxs) {
                 Text(kind.title)
@@ -1068,7 +1069,7 @@ struct PZGameCard: View {
         .padding(.horizontal, PZSpace.lg)
         .padding(.vertical, PZSpace.md)
         .frame(minHeight: 72)
-        .pzGlassCard(PZ.color(kind), candy: candy, art: PZCardStyle.art(kind))
+        .pzGlassCard(PZ.color(kind), candy: candy)
         .accessibilityElement(children: .combine)
         .accessibilityValue(locked ? AppLanguage.text("Bloqueado hoy", "Locked today") : state.label)
         .accessibilityHint(locked ? AppLanguage.text("Ver Kuizzy completo", "See Kuizzy Complete") : state.hint)

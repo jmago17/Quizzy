@@ -821,8 +821,8 @@ private struct PZVolumeModifier: ViewModifier {
 /// `pzGlassCard` lo aplica a una tarjeta oscura con un tinte suave del juego; `PZCandyTile` es la ficha a color pleno.
 extension View {
     /// `candy` = la tarjeta entera de color pleno, como las fichas del icono (interruptor de Ajustes, `PZCardStyle`).
-    func pzGlassCard(_ tint: Color, radius: CGFloat = PZRadius.card, candy: Bool = false, art: String? = nil) -> some View {
-        modifier(PZGlassCardModifier(tint: tint, radius: radius, candy: candy, art: art))
+    func pzGlassCard(_ tint: Color, radius: CGFloat = PZRadius.card, candy: Bool = false) -> some View {
+        modifier(PZGlassCardModifier(tint: tint, radius: radius, candy: candy))
     }
 }
 
@@ -835,32 +835,15 @@ enum PZCardStyle {
     static func secondary(_ candy: Bool) -> Color { candy ? .white.opacity(0.86) : PZColor.inkSecondary }
     static func tertiary(_ candy: Bool) -> Color { candy ? .white.opacity(0.75) : PZColor.inkTertiary }
 
-    /// PRUEBA (2026-12-19): fichas dibujadas por Codex (`Tools/candy-art/`) en vez de `PZCandySurface`. Solo Trocitos y solo en
-    /// DEBUG con `NR_CANDY_IMG=1`, para comparar en capturas. Devuelve el prefijo del recurso (`<art>-card`, `<art>-tile`).
-    static func art(_ kind: PuzzleKind) -> String? {
-        #if DEBUG
-        if kind == .quartiles, ProcessInfo.processInfo.environment["NR_CANDY_IMG"] == "1" { return "candy-trocitos" }
-        #endif
-        return nil
-    }
-}
-
-/// Ficha de Codex estirada en 9 partes: esquinas, bisel y brillo de arriba quedan fijos; se estira solo el centro liso.
-private struct PZCandyArt: View {
-    let name: String
-    var body: some View {
-        Image("\(name)-card")
-            .resizable(capInsets: EdgeInsets(top: 26, leading: 30, bottom: 20, trailing: 30), resizingMode: .stretch)
-            .shadow(color: .black.opacity(0.45), radius: 7, y: 6)
-            .allowsHitTesting(false)
-    }
+    /// Ficha del icono dibujada por Codex (`Tools/candy-art/`, recurso `candy-<id>` en `Assets.xcassets/Candy`).
+    /// Si un juego no la tiene, `PZCandyTile` la dibuja con `PZCandySurface`.
+    static func art(_ id: String) -> String { "candy-\(id)" }
 }
 
 private struct PZGlassCardModifier: ViewModifier {
     let tint: Color
     let radius: CGFloat
     let candy: Bool
-    let art: String?
 
     func body(content: Content) -> some View {
         let shape = PZRadius.rect(radius)
@@ -868,9 +851,7 @@ private struct PZGlassCardModifier: ViewModifier {
             .shadow(color: .black.opacity(candy ? 0.28 : 0), radius: 1.5, y: 1)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background {
-                if candy, let art {
-                    PZCandyArt(name: art)
-                } else if candy {
+                if candy {
                     PZCandySurface(color: tint.candy, radius: radius, depth: 5)
                 } else {
                     glass(shape)
@@ -920,7 +901,7 @@ struct PZCandyTile: View {
     var symbolSize: CGFloat = 18
     /// Sobre una tarjeta del mismo color: ficha de cristal blanco translúcido en vez de color pleno.
     var frosted = false
-    /// Prueba con la ficha de Codex (`PZCardStyle.art`).
+    /// Imagen de Codex de la ficha (`PZCardStyle.art`); sin ella, se dibuja.
     var art: String? = nil
 
     var body: some View {
@@ -943,8 +924,8 @@ struct PZCandyTile: View {
                                                               startPoint: .top, endPoint: .bottom), lineWidth: 1.2)
                         }
                         .shadow(color: .black.opacity(0.22), radius: 3, y: 2)
-                } else if let art {
-                    Image("\(art)-tile").resizable().shadow(color: .black.opacity(0.40), radius: 3, y: 2)
+                } else if let art, UIImage(named: art) != nil {
+                    Image(art).resizable().shadow(color: .black.opacity(0.40), radius: 3, y: 2)
                 } else {
                     PZCandySurface(color: color.candy, radius: radius, depth: max(2, side * 0.06))
                 }
@@ -966,44 +947,43 @@ extension Color {
 struct PZCandySurface: View {
     let color: Color
     let radius: CGFloat
-    /// Grosor del canto, en puntos.
+    /// Grosor del canto, en puntos: sombra interior abajo, dentro de la misma pieza (antes un labio desplazado debajo,
+    /// que se leía como otra capa: comparado con la ficha de Codex el 2026-12-19).
     var depth: CGFloat = 4
 
     var body: some View {
         let shape = PZRadius.rect(radius)
         GeometryReader { geo in
             let w = geo.size.width, h = geo.size.height
-            let bevel = min(max(min(w, h) * 0.07, 3), 9)
+            let bevel = min(max(min(w, h) * 0.11, 4), 14)
             ZStack {
-                // Cara: casi lisa, un pelo más clara arriba.
-                shape.fill(LinearGradient(colors: [color.mix(with: .white, by: 0.10), color, color.mix(with: .black, by: 0.06)],
-                                          startPoint: .top, endPoint: .bottom))
-                // Luz interior suave arriba a la izquierda.
-                shape.fill(RadialGradient(colors: [.white.opacity(0.22), .clear], center: UnitPoint(x: 0.25, y: 0.1),
-                                          startRadius: 0, endRadius: max(w, h) * 0.75))
-                // Bisel acolchado.
-                shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.55), .white.opacity(0.05), .black.opacity(0.28)],
+                // Cara: un pelo más clara arriba a la izquierda.
+                shape.fill(LinearGradient(colors: [color.mix(with: .white, by: 0.12), color, color.mix(with: .black, by: 0.05)],
+                                          startPoint: .topLeading, endPoint: .bottomTrailing))
+                // Grosor: el borde de abajo se oscurece por dentro.
+                shape.strokeBorder(LinearGradient(colors: [.clear, .clear, color.mix(with: .black, by: 0.45)],
+                                                  startPoint: .top, endPoint: .bottom), lineWidth: depth * 1.6)
+                    .blur(radius: depth * 0.7)
+                // Bisel acolchado ancho y difuminado: luz arriba-izquierda, sombra abajo-derecha.
+                shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.50), .white.opacity(0.06), .black.opacity(0.22)],
                                                   startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: bevel)
-                    .blur(radius: bevel * 0.45)
+                    .blur(radius: bevel * 0.6)
                 // Media luna de brillo húmedo pegada arriba.
                 Capsule()
-                    .fill(LinearGradient(colors: [.white.opacity(0.60), .white.opacity(0.12), .clear],
+                    .fill(LinearGradient(colors: [.white.opacity(0.55), .white.opacity(0.10), .clear],
                                          startPoint: .top, endPoint: .bottom))
-                    .frame(width: w - bevel * 2.2, height: min(h * 0.38, max(bevel * 3.2, 14)))
-                    .blur(radius: bevel * 0.25)
+                    .frame(width: w - bevel * 2, height: min(h * 0.36, max(bevel * 2.6, 14)))
+                    .blur(radius: bevel * 0.3)
                     .frame(maxHeight: .infinity, alignment: .top)
-                    .padding(.top, bevel * 0.45)
-                // Filo de luz fino en el canto superior.
-                shape.inset(by: 1).stroke(LinearGradient(colors: [.white.opacity(0.85), .white.opacity(0)],
-                                                         startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.35)), lineWidth: 1.2)
+                    .padding(.top, bevel * 0.35)
+                // Filo de luz fino en el canto superior y borde exterior algo más oscuro.
+                shape.inset(by: 1).stroke(LinearGradient(colors: [.white.opacity(0.80), .white.opacity(0)],
+                                                         startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.3)), lineWidth: 1.2)
+                shape.strokeBorder(color.mix(with: .black, by: 0.30).opacity(0.6), lineWidth: 0.75)
             }
             .clipShape(shape)
-            .background {
-                // Canto: la pastilla tiene cuerpo.
-                shape.fill(color.mix(with: .black, by: 0.42)).offset(y: depth)
-            }
         }
-        .shadow(color: .black.opacity(0.45), radius: 7, y: 4 + depth)
+        .shadow(color: .black.opacity(0.45), radius: 7, y: 5)
         .allowsHitTesting(false)
     }
 }
