@@ -1261,3 +1261,12 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
 - 2026-12-19 (3) — **Versión 1.3.1** (`MARKETING_VERSION` en `project.yml` y `.pbxproj`; iPhone y reloj dicen 1.3.1 en el
   Info.plist del build). Josu: «la 1.3 ya está cerrada». Los builds 147 y 149 (cristal y tarjetas de color) salieron como 1.3
   con el tren ya cerrado: los que valen son los de 1.3.1. Al cambiar de versión, subir `MARKETING_VERSION` ANTES de lanzar.
+- 2026-12-19 (4) — **Acabado de caramelo de verdad** (Josu: «no es así, es más caramelo el brillante acabado que busco»).
+  Mirando el icono de cerca, lo que faltaba: color VIVO casi liso (la paleta «Noche» es apagada), canto con grosor, bisel
+  acolchado, filo de luz arriba y media luna de brillo húmedo. Todo en `PZCandySurface` (`PuzzleDesignSystem.swift`), que usan la
+  ficha del icono (`PZCandyTile`, en los dos modos) y la tarjeta con «Tarjetas de color» encendido. `Color.candy` sube saturación y
+  brillo (HSB: s·1,25+0,05 hasta 0,9; b·1,08+0,06 hasta 0,96); con s·1,35+0,08 Trocitos salía rojo puro, más chillón que el coral
+  del icono. En modo color el texto lleva sombra suave (como la K). Verificado: build, `GamesLanguage --mode all`, `FreeTier`,
+  capturas encendido y apagado en iPhone 18 Pro. **Sin verificar:** los demás colores (solo se ven Trocitos, Sopa, Laberinto y
+  Palabro), candados/insignias, Arcade, iPad, Duo, y fluidez al desplazar (cada tarjeta lleva desenfoques y dos sombras).
+  Idea de Josu pendiente: pedir los rectángulos a ChatGPT/Codex como imagen (ver respuesta de ese día).

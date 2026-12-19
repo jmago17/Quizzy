@@ -844,19 +844,11 @@ private struct PZGlassCardModifier: ViewModifier {
     func body(content: Content) -> some View {
         let shape = PZRadius.rect(radius)
         content
+            .shadow(color: .black.opacity(candy ? 0.28 : 0), radius: 1.5, y: 1)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background {
                 if candy {
-                    shape
-                        .fill(LinearGradient(colors: [tint.mix(with: .white, by: 0.18), tint.mix(with: .black, by: 0.24)],
-                                             startPoint: .top, endPoint: .bottom))
-                        .overlay(alignment: .top) { PZGloss(radius: radius, strength: 0.34) }
-                        .clipShape(shape)
-                        .overlay {
-                            shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.55), .clear, .black.opacity(0.28)],
-                                                              startPoint: .top, endPoint: .bottom), lineWidth: 1)
-                        }
-                        .shadow(color: .black.opacity(0.45), radius: 8, y: 5)
+                    PZCandySurface(color: tint.candy, radius: radius, depth: 5)
                 } else {
                     glass(shape)
                 }
@@ -909,24 +901,83 @@ struct PZCandyTile: View {
     var body: some View {
         let radius = side * 0.28
         let shape = PZRadius.rect(radius)
-        let fill = frosted ? [Color.white.opacity(0.30), Color.white.opacity(0.10)]
-                           : [color.mix(with: .white, by: 0.26), color.mix(with: .black, by: 0.18)]
         Image(systemName: symbol)
-            .font(.system(size: symbolSize, weight: .bold))
+            .font(.system(size: symbolSize, weight: .heavy))
             .foregroundStyle(.white)
-            .shadow(color: .black.opacity(0.25), radius: 1, y: 1)
+            .shadow(color: .black.opacity(0.28), radius: 1.5, y: 1.5)
             .frame(width: side, height: side)
             .background {
-                shape
-                    .fill(LinearGradient(colors: fill, startPoint: .top, endPoint: .bottom))
-                    .overlay(alignment: .top) { PZGloss(radius: radius, strength: 0.45) }
-                    .clipShape(shape)
-                    .overlay {
-                        shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.55), .clear, .black.opacity(0.25)],
-                                                          startPoint: .top, endPoint: .bottom), lineWidth: 1)
-                    }
-                    .shadow(color: .black.opacity(0.40), radius: 3, y: 2)
+                if frosted {
+                    shape
+                        .fill(LinearGradient(colors: [.white.opacity(0.34), .white.opacity(0.12)],
+                                             startPoint: .top, endPoint: .bottom))
+                        .overlay(alignment: .top) { PZGloss(radius: radius, strength: 0.40) }
+                        .clipShape(shape)
+                        .overlay {
+                            shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.70), .white.opacity(0.10)],
+                                                              startPoint: .top, endPoint: .bottom), lineWidth: 1.2)
+                        }
+                        .shadow(color: .black.opacity(0.22), radius: 3, y: 2)
+                } else {
+                    PZCandySurface(color: color.candy, radius: radius, depth: max(2, side * 0.06))
+                }
             }
+    }
+}
+
+extension Color {
+    /// El color del juego llevado a caramelo: más saturado y más luminoso que la paleta «Noche», que es apagada a propósito.
+    var candy: Color {
+        var h: CGFloat = 0, s: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        guard UIColor(self).getHue(&h, saturation: &s, brightness: &b, alpha: &a) else { return self }
+        return Color(hue: h, saturation: min(0.9, s * 1.25 + 0.05), brightness: min(0.96, b * 1.08 + 0.06), opacity: a)
+    }
+}
+
+/// Superficie de caramelo como las fichas del icono: color vivo casi liso, canto con grosor (labio oscuro abajo), bisel
+/// acolchado (luz arriba-izquierda, sombra abajo-derecha), filo de brillo arriba y media luna de brillo húmedo.
+struct PZCandySurface: View {
+    let color: Color
+    let radius: CGFloat
+    /// Grosor del canto, en puntos.
+    var depth: CGFloat = 4
+
+    var body: some View {
+        let shape = PZRadius.rect(radius)
+        GeometryReader { geo in
+            let w = geo.size.width, h = geo.size.height
+            let bevel = min(max(min(w, h) * 0.07, 3), 9)
+            ZStack {
+                // Cara: casi lisa, un pelo más clara arriba.
+                shape.fill(LinearGradient(colors: [color.mix(with: .white, by: 0.10), color, color.mix(with: .black, by: 0.06)],
+                                          startPoint: .top, endPoint: .bottom))
+                // Luz interior suave arriba a la izquierda.
+                shape.fill(RadialGradient(colors: [.white.opacity(0.22), .clear], center: UnitPoint(x: 0.25, y: 0.1),
+                                          startRadius: 0, endRadius: max(w, h) * 0.75))
+                // Bisel acolchado.
+                shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.55), .white.opacity(0.05), .black.opacity(0.28)],
+                                                  startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: bevel)
+                    .blur(radius: bevel * 0.45)
+                // Media luna de brillo húmedo pegada arriba.
+                Capsule()
+                    .fill(LinearGradient(colors: [.white.opacity(0.60), .white.opacity(0.12), .clear],
+                                         startPoint: .top, endPoint: .bottom))
+                    .frame(width: w - bevel * 2.2, height: min(h * 0.38, max(bevel * 3.2, 14)))
+                    .blur(radius: bevel * 0.25)
+                    .frame(maxHeight: .infinity, alignment: .top)
+                    .padding(.top, bevel * 0.45)
+                // Filo de luz fino en el canto superior.
+                shape.inset(by: 1).stroke(LinearGradient(colors: [.white.opacity(0.85), .white.opacity(0)],
+                                                         startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.35)), lineWidth: 1.2)
+            }
+            .clipShape(shape)
+            .background {
+                // Canto: la pastilla tiene cuerpo.
+                shape.fill(color.mix(with: .black, by: 0.42)).offset(y: depth)
+            }
+        }
+        .shadow(color: .black.opacity(0.45), radius: 7, y: 4 + depth)
+        .allowsHitTesting(false)
     }
 }
 
