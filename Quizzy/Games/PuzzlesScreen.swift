@@ -841,6 +841,7 @@ enum AnyPuzzle: Identifiable, Sendable, Hashable {
 /// principal de la pantalla. Sin alto fijo: crece con Dynamic Type.
 struct PZFeaturedCard: View {
     @AppStorage(AppLanguage.storageKey) private var languageSelection = "system"
+    @AppStorage(PZCardStyle.candyKey) private var candy = false
     let kind: PuzzleKind
     let subtitle: String
     let state: PuzzleState
@@ -852,34 +853,43 @@ struct PZFeaturedCard: View {
         let _ = languageSelection
         VStack(alignment: .leading, spacing: PZSpace.lg) {
             HStack(alignment: .top, spacing: PZSpace.md) {
-                PZCandyTile(symbol: kind.symbol, color: ink, side: 56, symbolSize: 26)
+                PZCandyTile(symbol: kind.symbol, color: ink, side: 56, symbolSize: 26, frosted: candy)
                     .accessibilityHidden(true)
                 Spacer(minLength: PZSpace.sm)
-                PZCapsuleBadge(text: heroEyebrow, color: badgeColor)
+                PZCapsuleBadge(text: heroEyebrow, color: candy ? .white : badgeColor)
             }
             VStack(alignment: .leading, spacing: PZSpace.xs + 2) {
                 Text(kind.title)
                     .font(PZFont.hero)
-                    .foregroundStyle(PZColor.ink)
+                    .foregroundStyle(PZCardStyle.ink(candy))
                     .fixedSize(horizontal: false, vertical: true)
                 Text(kind.blurb)
                     .font(PZFont.lede)
-                    .foregroundStyle(PZColor.inkSecondary)
+                    .foregroundStyle(PZCardStyle.secondary(candy))
                     .lineSpacing(2)
                     .fixedSize(horizontal: false, vertical: true)
             }
             HStack(spacing: PZSpace.sm) {
                 Text(generating ? AppLanguage.text("Generando…", "Generating…") : subtitle)
                     .font(PZFont.caption)
-                    .foregroundStyle(PZColor.inkSecondary)
+                    .foregroundStyle(PZCardStyle.secondary(candy))
                 Spacer(minLength: 0)
-                if generating { ProgressView().tint(ink) }
+                if generating { ProgressView().tint(candy ? .white : ink) }
             }
-            Text(heroAction)
-                .pzPrimaryPill()
+            if candy {
+                Text(heroAction)
+                    .font(PZFont.action)
+                    .foregroundStyle(ink.mix(with: .black, by: 0.45))
+                    .frame(maxWidth: .infinity)
+                    .frame(minHeight: 50)
+                    .background(.white, in: Capsule())
+            } else {
+                Text(heroAction)
+                    .pzPrimaryPill()
+            }
         }
         .padding(PZSpace.xl)
-        .pzGlassCard(ink, radius: PZRadius.hero)
+        .pzGlassCard(ink, radius: PZRadius.hero, candy: candy)
         .accessibilityElement(children: .combine)
         .accessibilityHint(state.hint)
     }
@@ -916,6 +926,8 @@ struct PZStateBadge: View {
     @AppStorage(AppLanguage.storageKey) private var languageSelection = "system"
     let kind: PuzzleKind
     let state: PuzzleState
+    /// Sobre tarjeta de color (`PZCardStyle`): insignia en blanco.
+    var onColor = false
 
     var body: some View {
         let _ = languageSelection
@@ -924,9 +936,9 @@ struct PZStateBadge: View {
             case .fresh:
                 EmptyView()
             case .started:
-                PZCapsuleBadge(text: AppLanguage.text("En curso", "In progress"), color: PZColor.accent)
+                PZCapsuleBadge(text: AppLanguage.text("En curso", "In progress"), color: onColor ? .white : PZColor.accent)
             case .done:
-                PZCapsuleBadge(text: AppLanguage.text("Hecho", "Done"), color: PZColor.danger)
+                PZCapsuleBadge(text: AppLanguage.text("Hecho", "Done"), color: onColor ? .white : PZColor.danger)
             }
         }
         .accessibilityHidden(true)
@@ -961,31 +973,32 @@ struct PZArcadeCard: View {
     let color: Color
     let subtitle: String
     var locked = false
+    @AppStorage(PZCardStyle.candyKey) private var candy = false
 
     var body: some View {
         HStack(spacing: PZSpace.md) {
-            PZCandyTile(symbol: symbol, color: color)
+            PZCandyTile(symbol: symbol, color: color, frosted: candy)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: PZSpace.xxs) {
-                Text(title).font(PZFont.title).foregroundStyle(PZColor.ink)
-                Text(subtitle).font(PZFont.caption).foregroundStyle(PZColor.inkSecondary).lineLimit(1).minimumScaleFactor(0.8)
+                Text(title).font(PZFont.title).foregroundStyle(PZCardStyle.ink(candy))
+                Text(subtitle).font(PZFont.caption).foregroundStyle(PZCardStyle.secondary(candy)).lineLimit(1).minimumScaleFactor(0.8)
             }
             Spacer(minLength: PZSpace.sm)
             if locked {
                 Image(systemName: "lock.fill")
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(PZColor.inkSecondary)
+                    .foregroundStyle(PZCardStyle.secondary(candy))
                     .accessibilityHidden(true)
             }
             Image(systemName: "chevron.right")
                 .font(.footnote.weight(.semibold))
-                .foregroundStyle(PZColor.inkTertiary)
+                .foregroundStyle(PZCardStyle.tertiary(candy))
                 .accessibilityHidden(true)
         }
         .padding(.horizontal, PZSpace.lg)
         .padding(.vertical, PZSpace.md)
         .frame(minHeight: 72)
-        .pzGlassCard(color)
+        .pzGlassCard(color, candy: candy)
         .accessibilityElement(children: .combine)
         .accessibilityValue(locked ? AppLanguage.text("Bloqueado hoy", "Locked today") : "")
         .opacity(locked ? 0.72 : 1)
@@ -1017,44 +1030,45 @@ struct PZGameCard: View {
     let generating: Bool
     /// Misterio que hoy no es el gratis (`FreeTier`): candado en vez de estado.
     var locked = false
+    @AppStorage(PZCardStyle.candyKey) private var candy = false
 
     var body: some View {
         let _ = languageSelection
         HStack(spacing: PZSpace.md) {
-            PZCandyTile(symbol: kind.symbol, color: PZ.color(kind))
+            PZCandyTile(symbol: kind.symbol, color: PZ.color(kind), frosted: candy)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: PZSpace.xxs) {
                 Text(kind.title)
                     .font(PZFont.title)
-                    .foregroundStyle(PZColor.ink)
+                    .foregroundStyle(PZCardStyle.ink(candy))
                     .lineLimit(2)
                     .minimumScaleFactor(0.8)
                     .multilineTextAlignment(.leading)
                 Text(generating ? AppLanguage.text("Generando…", "Generating…") : subtitle)
                     .font(PZFont.caption)
-                    .foregroundStyle(PZColor.inkSecondary)
+                    .foregroundStyle(PZCardStyle.secondary(candy))
                     .lineLimit(1)
             }
             Spacer(minLength: PZSpace.sm)
             if locked {
                 Image(systemName: "lock.fill")
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(PZColor.inkSecondary)
+                    .foregroundStyle(PZCardStyle.secondary(candy))
                     .accessibilityHidden(true)
             } else if generating {
-                ProgressView().controlSize(.small)
+                ProgressView().controlSize(.small).tint(candy ? .white : nil)
             } else {
-                PZStateBadge(kind: kind, state: state)
+                PZStateBadge(kind: kind, state: state, onColor: candy)
             }
             Image(systemName: "chevron.right")
                 .font(.footnote.weight(.semibold))
-                .foregroundStyle(PZColor.inkTertiary)
+                .foregroundStyle(PZCardStyle.tertiary(candy))
                 .accessibilityHidden(true)
         }
         .padding(.horizontal, PZSpace.lg)
         .padding(.vertical, PZSpace.md)
         .frame(minHeight: 72)
-        .pzGlassCard(PZ.color(kind))
+        .pzGlassCard(PZ.color(kind), candy: candy)
         .accessibilityElement(children: .combine)
         .accessibilityValue(locked ? AppLanguage.text("Bloqueado hoy", "Locked today") : state.label)
         .accessibilityHint(locked ? AppLanguage.text("Ver Kuizzy completo", "See Kuizzy Complete") : state.hint)

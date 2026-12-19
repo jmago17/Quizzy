@@ -820,20 +820,50 @@ private struct PZVolumeModifier: ViewModifier {
 /// oscuro abajo, franja de brillo en la mitad superior, borde que brilla arriba y se apaga abajo, y sombra.
 /// `pzGlassCard` lo aplica a una tarjeta oscura con un tinte suave del juego; `PZCandyTile` es la ficha a color pleno.
 extension View {
-    func pzGlassCard(_ tint: Color, radius: CGFloat = PZRadius.card) -> some View {
-        modifier(PZGlassCardModifier(tint: tint, radius: radius))
+    /// `candy` = la tarjeta entera de color pleno, como las fichas del icono (interruptor de Ajustes, `PZCardStyle`).
+    func pzGlassCard(_ tint: Color, radius: CGFloat = PZRadius.card, candy: Bool = false) -> some View {
+        modifier(PZGlassCardModifier(tint: tint, radius: radius, candy: candy))
     }
+}
+
+/// Estilo de las tarjetas de la portada. Ajustes → Portada → «Tarjetas de color» (Josu, 2026-12-19: «quiero verlo yo»).
+/// Apagado: marino con cristal y tinte suave. Encendido: tarjeta entera de color con textos en blanco.
+enum PZCardStyle {
+    static let candyKey = "home.candyCards"
+
+    static func ink(_ candy: Bool) -> Color { candy ? .white : PZColor.ink }
+    static func secondary(_ candy: Bool) -> Color { candy ? .white.opacity(0.86) : PZColor.inkSecondary }
+    static func tertiary(_ candy: Bool) -> Color { candy ? .white.opacity(0.75) : PZColor.inkTertiary }
 }
 
 private struct PZGlassCardModifier: ViewModifier {
     let tint: Color
     let radius: CGFloat
+    let candy: Bool
 
     func body(content: Content) -> some View {
         let shape = PZRadius.rect(radius)
         content
             .frame(maxWidth: .infinity, alignment: .leading)
             .background {
+                if candy {
+                    shape
+                        .fill(LinearGradient(colors: [tint.mix(with: .white, by: 0.18), tint.mix(with: .black, by: 0.24)],
+                                             startPoint: .top, endPoint: .bottom))
+                        .overlay(alignment: .top) { PZGloss(radius: radius, strength: 0.34) }
+                        .clipShape(shape)
+                        .overlay {
+                            shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.55), .clear, .black.opacity(0.28)],
+                                                              startPoint: .top, endPoint: .bottom), lineWidth: 1)
+                        }
+                        .shadow(color: .black.opacity(0.45), radius: 8, y: 5)
+                } else {
+                    glass(shape)
+                }
+            }
+    }
+
+    private func glass(_ shape: RoundedRectangle) -> some View {
                 shape
                     .fill(LinearGradient(colors: [PZColor.surface.mix(with: tint, by: 0.14).mix(with: .white, by: 0.06),
                                                   PZColor.surface.mix(with: tint, by: 0.06).mix(with: .black, by: 0.18)],
@@ -846,7 +876,6 @@ private struct PZGlassCardModifier: ViewModifier {
                     }
                     .shadow(color: .black.opacity(0.45), radius: 8, y: 5)
                     .shadow(color: tint.opacity(0.10), radius: 14)
-            }
     }
 }
 
@@ -874,10 +903,14 @@ struct PZCandyTile: View {
     let color: Color
     var side: CGFloat = 44
     var symbolSize: CGFloat = 18
+    /// Sobre una tarjeta del mismo color: ficha de cristal blanco translúcido en vez de color pleno.
+    var frosted = false
 
     var body: some View {
         let radius = side * 0.28
         let shape = PZRadius.rect(radius)
+        let fill = frosted ? [Color.white.opacity(0.30), Color.white.opacity(0.10)]
+                           : [color.mix(with: .white, by: 0.26), color.mix(with: .black, by: 0.18)]
         Image(systemName: symbol)
             .font(.system(size: symbolSize, weight: .bold))
             .foregroundStyle(.white)
@@ -885,8 +918,7 @@ struct PZCandyTile: View {
             .frame(width: side, height: side)
             .background {
                 shape
-                    .fill(LinearGradient(colors: [color.mix(with: .white, by: 0.26), color.mix(with: .black, by: 0.18)],
-                                         startPoint: .top, endPoint: .bottom))
+                    .fill(LinearGradient(colors: fill, startPoint: .top, endPoint: .bottom))
                     .overlay(alignment: .top) { PZGloss(radius: radius, strength: 0.45) }
                     .clipShape(shape)
                     .overlay {

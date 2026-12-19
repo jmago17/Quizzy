@@ -6,6 +6,7 @@ struct QuizzySettingsView: View {
     @AppStorage(AppLanguage.storageKey) private var languageSelection = "system"
     @AppStorage(DecoderHaptics.enabledKey) private var decoderHaptics = true
     @AppStorage("decoder.hdr.enabled") private var decoderHDR = true
+    @AppStorage(PZCardStyle.candyKey) private var candyCards = false
     @Environment(\.dismiss) private var dismiss
     @State private var confirmingReset = false
     @State private var showingPass = false
@@ -31,6 +32,15 @@ struct QuizzySettingsView: View {
                         Text("Español").tag("es")
                         Text("English").tag("en")
                     }
+                }
+                .listRowBackground(PZColor.surface)
+                Section {
+                    Toggle(AppLanguage.text("Tarjetas de color", "Colour cards"), isOn: $candyCards)
+                } header: {
+                    Text(AppLanguage.text("Portada", "Home"))
+                } footer: {
+                    Text(AppLanguage.text("Las tarjetas de los juegos, enteras del color de cada juego, como las fichas del icono.",
+                                          "Game cards filled with each game's colour, like the tiles in the app icon."))
                 }
                 .listRowBackground(PZColor.surface)
                 Section("Decoder") {

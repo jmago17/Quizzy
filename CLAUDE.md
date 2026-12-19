@@ -1248,3 +1248,13 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   - Verificado: build iOS, `GamesLanguage --mode all`, `FreeTier`, capturas de la portada en iPhone 18 Pro (pagado y sin pagar).
     **Sin verificar:** tarjetas con candado y las de Arcade (bajo el pliegue, sin captura; mismo código), iPad, exterior del
     Duo, iPhone real y fluidez del desplazamiento con las sombras.
+- 2026-12-19 (2) — **Interruptor «Tarjetas de color» en Ajustes → Portada.** Josu: «ponlas enteras de color, como las fichas. Con un
+  switch en ajustes. Quiero verlo yo». `@AppStorage(PZCardStyle.candyKey)` = `home.candyCards`, **apagado por defecto** (se ve
+  el cristal sobre marino de la entrada anterior). Encendido: `.pzGlassCard(…, candy: true)` rellena la tarjeta con el color del
+  juego (mismo brillo y borde que `PZCandyTile`), textos en blanco (`PZCardStyle.ink/secondary/tertiary`), icono en ficha de
+  cristal blanco (`PZCandyTile(frosted:)`, la de color se perdería), insignias de estado en blanco (`PZStateBadge(onColor:)`;
+  «Hecho» en coral sobre coral no se leería) y «Jugar» de la destacada en cápsula blanca.
+  - Verificado: build iOS, `GamesLanguage --mode all`, `FreeTier`, captura de la portada encendida en iPhone 18 Pro.
+  - **Sin verificar:** el interruptor en Ajustes (sin captura: el simulador no toca), insignias «En curso»/«Hecho» y candados
+    en color (no salían en la captura), Arcade, iPad, Duo. Ojo: en los colores claros (Palabro, Anygram turquesa) el blanco
+    tiene poco contraste; si se queda este estilo, oscurecer esos fondos o poner sombra al texto.
