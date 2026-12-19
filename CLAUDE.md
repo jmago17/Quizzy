@@ -1258,3 +1258,6 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   - **Sin verificar:** el interruptor en Ajustes (sin captura: el simulador no toca), insignias «En curso»/«Hecho» y candados
     en color (no salían en la captura), Arcade, iPad, Duo. Ojo: en los colores claros (Palabro, Anygram turquesa) el blanco
     tiene poco contraste; si se queda este estilo, oscurecer esos fondos o poner sombra al texto.
+- 2026-12-19 (3) — **Versión 1.3.1** (`MARKETING_VERSION` en `project.yml` y `.pbxproj`; iPhone y reloj dicen 1.3.1 en el
+  Info.plist del build). Josu: «la 1.3 ya está cerrada». Los builds 147 y 149 (cristal y tarjetas de color) salieron como 1.3
+  con el tren ya cerrado: los que valen son los de 1.3.1. Al cambiar de versión, subir `MARKETING_VERSION` ANTES de lanzar.
