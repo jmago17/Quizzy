@@ -1279,3 +1279,6 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   - Resultado (capturas en `Quizzy-20261114/shots-caramelo/`): la **ficha pequeña de Codex gana** (bisel acolchado de verdad;
     la del código tiene un canto que parece otra capa debajo). La **tarjeta grande de Codex pierde**: el grano de la imagen se
     estira en rayas verticales y el brillo de arriba queda en una franja fina. Pendiente de que Josu elija.
+
+## 2026-12-20 · Candy
+14 variantes de trocitos en Tools/candy-art, PNG 1024×1024 comprobados. Aliens usa magenta tras dos fallos de transparencia central. Revisar motas exteriores y tonos antes de integrar.
