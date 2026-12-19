@@ -821,8 +821,8 @@ private struct PZVolumeModifier: ViewModifier {
 /// `pzGlassCard` lo aplica a una tarjeta oscura con un tinte suave del juego; `PZCandyTile` es la ficha a color pleno.
 extension View {
     /// `candy` = la tarjeta entera de color pleno, como las fichas del icono (interruptor de Ajustes, `PZCardStyle`).
-    func pzGlassCard(_ tint: Color, radius: CGFloat = PZRadius.card, candy: Bool = false) -> some View {
-        modifier(PZGlassCardModifier(tint: tint, radius: radius, candy: candy))
+    func pzGlassCard(_ tint: Color, radius: CGFloat = PZRadius.card, candy: Bool = false, art: String? = nil) -> some View {
+        modifier(PZGlassCardModifier(tint: tint, radius: radius, candy: candy, art: art))
     }
 }
 
@@ -834,12 +834,33 @@ enum PZCardStyle {
     static func ink(_ candy: Bool) -> Color { candy ? .white : PZColor.ink }
     static func secondary(_ candy: Bool) -> Color { candy ? .white.opacity(0.86) : PZColor.inkSecondary }
     static func tertiary(_ candy: Bool) -> Color { candy ? .white.opacity(0.75) : PZColor.inkTertiary }
+
+    /// PRUEBA (2026-12-19): fichas dibujadas por Codex (`Tools/candy-art/`) en vez de `PZCandySurface`. Solo Trocitos y solo en
+    /// DEBUG con `NR_CANDY_IMG=1`, para comparar en capturas. Devuelve el prefijo del recurso (`<art>-card`, `<art>-tile`).
+    static func art(_ kind: PuzzleKind) -> String? {
+        #if DEBUG
+        if kind == .quartiles, ProcessInfo.processInfo.environment["NR_CANDY_IMG"] == "1" { return "candy-trocitos" }
+        #endif
+        return nil
+    }
+}
+
+/// Ficha de Codex estirada en 9 partes: esquinas, bisel y brillo de arriba quedan fijos; se estira solo el centro liso.
+private struct PZCandyArt: View {
+    let name: String
+    var body: some View {
+        Image("\(name)-card")
+            .resizable(capInsets: EdgeInsets(top: 26, leading: 30, bottom: 20, trailing: 30), resizingMode: .stretch)
+            .shadow(color: .black.opacity(0.45), radius: 7, y: 6)
+            .allowsHitTesting(false)
+    }
 }
 
 private struct PZGlassCardModifier: ViewModifier {
     let tint: Color
     let radius: CGFloat
     let candy: Bool
+    let art: String?
 
     func body(content: Content) -> some View {
         let shape = PZRadius.rect(radius)
@@ -847,7 +868,9 @@ private struct PZGlassCardModifier: ViewModifier {
             .shadow(color: .black.opacity(candy ? 0.28 : 0), radius: 1.5, y: 1)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background {
-                if candy {
+                if candy, let art {
+                    PZCandyArt(name: art)
+                } else if candy {
                     PZCandySurface(color: tint.candy, radius: radius, depth: 5)
                 } else {
                     glass(shape)
@@ -897,6 +920,8 @@ struct PZCandyTile: View {
     var symbolSize: CGFloat = 18
     /// Sobre una tarjeta del mismo color: ficha de cristal blanco translúcido en vez de color pleno.
     var frosted = false
+    /// Prueba con la ficha de Codex (`PZCardStyle.art`).
+    var art: String? = nil
 
     var body: some View {
         let radius = side * 0.28
@@ -918,6 +943,8 @@ struct PZCandyTile: View {
                                                               startPoint: .top, endPoint: .bottom), lineWidth: 1.2)
                         }
                         .shadow(color: .black.opacity(0.22), radius: 3, y: 2)
+                } else if let art {
+                    Image("\(art)-tile").resizable().shadow(color: .black.opacity(0.40), radius: 3, y: 2)
                 } else {
                     PZCandySurface(color: color.candy, radius: radius, depth: max(2, side * 0.06))
                 }
