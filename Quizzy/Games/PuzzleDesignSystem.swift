@@ -916,8 +916,13 @@ struct PZCandyTile: View {
     var body: some View {
         let radius = side * 0.28
         let shape = PZRadius.rect(radius)
-        Image(systemName: symbol)
-            .font(.system(size: symbolSize, weight: .heavy))
+        Group {
+            if symbol == PZPixelAlien.symbol {
+                PZPixelAlien().frame(width: symbolSize * 1.4, height: symbolSize * 1.4 * 8 / 11)
+            } else {
+                Image(systemName: symbol).font(.system(size: symbolSize, weight: .heavy))
+            }
+        }
             .foregroundStyle(.white)
             .shadow(color: .black.opacity(0.28), radius: 1.5, y: 1.5)
             .frame(width: side, height: side)
@@ -939,6 +944,36 @@ struct PZCandyTile: View {
                     PZCandySurface(color: color.candy, radius: radius, depth: max(2, side * 0.06))
                 }
             }
+    }
+}
+
+/// Marcianito pixelado (icono de Marcianitos en la portada; no hay símbolo del sistema). Diseño propio de
+/// 11×8 píxeles al estilo de los arcades de los 70, sin calcar ningún sprite concreto (2026-12-20).
+struct PZPixelAlien: View {
+    static let symbol = "kuizzy.pixel-alien"
+    private static let rows = [
+        "...X...X...",
+        "....X.X....",
+        "..XXXXXXX..",
+        ".XXXXXXXXX.",
+        ".XX..X..XX.",
+        ".XXXXXXXXX.",
+        "..X.X.X.X..",
+        ".X.......X.",
+    ]
+    var body: some View {
+        Canvas { ctx, size in
+            let px = min(size.width / 11, size.height / 8)
+            let ox = (size.width - px * 11) / 2, oy = (size.height - px * 8) / 2
+            var path = Path()
+            for (r, row) in Self.rows.enumerated() {
+                for (c, ch) in row.enumerated() where ch == "X" {
+                    path.addRect(CGRect(x: ox + CGFloat(c) * px, y: oy + CGFloat(r) * px, width: px + 0.3, height: px + 0.3))
+                }
+            }
+            ctx.fill(path, with: .foreground)
+        }
+        .accessibilityHidden(true)
     }
 }
 

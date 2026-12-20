@@ -100,7 +100,7 @@ struct WatchSudokuView: View {
     private func cellView(_ i: Int) -> some View {
         let v = board.values[i]
         let given = puzzle.givens[i] != 0
-        let clash = !given && puzzle.conflicts(v, at: i, in: board.values)
+        let clash = puzzle.isWrong(v, at: i)
         let isSel = i == selected
         return WTile(fill: isSel ? tint.opacity(0.55) : (given ? WTheme.surface : WTheme.fill), stroke: isSel ? tint : WTheme.hairline, radius: 5) {
             Text(v == 0 ? "" : "\(v)")
@@ -115,7 +115,7 @@ struct WatchSudokuView: View {
         guard let i = selected, puzzle.givens[i] == 0, !finished else { WHaptics.error(); return }
         board.set(d, at: i, puzzle: puzzle)
         progress.setFound(puzzle.id, board.saved)
-        if board.values[i] != 0, puzzle.conflicts(d, at: i, in: board.values) { WHaptics.warning() } else { WHaptics.tick() }
+        if puzzle.isWrong(board.values[i], at: i) { WHaptics.warning() } else { WHaptics.tick() }
         if board.isSolved(puzzle) {
             finished = true
             progress.setElapsed(puzzle.id, elapsed)

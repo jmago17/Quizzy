@@ -165,7 +165,7 @@ struct SudokuGame: View {
             }
             if v != 0 {
                 let given = puzzle.givens[i] != 0
-                let clash = !given && puzzle.conflicts(v, at: i, in: board.values)
+                let clash = puzzle.isWrong(v, at: i)
                 let color: Color = clash ? PZColor.danger : (given ? PZColor.ink : ink.mix(with: .white, by: 0.25))
                 ctx.draw(Text("\(v)").font(.system(size: cell * 0.58, weight: given ? .bold : .semibold, design: .rounded)).foregroundColor(color),
                          at: CGPoint(x: rect.midX, y: rect.midY))
@@ -270,7 +270,7 @@ struct SudokuGame: View {
             return
         }
         commit { $0.set(d, at: i, puzzle: puzzle) }
-        if board.values[i] != 0, puzzle.conflicts(d, at: i, in: board.values) { PZHaptics.warning() }
+        if puzzle.isWrong(board.values[i], at: i) { PZHaptics.warning() }
         if board.isSolved(puzzle) { complete() }
     }
 
@@ -351,6 +351,11 @@ struct SudokuGame: View {
         let empty = puzzle.givens.indices.filter { puzzle.givens[$0] == 0 }
         for i in empty.prefix(count) { b.set(puzzle.solution[i], at: i, puzzle: puzzle) }
         let rest = empty.dropFirst(count)
+        // NR_SUDOKU_WRONG=1: un número equivocado (que no se repite) en la primera casilla libre, para la captura.
+        if ProcessInfo.processInfo.environment["NR_SUDOKU_WRONG"] != nil, let w = rest.dropFirst(2).first,
+           let v = (1...n).first(where: { $0 != puzzle.solution[w] && !puzzle.conflicts($0, at: w, in: b.values) }) {
+            b.set(v, at: w, puzzle: puzzle)
+        }
         if let a = rest.first { b.toggleNote(puzzle.solution[a], at: a, puzzle: puzzle); b.toggleNote(puzzle.solution[a] % n + 1, at: a, puzzle: puzzle) }
         board = b
         selected = rest.dropFirst().first

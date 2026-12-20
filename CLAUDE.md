@@ -1394,3 +1394,19 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   `FleetGame.sea` (2B7FB0); el ámbar se queda en objetivos y «Disparar» (como una boya) y en la tarjeta/ficha de la portada.
   Verificado: build y captura (`shots-flotilla/fondo-mar.png`). Sin verificar: si la tarjeta ámbar de la portada choca ahora
   con el juego azul (alternativa: cambiar el color del juego y recolorear sus fichas de caramelo).
+- 2026-12-20 (8) — **Sudoku marca los números equivocados; Marcianitos con marcianito pixelado; agua del cubo de Goteras rehecha.**
+  - **Sudoku** (Josu: «si hay algún número mal, muéstralo»). Antes el rojo solo salía si el número se repetía en su fila,
+    columna o caja; ahora `SudokuPuzzle.isWrong` = distinto de la solución (iPhone y reloj, también el aviso háptico). Regla
+    reescrita. Hace el juego más fácil a propósito (pedido); si se quiere como opción, sería un interruptor. Gancho DEBUG
+    `NR_SUDOKU_WRONG=1` (pone un número equivocado que no se repite). `Tests/Sudoku`: 47 (1 nueva).
+  - **Marcianitos** (iPhone, tarjeta Arcade): el icono `sparkles` pasa a `PZPixelAlien`, marcianito pixelado de 11×8 de diseño
+    propio (no calca ningún sprite del clásico). `PZCandyTile` lo pinta cuando el símbolo es `PZPixelAlien.symbol`.
+  - **Goteras** (iPhone; Josu: «la animación del cubo, cómo se va llenando, es regulera»). Antes: una elipse sobre la boca que
+    cambiaba de tamaño de golpe por tercios y apenas bajaba. Ahora el agua va recortada a la boca del cubo: con poco nivel la
+    superficie queda al fondo y estrecha, y sube hasta el borde; el nivel sigue a `fill` con suavidad (≈0,3 s; vaciar algo más
+    rápido), se inclina al andar, cada gota deja una onda y tres gotitas que saltan, y lleno late en rojo (antes parpadeo seco).
+    Estado del dibujo en `LeaksControl` (`level`, `splash`, `lastFill`). El reloj no cambia.
+  - Verificado: build, `Sudoku` 47/47, `Leaks` 16/16, `FreeTier`, `GamesLanguage all`; capturas en iPhone 18 Pro del Sudoku con un
+    error (`shots-sudoku/error-rojo.png`) y de 16 fotogramas del cubo con piloto (`shots-goteras/v2-*`). El marcianito, solo
+    renderizado aparte (`shots-marcianito/icono.png`): la tarjeta Arcade queda bajo el pliegue. **Sin verificar:** la animación
+    en movimiento a ojo (solo fotogramas sueltos), el marcianito montado en su tarjeta, y el Sudoku del reloj (solo compilado).

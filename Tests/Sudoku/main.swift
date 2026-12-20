@@ -91,6 +91,22 @@ func validSolution(_ p: SudokuPuzzle) -> Bool {
         }
         check(hintsOK, "fácil: siempre hay una casilla deducible para la pista")
 
+        // Rojo = distinto de la solución (2026-12-20): pistas y aciertos nunca; un error aunque no se repita, sí.
+        var wrongOK = true, sneaky = 0
+        for s in 0..<20 {
+            let q = SudokuPuzzle.make(seed: UInt64(500 + s), level: .medium)
+            for i in q.givens.indices {
+                if q.isWrong(q.solution[i], at: i) || q.isWrong(0, at: i) { wrongOK = false }
+                if q.givens[i] == 0 {
+                    for v in 1...q.size where v != q.solution[i] {
+                        if !q.isWrong(v, at: i) { wrongOK = false }
+                        if !q.conflicts(v, at: i, in: q.givens) { sneaky += 1 }
+                    }
+                } else if q.isWrong((q.givens[i] % q.size) + 1, at: i) { wrongOK = false }
+            }
+        }
+        check(wrongOK && sneaky > 0, "rojo: todo número distinto de la solución (\(sneaky) errores que no se repiten), nunca aciertos ni pistas")
+
         print("\(checks - failures)/\(checks) comprobaciones")
         if failures > 0 { exit(1) }
     }

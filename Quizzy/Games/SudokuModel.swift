@@ -80,6 +80,12 @@ struct SudokuPuzzle: Codable, Hashable, Identifiable, Sendable {
         return SudokuGeometry.of(level).peers[i].contains { grid[$0] == value }
     }
 
+    /// ¿Está mal el número que ha puesto el jugador en `i`? (Distinto del de la solución; las pistas nunca.)
+    /// Desde 2026-12-20 se marca en rojo todo número equivocado, no solo el que se repite (pedido de Josu).
+    func isWrong(_ value: Int, at i: Int) -> Bool {
+        value != 0 && givens[i] == 0 && value != solution[i]
+    }
+
     // MARK: Generación
 
     /// El diario del iPhone: 9×9 con un nivel que sale de la semilla (fácil, medio o difícil).

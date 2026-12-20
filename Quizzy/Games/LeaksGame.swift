@@ -78,6 +78,11 @@ private final class LeaksControl {
     /// Para el dibujo: hacia dónde camina y cuánto (balanceo).
     var walk: CGFloat = 0
     var stride: CGFloat = 0
+    /// Agua del cubo para el dibujo (2026-12-20): nivel que sigue a `fill` con suavidad, salpicón al
+    /// entrar una gota y el último `fill` visto para detectarlo.
+    var level: CGFloat = 0
+    var splash: CGFloat = 0
+    var lastFill = 0
 }
 
 struct LeaksGame: View {
@@ -281,17 +286,47 @@ struct LeaksGame: View {
         ctx.fill(Path(ellipseIn: CGRect(x: feet.x - w * 0.32, y: world.floorY - 2.5, width: w * 0.64, height: 6)), with: .color(.black.opacity(0.35)))
         let rect = CGRect(x: -LeaksArt.mouthX * w, y: -h, width: w, height: h)
         c.draw(Image(soaked ? "leaks-plumber-soaked" : "leaks-plumber"), in: rect)
-        // Agua en el cubo, por tercios; parpadea en rojo cuando está lleno (hay que vaciar).
-        let fill = world.fill
-        if fill > 0 {
-            let mw = w * LeaksArt.mouthWidth * 0.86
-            let level = CGFloat(min(3, fill)) / 3
-            let alarm = fill >= LeakWorld.capacity && Int(world.time * 6) % 2 == 0
-            let mouth = CGPoint(x: rect.minX + LeaksArt.mouthX * w, y: rect.minY + LeaksArt.mouthY * h)
-            let ew = mw * (0.55 + 0.45 * level), eh = ew * 0.32
-            let water = CGRect(x: mouth.x - ew / 2, y: mouth.y - eh / 2 + (1 - level) * 3, width: ew, height: eh)
-            c.fill(Path(ellipseIn: water), with: .color(alarm ? Color(hex: 0xF0766B) : WatchLeaks.water))
-            c.fill(Path(ellipseIn: water.insetBy(dx: ew * 0.28, dy: eh * 0.3).offsetBy(dx: -ew * 0.12, dy: -eh * 0.12)), with: .color(.white.opacity(0.45)))
+        // Agua en el cubo (rehecho el 2026-12-20; antes una elipse que cambiaba de tamaño a saltos). Se dibuja
+        // recortada a la boca del cubo: con poco nivel la superficie queda al fondo y estrecha, y sube y se
+        // ensancha hasta el borde. Se inclina al andar, se ondula con cada gota y, lleno, late en rojo.
+        let level = control.level
+        if level > 0.01 {
+            let mouth = CGRect(x: rect.minX + LeaksArt.mouthX * w - w * 0.33, y: rect.minY + h * 0.012,
+                               width: w * 0.66, height: h * 0.082)
+            var water = c
+            water.clip(to: Path(ellipseIn: mouth))
+            let sw = mouth.width * (0.72 + 0.28 * level), sh = mouth.height * (0.55 + 0.45 * level)
+            let center = CGPoint(x: mouth.midX, y: mouth.midY + (1 - level) * mouth.height * 0.62)
+            let wobble = sin(world.time * 22) * control.splash * 5
+            let tilt = Angle.degrees(Double(max(-1, min(1, control.walk * 2.5)) * -7 + wobble))
+            let full = world.fill >= LeakWorld.capacity
+            let pulse = full ? (0.5 + 0.5 * sin(world.time * 9)) : 0
+            let tone = WatchLeaks.water.mix(with: Color(hex: 0xF0766B), by: pulse * 0.85)
+            water.translateBy(x: center.x, y: center.y)
+            water.rotate(by: tilt)
+            let surface = CGRect(x: -sw / 2, y: -sh / 2, width: sw, height: sh)
+            // Cuerpo del agua: algo más oscuro hacia abajo, para que no parezca una pegatina.
+            water.fill(Path(ellipseIn: surface.offsetBy(dx: 0, dy: sh * 0.25)), with: .color(tone.mix(with: .black, by: 0.3)))
+            water.fill(Path(ellipseIn: surface), with: .linearGradient(Gradient(colors: [tone.mix(with: .white, by: 0.2), tone]),
+                                                                        startPoint: CGPoint(x: 0, y: -sh / 2), endPoint: CGPoint(x: 0, y: sh / 2)))
+            // Onda que se abre desde el centro al entrar una gota.
+            if control.splash > 0 {
+                let k = 1 - control.splash
+                let ring = CGRect(x: -sw * 0.45 * k, y: -sh * 0.45 * k, width: sw * 0.9 * k, height: sh * 0.9 * k)
+                water.stroke(Path(ellipseIn: ring), with: .color(.white.opacity(0.7 * control.splash)), lineWidth: 1.4)
+            }
+            // Brillo.
+            water.fill(Path(ellipseIn: CGRect(x: -sw * 0.32, y: -sh * 0.32, width: sw * 0.34, height: sh * 0.22)), with: .color(.white.opacity(0.4)))
+            // Salpicón: tres gotitas que saltan por encima del borde y caen.
+            if control.splash > 0 {
+                let k = 1 - control.splash
+                let rise = sin(k * .pi) * h * 0.12 + h * 0.02
+                for (i, dx) in [-0.22, 0.04, 0.26].enumerated() {
+                    let r = w * (0.026 - 0.005 * CGFloat(i))
+                    let p = CGPoint(x: mouth.midX + mouth.width * CGFloat(dx) * (0.6 + k), y: center.y - rise * (1 - 0.25 * CGFloat(i)))
+                    c.fill(Path(ellipseIn: CGRect(x: p.x - r, y: p.y - r, width: r * 2, height: r * 2)), with: .color(tone.opacity(Double(control.splash))))
+                }
+            }
         }
     }
 
@@ -446,6 +481,12 @@ struct LeaksGame: View {
             GameCenter.submit(score, board: GameCenterBoards.arcade(GameCenterBoards.phoneLeaks))
         }
         if world.score != score { score = world.score }
+        // Agua del cubo: sube despacio tras cada gota (≈0,3 s) y se vacía algo más rápido al verter.
+        let target = CGFloat(min(LeakWorld.capacity, world.fill)) / CGFloat(LeakWorld.capacity)
+        if world.fill > control.lastFill { control.splash = 1 }
+        control.lastFill = world.fill
+        control.level += (target - control.level) * min(1, dt * (target < control.level ? 9 : 7))
+        control.splash = max(0, control.splash - dt * 2.4)
     }
 }
 #endif
