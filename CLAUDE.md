@@ -1296,3 +1296,20 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     con el interruptor apagado y encendido en iPhone 18 Pro (`Quizzy-20261114/shots-caramelo/fichas-codex-*.png`). **Sin
     verificar:** las tarjetas bajo el pliegue (solo se ven Trocitos, Sopa, Laberinto y Palabro; el resto, en la hoja de
     contactos), candados e insignias, iPad, Duo, iPhone real y fluidez al desplazar.
+- 2026-12-20 (2) — **Fichas de caramelo v2: brillo suave y colores más saturados.** Josu, señalando el borde de arriba de una
+  ficha: «esta zona queda rara». Las 15 de la entrada anterior tenían arriba tres franjas rectas (filo blanco, banda oscura y
+  franja pálida de bordes duros que acaba de golpe): parecía una tapa encima. Venía de la referencia `trocitos_tile.png`.
+  - Pedidas a Codex dos Trocitos nuevas (`BRIEF-brillo.md`, `BRIEF-brillo-v3.md`): v2 con un solo brillo redondeado que sigue
+    las esquinas, y v3 con ese brillo casi blanco. **Josu eligió la v2** (`trocitos_tile_v2.png`) «pero los colores un poco más
+    saturados». Las otras 14 con la v2 de referencia en `Tools/candy-art/v2/` (`BRIEF-colores-v2.md`). Ojo: ese encargo
+    heredaba «same top specular line» del primero, contradictorio; se paró y se corrigió antes de que generara nada.
+  - Saturación aplicada por mí, no por Codex (no clava los tonos): `Tools/candy-art/sat.swift` (`sat <in> <out> <factor>`,
+    `CIColorControls`). **115 % en todas menos Marcianitos y Anygram (100 %)**, que se iban a verde fosforito y cian puro.
+    Probado en Trocitos: 130 % ya tira a naranja y 145 % satura y se come el volumen. Sabueso y Palabro apenas cambian (poca
+    saturación de partida). Crucigrama y algo Palabro tienen una mancha más oscura en el centro (poco visible a 44 pt).
+  - Proceso: `slice` a 168 px y luego `sat`. Hojas de contacto y capturas en `Quizzy-20261114/shots-caramelo/fichas-v2-*`.
+  - Verificado: build, `GamesLanguage --mode all`, `FreeTier`, capturas de la portada en los dos modos en iPhone 18 Pro (con
+    zoom a la ficha de Trocitos: sin franjas, símbolo legible). **Sin verificar:** lo mismo que la entrada anterior (tarjetas
+    bajo el pliegue montadas, iPad, Duo, iPhone real). La tarjeta grande de color sigue dibujada por código con su propio
+    brillo arriba: Josu no la ha comentado.
+
