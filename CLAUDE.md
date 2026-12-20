@@ -1328,4 +1328,16 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     y capturas en iPhone 18 Pro encendido y apagado (`tarjetas-codex-app-*.png`; apagado no cambia). **Sin verificar:** las tarjetas
     bajo el pliegue montadas (vistas solo en hoja de contacto), tarjetas más altas de lo normal (letra grande, `capInsets` estiran
     el centro en vertical), iPad y Duo (más anchas: se estira el centro, liso), contraste del texto blanco en Anygram y Palabro.
+- 2026-12-20 (4) — **Crucigrama grande (9×9) TODOS los días en español.** Josu, el domingo con el grande delante: «que sea de este
+  tamaño todos los días». `MiniCrosswordGenerator.isBig` = español siempre; «Jugar otro» en español también siempre grande (antes
+  una de cada cinco; decisión mía, por coherencia con el diario). Inglés sin cambios (mini; su banco no llena el 9×9).
+  - Red nueva en `daily`: si ninguna forma grande se llenara, sale el mini del día de la semana (antes devolvía nil).
+  - Medido (harness de `Tests/GamesLanguage` con un `main` propio, Mac -O): 730 días seguidos → 730 grandes, 0 minis, 0 vacíos,
+    0,023 s de media y 0,21 s el peor; 400 semillas de «Jugar otro» → 400 grandes, 27–30 palabras.
+  - Textos: subtítulo «Rejilla grande de 9×9 cada día» y regla nueva (es). Test de `GamesLanguage` reescrito (una semana entera
+    grande, inglés mini). Los tiempos se guardan como `.crossword` (referencia 32 s por palabra ≈ 15 min): sin tocar.
+  - Verificado: `GamesLanguage` (`all`, `fingerprint`, `spanish-wide`), `FreeTier`, build. Sin captura: el tablero es el mismo 9×9 ya
+    capturado el 2026-12-16. **Sin verificar:** jugarlo a diario (si cansa), y el diario de mañana en un iPhone real.
+  - **Pendiente para la ficha de la tienda:** la descripción de la 1.3 dice «mini cada día y grande los domingos» y la captura 7
+    «Mini cada día, grande el domingo»: cambiarlas en la próxima versión que se envíe.
 

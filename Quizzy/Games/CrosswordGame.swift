@@ -27,7 +27,7 @@ struct CrosswordGame: View {
 
     private var entry: CrossEntry { puzzle.entries[current] }
 
-    /// El crucigrama (`.minicross`, también el grande de los domingos) o un autodefinido antiguo
+    /// El crucigrama (`.minicross`: el grande de 9×9 en español, el mini en inglés) o un autodefinido antiguo
     /// (`.crossword`, fuera del catálogo desde el 2026-12-16; solo partidas guardadas). Decide nombre,
     /// reglas, pista y «Jugar otro». Los tiempos se siguen guardando como `.crossword` (Game Center y medias).
     private var gameKind: PuzzleKind {

@@ -140,18 +140,20 @@ struct GamesLanguageChecks {
                 precondition(compose(target, []))
             }
             stage("Spanish big crossword seed \(seed)")
-            // Crucigrama grande (2026-12-16): domingos en español; el 4/1/2026 (dayIndex 3) fue domingo.
+            // Crucigrama grande: desde el 2026-12-20, todos los días en español (antes solo domingos);
+            // en inglés, siempre el mini. El 1/1/2026 (dayIndex 0) fue jueves.
             precondition(MiniCrosswordGenerator.weekday(dayIndex: 0) == 4 && MiniCrosswordGenerator.weekday(dayIndex: 3) == 0)
-            let sunday = 3 + 7 * Int(seed % 40)
-            precondition(MiniCrosswordGenerator.isBig(dayIndex: sunday, language: .spanish))
-            precondition(!MiniCrosswordGenerator.isBig(dayIndex: sunday, language: .english))
-            precondition(!MiniCrosswordGenerator.isBig(dayIndex: sunday + 1, language: .spanish))
-            let big = MiniCrosswordGenerator.daily(dayIndex: sunday, language: .spanish)!
-            precondition(big.rows == 9 && big.cols == 9 && big.entries.count >= 25, "big crossword: \(big.rows)x\(big.cols) \(big.entries.count)")
-            let weekdayGrid = MiniCrosswordGenerator.daily(dayIndex: sunday + 1, language: .spanish)!
-            precondition(weekdayGrid.rows <= 7 && weekdayGrid.entries.count < big.entries.count)
-            let extra = MiniCrosswordGenerator.generate(seed: seed * 5, language: .spanish)!
+            let day = Int(seed % 400)
+            precondition(MiniCrosswordGenerator.isBig(dayIndex: day, language: .spanish))
+            precondition(!MiniCrosswordGenerator.isBig(dayIndex: day, language: .english))
+            for d in day..<(day + 7) {   // una semana entera: grande cada día
+                let big = MiniCrosswordGenerator.daily(dayIndex: d, language: .spanish)!
+                precondition(big.rows == 9 && big.cols == 9 && big.entries.count >= 25, "big crossword day \(d): \(big.rows)x\(big.cols) \(big.entries.count)")
+            }
+            let extra = MiniCrosswordGenerator.generate(seed: seed &* 7 &+ 3, language: .spanish)!
             precondition(extra.rows == 9 && extra.entries.count >= 25)
+            let english = MiniCrosswordGenerator.daily(dayIndex: day, language: .english)!
+            precondition(english.rows <= 7)
             stage("Spanish crossword and Mini seed \(seed)")
             let crosswords = [ProceduralPuzzleGenerator.crossword(seed: seed, language: .spanish),
                               MiniCrosswordGenerator.daily(dayIndex: Int(seed), language: .spanish),

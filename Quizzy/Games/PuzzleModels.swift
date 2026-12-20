@@ -17,7 +17,7 @@ struct PuzzleBundle: Codable {
 enum PuzzleKind: String, CaseIterable, Identifiable, Sendable {
     // Legacy cases remain decodable, but are not offered or generated.
     // `.crossword` (Autodefinido) salió del catálogo el 2026-12-16: el crucigrama es `.minicross`,
-    // que los domingos (en español) es una rejilla grande de 9×9.
+    // que en español es una rejilla grande de 9×9 todos los días (desde el 2026-12-20).
     case quartiles, wordsearch, crossword, maze, wordle, trivia, numbers, anygram, hashtag, murdle, murdoku, minicross, ladder, decoder, arrows, sudoku
 
     static let allCases: [PuzzleKind] = [
@@ -64,7 +64,7 @@ enum PuzzleKind: String, CaseIterable, Identifiable, Sendable {
         case .hashtag:    return AppLanguage.text("Reconstruye cuatro palabras cruzadas", "Rebuild four crossing words")
         case .murdle:     return AppLanguage.text("Resuelve un asesinato por deducción", "Solve a mystery through deduction")
         case .murdoku:    return AppLanguage.text("Sitúa a los sospechosos y descubre al asesino", "Place the suspects and find the murderer")
-        case .minicross:  return AppLanguage.text("Rejilla entrelazada; los domingos, grande", "An interlocking grid that changes daily")
+        case .minicross:  return AppLanguage.text("Rejilla grande de 9×9 cada día", "An interlocking grid that changes daily")
         case .ladder:     return "Cambia una letra en cada peldaño"
         case .decoder:    return AppLanguage.text("Descifra el código de colores en siete intentos", "Crack the colour code in seven attempts")
         case .arrows:     return AppLanguage.text("Niveles sin fin; tres choques y se acaba", "Endless levels; three crashes and you are out")
