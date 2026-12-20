@@ -145,7 +145,13 @@ struct SudokuGame: View {
     private func draw(_ ctx: inout GraphicsContext, cell: CGFloat) {
         let sel = selected
         let selValue = sel.map { board.values[$0] } ?? 0
-        let peers = sel.map { Set(SudokuGeometry.of(puzzle.level).peers[$0]) } ?? []
+        // Sombreado de fila/columna/caja: de la casilla seleccionada y, si tiene número, de TODAS las casillas con ese
+        // mismo número (pedido de Josu, 2026-12-20): lo que queda sin sombrear es donde aún cabe ese número.
+        let geometry = SudokuGeometry.of(puzzle.level)
+        var peers = sel.map { Set(geometry.peers[$0]) } ?? []
+        if selValue != 0 {
+            for j in 0..<(n * n) where board.values[j] == selValue { peers.formUnion(geometry.peers[j]) }
+        }
         for i in 0..<(n * n) {
             let rect = CGRect(x: CGFloat(i % n) * cell, y: CGFloat(i / n) * cell, width: cell, height: cell)
             let v = board.values[i]
@@ -348,6 +354,10 @@ struct SudokuGame: View {
         if let a = rest.first { b.toggleNote(puzzle.solution[a], at: a, puzzle: puzzle); b.toggleNote(puzzle.solution[a] % n + 1, at: a, puzzle: puzzle) }
         board = b
         selected = rest.dropFirst().first
+        // NR_SUDOKU_SELECT=v: selecciona la primera casilla con el número v (captura del sombreado por número).
+        if let v = ProcessInfo.processInfo.environment["NR_SUDOKU_SELECT"].flatMap(Int.init) {
+            selected = board.values.firstIndex(of: v) ?? selected
+        }
     }
     #endif
 }

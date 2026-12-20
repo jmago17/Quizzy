@@ -104,7 +104,7 @@ enum PuzzleSeed {
                                                                 from: effectiveDate(date))
         let day = UInt64((c.year ?? 0) * 10_000 + (c.month ?? 0) * 100 + (c.day ?? 0))
         let salt: UInt64
-        switch kind { case .quartiles: salt=11; case .wordsearch: salt=29; case .crossword: salt=47; case .maze: salt=71; case .wordle: salt=89; case .trivia: salt=101; case .numbers: salt=173; case .anygram: salt=191; case .hashtag: salt=211; case .murdle: salt=233; case .murdoku: salt=241; case .minicross: salt=251; case .ladder: salt=271; case .decoder: salt=DecoderGame.dailySalt; case .arrows: salt=281; case .sudoku: salt=293 }
+        switch kind { case .quartiles: salt=11; case .wordsearch: salt=29; case .crossword: salt=47; case .maze: salt=71; case .wordle: salt=89; case .trivia: salt=101; case .numbers: salt=173; case .anygram: salt=191; case .hashtag: salt=211; case .murdle: salt=233; case .murdoku: salt=241; case .minicross: salt=251; case .ladder: salt=271; case .decoder: salt=DecoderGame.dailySalt; case .arrows: salt=281; case .sudoku: salt=293; case .fleet: salt=307 }
         let phone = day &* 131 &+ salt
         guard device == .watch else { return phone }
         // splitmix64 sobre la semilla del iPhone: otra semilla, igual de determinista por fecha.

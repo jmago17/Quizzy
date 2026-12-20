@@ -50,6 +50,13 @@ extension PuzzleKind {
                 AppLanguage.text("Puedes revelar una letra con 30 segundos de penalización o una palabra completa con 90 segundos.", "Reveal a letter for a 30-second penalty or a whole word for 90 seconds."),
                 AppLanguage.text("Encuentra todas las palabras cruzadas para completar el puzzle.", "Find every crossing word to complete the puzzle.")
             ]
+        case .fleet:
+            return [AppLanguage.text("En el mar de 7×7 hay una flota escondida: un barco de 3 casillas, dos de 2 y uno de 1. Van en línea recta, no se tocan entre sí (ni en diagonal) y no pueden estar en las islas.", "A fleet hides in the 7×7 sea: one ship of 3 squares, two of 2 and one of 1. They lie in straight lines, never touch each other (not even diagonally) and cannot sit on the islands."),
+                    AppLanguage.text("Los números del borde dicen cuántas casillas de barco hay en cada fila y en cada columna.", "The numbers on the edge tell you how many ship squares each row and column holds."),
+                    AppLanguage.text("Tienes 5 rondas. En cada una marcas hasta 3 casillas y pulsas Disparar; luego ves agua, tocado o hundido.", "You have 5 rounds. In each one, mark up to 3 squares and tap Fire; then you see water, hit or sunk."),
+                    AppLanguage.text("Alrededor de un barco hundido todo es agua: se marca solo.", "Everything around a sunk ship is water: it is marked for you."),
+                    AppLanguage.text("Las pistas no bastan para saber dónde está todo: dejan unas pocas flotas posibles. Dispara donde más te diga cada ronda.", "The clues alone are not enough: they leave a few possible fleets. Aim each round where it tells you the most."),
+                    AppLanguage.text("Hunde la flota entera antes de que se acaben las rondas. Cuantos menos disparos, mejor: 8 es lo mínimo.", "Sink the whole fleet before the rounds run out. The fewer shots, the better: 8 is the minimum.")]
         case .hashtag:
             return [
                 AppLanguage.text("Las dos palabras horizontales y las dos verticales se cruzan físicamente formando un símbolo #.", "Two horizontal words and two vertical words physically cross in a # shape."),
