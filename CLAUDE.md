@@ -1410,3 +1410,17 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     error (`shots-sudoku/error-rojo.png`) y de 16 fotogramas del cubo con piloto (`shots-goteras/v2-*`). El marcianito, solo
     renderizado aparte (`shots-marcianito/icono.png`): la tarjeta Arcade queda bajo el pliegue. **Sin verificar:** la animación
     en movimiento a ojo (solo fotogramas sueltos), el marcianito montado en su tarjeta, y el Sudoku del reloj (solo compilado).
+- 2026-12-20 (9) — **Sudoku vuelve al sombreado de antes; tablas de Game Center de Sudoku, Elemental y Sabueso.** Josu: «Sudoku…
+  igual es demasiado. Quita el sombreado, déjalo como la versión anterior, y prepara Game Center para los juegos que faltan».
+  - Sudoku: sombreado solo de fila/columna/caja de la casilla elegida (se deshace el de la entrada (6)). **Los números
+    equivocados en rojo se quedan** (lo leí así: lo «demasiado» era el sombreado; si se refería también al rojo, se quita
+    en `SudokuGame.draw`/`WatchSudokuView`). Captura `shots-sudoku/sombreado-vuelta.png`.
+  - Juegos del catálogo sin tabla eran Sudoku, Elemental y Sabueso. Creadas por API (tiempo `ELAPSED_TIME_SECOND`, menor es
+    mejor, diarias desde 2026-12-21T06:00Z, sin rango): `kuizzy.daily.sudoku` (`806c2205-0eaa-473b-a9e1-01b5bd7cefbe`,
+    «Sudoku · hoy»/«Sudoku · today»), `kuizzy.daily.murdle` (`b0e46e11-7f66-42f5-8697-373af4bac910`, «Elemental · hoy/today»),
+    `kuizzy.daily.murdoku` (`05258d4b-1c00-40d2-b267-7a16aa77f656`, «Sabueso · hoy»/«Sleuth · today»). Sin idioma. Ya son 33.
+  - **Cambio de juego no pedido:** en los dos misterios, acusar/comprobar mal suma 1 minuto (toast «· +1 min» y regla nueva).
+    Sin eso, probar combinaciones a ciegas en Elemental (sin coste) ganaba la tabla por tiempo. La razón vieja para dejarlos
+    fuera («se repiten el mismo día») no se sostenía: solo cuenta el diario de hoy y la primera vez.
+  - Verificado: build, `GamesLanguage` (`all`, `fingerprint`, `spanish-wide`; ids nuevos), `Sudoku` 47/47, `FreeTier`. **Sin
+    verificar:** que llegue un `GCSUBMIT` al terminar un Sudoku/misterio (no se puede ganar sin tocar) y nada con cuenta real.
