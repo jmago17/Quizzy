@@ -889,7 +889,7 @@ struct PZFeaturedCard: View {
             }
         }
         .padding(PZSpace.xl)
-        .pzGlassCard(ink, radius: PZRadius.hero, candy: candy)
+        .pzGlassCard(ink, radius: PZRadius.hero, candy: candy, art: PZCardStyle.cardArt(kind.rawValue, hero: true))
         .accessibilityElement(children: .combine)
         .accessibilityHint(state.hint)
     }
@@ -999,7 +999,7 @@ struct PZArcadeCard: View {
         .padding(.horizontal, PZSpace.lg)
         .padding(.vertical, PZSpace.md)
         .frame(minHeight: 72)
-        .pzGlassCard(color, candy: candy)
+        .pzGlassCard(color, candy: candy, art: art.map { $0 + "-row" })
         .accessibilityElement(children: .combine)
         .accessibilityValue(locked ? AppLanguage.text("Bloqueado hoy", "Locked today") : "")
         .opacity(locked ? 0.72 : 1)
@@ -1069,7 +1069,7 @@ struct PZGameCard: View {
         .padding(.horizontal, PZSpace.lg)
         .padding(.vertical, PZSpace.md)
         .frame(minHeight: 72)
-        .pzGlassCard(PZ.color(kind), candy: candy)
+        .pzGlassCard(PZ.color(kind), candy: candy, art: PZCardStyle.cardArt(kind.rawValue, hero: false))
         .accessibilityElement(children: .combine)
         .accessibilityValue(locked ? AppLanguage.text("Bloqueado hoy", "Locked today") : state.label)
         .accessibilityHint(locked ? AppLanguage.text("Ver Kuizzy completo", "See Kuizzy Complete") : state.hint)

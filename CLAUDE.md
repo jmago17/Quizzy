@@ -1312,4 +1312,20 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     zoom a la ficha de Trocitos: sin franjas, símbolo legible). **Sin verificar:** lo mismo que la entrada anterior (tarjetas
     bajo el pliegue montadas, iPad, Duo, iPhone real). La tarjeta grande de color sigue dibujada por código con su propio
     brillo arriba: Josu no la ha comentado.
+- 2026-12-20 (3) — **Tarjetas de color dibujadas por Codex** (con «Tarjetas de color» encendido). Josu: «pídele también a Codex la
+  tarjeta grande con ese brillo» y «luego haz merge, commit y push».
+  - Encargo `Tools/candy-art/BRIEF-tarjetas-v2.md`: dos tarjetas de Trocitos del material de `trocitos_tile_v2.png`, ya con la
+    proporción real (destacada 1,19:1, lista 5,1:1, medidas en captura) para no estirarlas en alto, lisas y con el brillo igual de
+    lado a lado. Codex las generó y luego, por su cuenta, igualó las columnas del centro y redibujó las esquinas (radio 104 px).
+  - **Los demás colores NO son de Codex:** `Tools/candy-art/recolor.swift` (`recolor <tarjeta> <ficha> <out>`) recolorea la
+    tarjeta coral con el color de la ficha de cada juego (HSB: tono de la ficha, saturación y brillo escalados según una zona lisa
+    de cada una; hacia el blanco el brillo no se escala, si no los reflejos salían grises en Sopa y Palabro: visto y corregido).
+    Motivo: 27 imágenes a Codex = horas y cada una con su tono; así coinciden con las fichas.
+  - Recursos `candy-<id>-hero` (12 juegos; cualquiera puede ser la destacada) y `candy-<id>-row` (12 + 3 arcades), @3x a 307 y
+    72 pt de alto. `PZCardStyle.cardArt(id, hero:)`; `.pzGlassCard(…, art:)` las pinta con `capInsets` 27/62 (solo se estira el
+    centro). Sin imagen, sigue `PZCandySurface`. El catálogo `Candy` pasa a 3,2 MB.
+  - Verificado: build, `GamesLanguage --mode all`, `FreeTier`, hojas de contacto de las 27 (`shots-caramelo/tarjetas-*-recoloreadas.png`)
+    y capturas en iPhone 18 Pro encendido y apagado (`tarjetas-codex-app-*.png`; apagado no cambia). **Sin verificar:** las tarjetas
+    bajo el pliegue montadas (vistas solo en hoja de contacto), tarjetas más altas de lo normal (letra grande, `capInsets` estiran
+    el centro en vertical), iPad y Duo (más anchas: se estira el centro, liso), contraste del texto blanco en Anygram y Palabro.
 

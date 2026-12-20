@@ -821,8 +821,9 @@ private struct PZVolumeModifier: ViewModifier {
 /// `pzGlassCard` lo aplica a una tarjeta oscura con un tinte suave del juego; `PZCandyTile` es la ficha a color pleno.
 extension View {
     /// `candy` = la tarjeta entera de color pleno, como las fichas del icono (interruptor de Ajustes, `PZCardStyle`).
-    func pzGlassCard(_ tint: Color, radius: CGFloat = PZRadius.card, candy: Bool = false) -> some View {
-        modifier(PZGlassCardModifier(tint: tint, radius: radius, candy: candy))
+    /// `art`: imagen de la tarjeta de color (`PZCardStyle.cardArt`); si no está en el catálogo se dibuja con `PZCandySurface`.
+    func pzGlassCard(_ tint: Color, radius: CGFloat = PZRadius.card, candy: Bool = false, art: String? = nil) -> some View {
+        modifier(PZGlassCardModifier(tint: tint, radius: radius, candy: candy, art: art))
     }
 }
 
@@ -838,12 +839,15 @@ enum PZCardStyle {
     /// Ficha del icono dibujada por Codex (`Tools/candy-art/`, recurso `candy-<id>` en `Assets.xcassets/Candy`).
     /// Si un juego no la tiene, `PZCandyTile` la dibuja con `PZCandySurface`.
     static func art(_ id: String) -> String { "candy-\(id)" }
+    /// Tarjeta entera de caramelo (Codex): `candy-<id>-hero` (destacada, 1,19:1) o `candy-<id>-row` (lista, 5:1).
+    static func cardArt(_ id: String, hero: Bool) -> String { "candy-\(id)-\(hero ? "hero" : "row")" }
 }
 
 private struct PZGlassCardModifier: ViewModifier {
     let tint: Color
     let radius: CGFloat
     let candy: Bool
+    let art: String?
 
     func body(content: Content) -> some View {
         let shape = PZRadius.rect(radius)
@@ -851,7 +855,12 @@ private struct PZGlassCardModifier: ViewModifier {
             .shadow(color: .black.opacity(candy ? 0.28 : 0), radius: 1.5, y: 1)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background {
-                if candy {
+                if candy, let art, UIImage(named: art) != nil {
+                    // Solo se estira el centro: esquinas (26 pt) y fundidos laterales (60 pt) quedan fijos.
+                    Image(art)
+                        .resizable(capInsets: EdgeInsets(top: 27, leading: 62, bottom: 27, trailing: 62), resizingMode: .stretch)
+                        .shadow(color: .black.opacity(0.45), radius: 7, y: 5)
+                } else if candy {
                     PZCandySurface(color: tint.candy, radius: radius, depth: 5)
                 } else {
                     glass(shape)
