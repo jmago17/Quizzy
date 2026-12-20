@@ -1389,3 +1389,8 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     revelado y la hoja de resultado), perder (el jugador automático siempre gana; el contorno rojo de los barcos que quedan
     solo está en código), la tarjeta de Flotilla en la portada (bajo el pliegue), iPad/Duo, VoiceOver, y si la dificultad
     divierte a una persona. **Pendiente para la ficha de la tienda:** la descripción (es-ES, es-MX, en-US) nombra Hashtag.
+- 2026-12-20 (7) — **Flotilla: fondo azul mar.** Josu: «no me gusta la combinación del azul del mapa con el degradado que empieza
+  en amarillo». El fondo de cada juego se tiñe con su color y Flotilla heredó el ámbar de Hashtag. Ahora `PZGameBackdrop` usa
+  `FleetGame.sea` (2B7FB0); el ámbar se queda en objetivos y «Disparar» (como una boya) y en la tarjeta/ficha de la portada.
+  Verificado: build y captura (`shots-flotilla/fondo-mar.png`). Sin verificar: si la tarjeta ámbar de la portada choca ahora
+  con el juego azul (alternativa: cambiar el color del juego y recolorear sus fichas de caramelo).
