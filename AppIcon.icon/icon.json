@@ -1,0 +1,130 @@
+{
+  "features": [
+    "refractivity",
+    "specular-location"
+  ],
+  "fill-specializations": [
+    {
+      "value": {
+        "automatic-gradient": "display-p3:0.10588,0.18431,0.32157,1.00000"
+      }
+    },
+    {
+      "appearance": "dark",
+      "value": {
+        "automatic-gradient": "display-p3:0.10588,0.18431,0.32157,1.00000"
+      }
+    }
+  ],
+  "groups": [
+    {
+      "blend-mode": "normal",
+      "blur-material": null,
+      "layers": [
+        {
+          "glass": false,
+          "image-name": "05-K.png",
+          "name": "05-K",
+          "position-specializations": [
+            {
+              "idiom": "square",
+              "value": {
+                "scale": 1.2,
+                "translation-in-points": [
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "fill": "automatic",
+          "image-name": "04-Turquesa-Glossy.svg",
+          "name": "04-Turquesa-Glossy",
+          "position-specializations": [
+            {
+              "idiom": "square",
+              "value": {
+                "scale": 1.2,
+                "translation-in-points": [
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "image-name": "01-Amarillo-Glossy.svg",
+          "name": "01-Amarillo-Glossy",
+          "position-specializations": [
+            {
+              "idiom": "square",
+              "value": {
+                "scale": 1.2,
+                "translation-in-points": [
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "image-name": "03-Rosa-Glossy.svg",
+          "name": "03-Rosa-Glossy",
+          "position-specializations": [
+            {
+              "idiom": "square",
+              "value": {
+                "scale": 1.2,
+                "translation-in-points": [
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "image-name": "02-Coral-Glossy.svg",
+          "name": "02-Coral-Glossy",
+          "position-specializations": [
+            {
+              "idiom": "square",
+              "value": {
+                "scale": 1.2,
+                "translation-in-points": [
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "lighting": "individual",
+      "refractivity": {
+        "depth": 0.040546875,
+        "enabled": true,
+        "strength": 0.510234375
+      },
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
+      },
+      "specular": "outside",
+      "translucency": {
+        "enabled": false,
+        "value": 0.2
+      }
+    }
+  ],
+  "supported-platforms": {
+    "circles": [
+      "watchOS"
+    ],
+    "squares": "shared"
+  }
+}

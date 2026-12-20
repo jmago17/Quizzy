@@ -23,6 +23,8 @@ targets:
     platform: iOS
     sources:
       - path: Quizzy
+      - path: AppIcon.icon
+        buildPhase: resources
       # Escuadrón: el motor del reloj, compartido con el iPhone (`SquadronGame.swift`). Desde 2026-11-25.
       - path: QuizzyWatch/WatchArcade.swift
       - path: QuizzyWatch/WatchPlanesView.swift
@@ -70,6 +72,8 @@ targets:
         com.apple.developer.game-center: true
     sources:
       - path: QuizzyWatch
+      - path: AppIcon.icon
+        buildPhase: resources
       # Modelos y reglas compartidos con iOS (Foundation pura; guardas `os(iOS) || os(watchOS)`).
       - path: Quizzy/Support/AppLanguage.swift
       # Kuizzy completo (2026-11-30): compra y reglas de lo gratis, compartidas.
