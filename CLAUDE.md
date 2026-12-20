@@ -1424,3 +1424,11 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     fuera («se repiten el mismo día») no se sostenía: solo cuenta el diario de hoy y la primera vez.
   - Verificado: build, `GamesLanguage` (`all`, `fingerprint`, `spanish-wide`; ids nuevos), `Sudoku` 47/47, `FreeTier`. **Sin
     verificar:** que llegue un `GCSUBMIT` al terminar un Sudoku/misterio (no se puede ganar sin tocar) y nada con cuenta real.
+- 2026-12-20 (10) — **Versión 1.3.1 PREPARADA en ASC, SIN enviar** (se cortó la sesión por límite de uso). Hecho: versión
+  `85704d6a-b6ef-433a-9a8b-5ff2c08be675` (copiada de la 1.3, publicación automática), **build 172** (externo, `469c4fa`) asociado
+  y dado a «Internal»; textos nuevos (`metadata/version/1.3.1/`, subtítulo en-US «Spanish word & logic puzzles») subidos; Game
+  Center activo en la versión; notas de revisión reescritas. Versiones de tabla para el envío: fleet `b9caf9cf-18a5-4050-9695-18de277aa931`,
+  sudoku `7acaaf57-7a4d-4ebd-ad52-d1e6f8dec5b3`, murdle `11cdee5a-46c0-44aa-ab87-8594b2fc2659`, murdoku `0338ed70-7986-409b-a827-6574f01dc68b`.
+  **Falta:** revisar las capturas en bruto (en el scratchpad de la sesión: `ficha/shots`, `ficha/pad`; si se perdieron, repetir
+  `Tools/ficha/capturas-*.sh` con `APP=`), `enmarcar.sh` SIN el reloj (la 9.ª no cambia), sustituir las 1–8 en iPhone/iPad es-ES y
+  en-US, reordenar, y crear el envío con la versión y las 4 tablas.
