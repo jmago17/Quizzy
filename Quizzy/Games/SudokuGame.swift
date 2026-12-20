@@ -145,13 +145,9 @@ struct SudokuGame: View {
     private func draw(_ ctx: inout GraphicsContext, cell: CGFloat) {
         let sel = selected
         let selValue = sel.map { board.values[$0] } ?? 0
-        // Sombreado de fila/columna/caja: de la casilla seleccionada y, si tiene número, de TODAS las casillas con ese
-        // mismo número (pedido de Josu, 2026-12-20): lo que queda sin sombrear es donde aún cabe ese número.
-        let geometry = SudokuGeometry.of(puzzle.level)
-        var peers = sel.map { Set(geometry.peers[$0]) } ?? []
-        if selValue != 0 {
-            for j in 0..<(n * n) where board.values[j] == selValue { peers.formUnion(geometry.peers[j]) }
-        }
+        // Sombreado solo de la fila/columna/caja de la casilla seleccionada. El sombreado de las líneas de TODOS los
+        // números iguales se probó el 2026-12-20 y Josu lo quitó el mismo día: demasiada ayuda.
+        let peers = sel.map { Set(SudokuGeometry.of(puzzle.level).peers[$0]) } ?? []
         for i in 0..<(n * n) {
             let rect = CGRect(x: CGFloat(i % n) * cell, y: CGFloat(i / n) * cell, width: cell, height: cell)
             let v = board.values[i]

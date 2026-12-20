@@ -13,7 +13,9 @@
 //    Flechazo: niveles superados en la partida del día, de mayor a menor. Flotilla (2026-12-20): disparos
 //    para hundir la flota del día, de menor a mayor (solo si se gana). Hashtag salió del catálogo ese día:
 //    su tabla queda en `timedDaily` porque existe en App Store Connect, pero ya no recibe puntos.
-//    Fuera: los dos misterios (se repiten el mismo día y el tiempo no compara) y el reloj (sus tableros son otros).
+//    Sudoku, Elemental y Sabueso (2026-12-20): tiempo, sin idioma (los juegos
+//    ya son siempre en español). En los dos misterios un fallo al resolver suma 1 minuto, para que probar
+//    combinaciones a ciegas no gane la tabla. Fuera: el reloj (sus tableros son otros).
 //  - Arcades: récord de siempre, de mayor a menor. Los del reloj por su id; los del iPhone aparte (Escuadrón;
 //    Goteras y Marcianitos desde 2026-12-13).
 //
@@ -37,6 +39,7 @@ enum GameCenterBoards {
         switch kind {
         case .arrows: return prefix + "daily.arrows"
         case .fleet: return prefix + "daily.fleet"
+        case .sudoku, .murdle, .murdoku: return prefix + "daily.\(kind.rawValue)"   // 2026-12-20, sin idioma
         case .maze: return prefix + "daily.maze"
         case .quartiles where language == .english: return nil       // Trocitos no existe en inglés
         default:
@@ -51,7 +54,7 @@ enum GameCenterBoards {
     static var all: [String] {
         var ids: [String] = []
         for language in [PuzzleLanguage.spanish, .english] {
-            for kind in timedDaily + [.arrows, .fleet] {
+            for kind in timedDaily + [.arrows, .fleet, .sudoku, .murdle, .murdoku] {
                 if let id = daily(kind, language: language), !ids.contains(id) { ids.append(id) }
             }
         }

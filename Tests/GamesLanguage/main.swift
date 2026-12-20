@@ -249,14 +249,17 @@ struct GamesLanguageChecks {
         precondition(progress.dailyBoard(puzzleID: enID, kind: kind) == "kuizzy.daily.wordsearch.en")
         precondition(progress.dailyBoard(puzzleID: "w-gen-12345", kind: kind) == nil)
         let boards = GameCenterBoards.all
-        precondition(boards.count == 30 && Set(boards).count == 30, "\(boards.count) clasificaciones")
+        precondition(boards.count == 33 && Set(boards).count == 33, "\(boards.count) clasificaciones")
         // Flotilla (2026-12-20): sustituye a Hashtag; una tabla sin idioma, por disparos.
         precondition(!PuzzleKind.allCases.contains(.hashtag) && PuzzleKind(rawValue: "hashtag") == .hashtag)
         precondition(GameCenterBoards.daily(.fleet, language: .english) == "kuizzy.daily.fleet" && boards.contains("kuizzy.daily.fleet"))
         precondition(progress.dailyID(kind: .fleet, seed: seed, language: .spanish) == progress.dailyID(kind: .fleet, seed: seed, language: .english))
         precondition(boards.contains("kuizzy.arcade.leaks.phone") && boards.contains("kuizzy.arcade.aliens.phone"))
         precondition(GameCenterBoards.daily(.quartiles, language: .english) == nil)
-        precondition(GameCenterBoards.daily(.murdle, language: .spanish) == nil && GameCenterBoards.daily(.murdoku, language: .english) == nil)
+        // Sudoku, Elemental y Sabueso (2026-12-20): tabla por tiempo, sin idioma.
+        for k in [PuzzleKind.sudoku, .murdle, .murdoku] {
+            precondition(GameCenterBoards.daily(k, language: .spanish) == "kuizzy.daily.\(k.rawValue)" && boards.contains("kuizzy.daily.\(k.rawValue)"))
+        }
         precondition(GameCenterBoards.daily(.maze, language: .english) == GameCenterBoards.daily(.maze, language: .spanish))
         progress.rememberTodaysPuzzleID("minicross-d1", kind: .minicross)
         precondition(progress.dailyBoard(puzzleID: "minicross-d1", kind: .crossword) == "kuizzy.daily.minicross.es")
@@ -267,7 +270,7 @@ struct GamesLanguageChecks {
         let sudokuSeed = PuzzleSeed.daily(kind: .sudoku)
         precondition(progress.dailyID(kind: .sudoku, seed: sudokuSeed, language: .spanish) == progress.dailyID(kind: .sudoku, seed: sudokuSeed, language: .english))
         precondition(progress.dailyID(kind: .sudoku, seed: sudokuSeed) == SudokuPuzzle.make(seed: sudokuSeed, level: SudokuPuzzle.dailyLevel(seed: sudokuSeed)).id)
-        precondition(GameCenterBoards.daily(.sudoku, language: .spanish) == nil)
+        precondition(GameCenterBoards.daily(.sudoku, language: .spanish) == "kuizzy.daily.sudoku")
         // Semillas del reloj (2026-12-06): distintas de las del iPhone, deterministas, y Palabro nunca coincide el mismo día.
         for k in PuzzleKind.allCases { precondition(PuzzleSeed.daily(kind: k, device: .watch) != PuzzleSeed.daily(kind: k, device: .phone)) }
         precondition(PuzzleSeed.daily(kind: .maze, device: .watch) == PuzzleSeed.daily(kind: .maze, device: .watch))
