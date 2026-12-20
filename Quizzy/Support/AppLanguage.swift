@@ -34,7 +34,13 @@ enum AppLanguage {
         defaults.set(["system", "es", "en"].contains(selection) ? selection : "system", forKey: storageKey)
     }
 
+    /// Idioma de la INTERFAZ (menús, ajustes, reglas, botones): el elegido o el del sistema.
     static var current: PuzzleLanguage { resolve(selected()) }
+
+    /// Idioma del CONTENIDO de los juegos: siempre español desde el 2026-12-20 (Josu: «quita el inglés, dejando la
+    /// interfaz»). El inglés de los juegos era de juguete (Palabro con 36 palabras, crucigrama siempre 4×4, Hashtag con
+    /// 4 tableros) y salía por defecto con el iPhone en inglés. Los generadores en inglés siguen en el código, sin uso.
+    static var puzzles: PuzzleLanguage { .spanish }
 
     static func text(_ spanish: String, _ english: String, language: PuzzleLanguage? = nil) -> String {
         (language ?? current) == .spanish ? spanish : english

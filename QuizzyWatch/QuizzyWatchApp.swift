@@ -137,7 +137,7 @@ final class WatchHub: ObservableObject {
 
     @Published private(set) var puzzles: [PuzzleKind: WatchPuzzle] = [:]
     @Published private(set) var preparing: Set<PuzzleKind> = []
-    private(set) var language = AppLanguage.current
+    private(set) var language = AppLanguage.puzzles
     private var loadedDay: Int?
 
     var offered: [PuzzleKind] { Self.kinds.filter { PuzzleKind.offered(in: language).contains($0) } }
@@ -145,7 +145,7 @@ final class WatchHub: ObservableObject {
     /// Carga (o recarga si cambió el día/idioma) los diarios. Lo lento (Anygram) va en segundo plano.
     func refreshIfNeeded() {
         let day = PuzzleSeed.dayIndex()
-        let lang = AppLanguage.current
+        let lang = AppLanguage.puzzles
         guard loadedDay != day || lang != language else { return }
         loadedDay = day
         language = lang

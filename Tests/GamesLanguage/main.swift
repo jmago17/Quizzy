@@ -56,41 +56,39 @@ struct GamesLanguageChecks {
     }
 
     @MainActor static func catalogProgressChecks() {
+        // Desde el 2026-12-20 el idioma elegido solo cambia la INTERFAZ: los juegos son siempre en español
+        // (`AppLanguage.puzzles`). Con la interfaz en inglés el día sigue siendo el español (12, con Trocitos).
         let progress = PuzzleProgress.shared
         let original = AppLanguage.selected(in: testDefaults)
         defer { AppLanguage.setSelection(original, in: testDefaults) }
+        precondition(AppLanguage.puzzles == .spanish)
         let seed = PuzzleSeed.daily(kind: .quartiles)
         let esID = progress.dailyID(kind: .quartiles, seed: seed, language: .spanish)
-        let enID = progress.dailyID(kind: .quartiles, seed: seed, language: .english)
         progress.setFound(esID, ["EXISTING-SPANISH"])
-        progress.setFound(enID, ["EXISTING-ENGLISH"])
         progress.setFill(esID, ["0,0": "S"])
         progress.setElapsed(esID, 73)
         AppLanguage.setSelection("en", in: testDefaults)
-        precondition(progress.firstPending != .quartiles)
-        for kind in PuzzleKind.allCases { precondition(progress.nextPending(after: kind) != .quartiles) }
-        // Nine offered games complete a day, even with the retained Quartiles game unfinished.
-        precondition(!progress.isDone(enID))
-        for kind in PuzzleKind.offered(in: .english) {
-            let id = progress.dailyID(kind: kind, seed: PuzzleSeed.daily(kind: kind), language: .english)
+        precondition(AppLanguage.current == .english && AppLanguage.puzzles == .spanish)
+        precondition(progress.dailyID(kind: .quartiles, seed: seed) == esID)   // id por defecto: el español
+        precondition(progress.firstPending == .quartiles)
+        precondition(!progress.isDone(esID))
+        for kind in PuzzleKind.offered(in: .spanish) {
+            let id = progress.dailyID(kind: kind, seed: PuzzleSeed.daily(kind: kind), language: .spanish)
             progress.markDone(id)
             progress.rememberTodaysPuzzleID(id, kind: kind)
         }
-        // Kuizzy completo (2026-11-30): sin pagar, un misterio está con candado y el día son 10 (EN); pagando, 11.
+        // Kuizzy completo (2026-11-30): sin pagar, un misterio está con candado y el día son 11; pagando, 12.
         UserDefaults.standard.set(false, forKey: FreeTier.unlockedKey)
-        precondition(progress.todaysKinds.count == 10 && progress.doneCount == 10 && progress.firstPending == nil)
+        precondition(progress.todaysKinds.count == 11 && progress.doneCount == 11 && progress.firstPending == nil)
         UserDefaults.standard.set(true, forKey: FreeTier.unlockedKey)
-        precondition(progress.doneCount == 11 && progress.firstPending == nil)
+        precondition(progress.doneCount == 12 && progress.firstPending == nil)
         progress.noteDayIfComplete()
         precondition(progress.streak >= 1)
         UserDefaults.standard.removeObject(forKey: FreeTier.unlockedKey)
-        precondition(progress.found(enID) == ["EXISTING-ENGLISH"] && !progress.isDone(enID))
         AppLanguage.setSelection("es", in: testDefaults)
-        precondition(PuzzleKind.offered(in: .spanish).contains(.quartiles))
-        precondition(progress.firstPending == .quartiles)
         precondition(progress.found(esID) == ["EXISTING-SPANISH"])
         precondition(progress.fill(esID) == ["0,0": "S"] && progress.elapsed(esID) == 73)
-        print("PASS EN recommendations/daily totals exclude Quartiles; ten games complete day; ES and EN saved Quartiles data preserved")
+        print("PASS interface EN keeps Spanish games: 12-game day (11 unpaid), Quartiles offered, saved Spanish data preserved")
     }
 
     @MainActor static func localizedMetadataChecks() {
@@ -232,11 +230,14 @@ struct GamesLanguageChecks {
         progress.recordTime(40, kind: kind, puzzleID: esID)
         let oldDictionary = testDefaults.dictionary(forKey: "newsraider.puzzles")! as NSDictionary
         AppLanguage.setSelection("en", in: testDefaults)
-        let enID = progress.dailyID(kind: kind, seed: seed)
-        precondition(enID == "en-" + esID)
-        precondition(!progress.isDoneToday(kind) && progress.found(enID).isEmpty)
-        precondition(progress.best(kind) == nil && progress.recentWordleAnswers().isEmpty)
+        // Desde el 2026-12-20 la interfaz en inglés NO cambia el juego: sigue el diario español, con su progreso.
+        precondition(progress.dailyID(kind: kind, seed: seed) == esID)
+        precondition(progress.isDoneToday(kind) && progress.found(esID) == ["CASA"])
+        precondition(progress.best(kind) == 40 && progress.recentWordleAnswers() == ["CASAS"])
         precondition((testDefaults.dictionary(forKey: "newsraider.puzzles")! as NSDictionary) == oldDictionary)
+        // Los datos en inglés (de antes del cambio, o pidiendo el idioma a mano) siguen separados.
+        let enID = progress.dailyID(kind: kind, seed: seed, language: .english)
+        precondition(enID == "en-" + esID && progress.found(enID).isEmpty)
         progress.setFound(enID, ["HOUSE"])
         progress.rememberTodaysPuzzleID(enID, kind: kind)
         progress.rememberWordleAnswer("HOUSE", language: .english)

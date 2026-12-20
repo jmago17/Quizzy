@@ -81,7 +81,7 @@ struct PuzzlesScreen: View {
     @Environment(\.horizontalSizeClass) private var hubSizeClass
     @State private var cachedGames: [PuzzleLanguage: [PuzzleKind: AnyPuzzle]] = [:]
     @State private var generationToken = UUID()
-    @State private var generationLanguage = AppLanguage.current
+    @State private var generationLanguage = AppLanguage.puzzles
     @ObservedObject private var progress = PuzzleProgress.shared
     /// «Kuizzy completo» (2026-11-30): candados y pantalla de venta.
     @ObservedObject private var pass = KuizzyPass.shared
@@ -106,7 +106,7 @@ struct PuzzlesScreen: View {
     @AppStorage(PhoneAliens.bestKey, store: PuzzleProgress.shared.defaults) private var aliensBest = 0
     @AppStorage(PhoneLeaks.bestKey, store: PuzzleProgress.shared.defaults) private var leaksBest = 0
 
-    private var offered: [PuzzleKind] { PuzzleKind.offered(in: AppLanguage.current) }
+    private var offered: [PuzzleKind] { PuzzleKind.offered(in: AppLanguage.puzzles) }
     private var featured: PuzzleKind { progress.firstPending ?? offered.first ?? .wordsearch }
     private var others: [PuzzleKind] { offered.filter { $0 != featured } }
 
@@ -249,13 +249,13 @@ struct PuzzlesScreen: View {
         }
         .task(id: interfaceLocale.identifier + languageSelection) {
             generationToken = UUID()
-            if generationLanguage != AppLanguage.current {
+            if generationLanguage != AppLanguage.puzzles {
                 // Return to the hub; never put Spanish content under English chrome.
                 // Each game persists edits under its unchanged ID on disappearance.
                 route = nil
                 completedResult = nil
             }
-            generationLanguage = AppLanguage.current
+            generationLanguage = AppLanguage.puzzles
             generated = cachedGames[generationLanguage] ?? [:]
             generating.removeAll()
             await generateDailyGames()
@@ -512,12 +512,12 @@ struct PuzzlesScreen: View {
 
     private func puzzle(_ kind: PuzzleKind) -> AnyPuzzle? {
         guard offered.contains(kind) else { return nil }
-        guard generationLanguage == AppLanguage.current else { return fallbackPuzzle(kind) }
+        guard generationLanguage == AppLanguage.puzzles else { return fallbackPuzzle(kind) }
         return generated[kind] ?? fallbackPuzzle(kind)
     }
 
     private func fallbackPuzzle(_ kind: PuzzleKind) -> AnyPuzzle? {
-        guard AppLanguage.current == .spanish else { return nil }
+        guard AppLanguage.puzzles == .spanish else { return nil }
         switch kind {
         case .quartiles:  return fallback?.quartiles.first.map(AnyPuzzle.q)
         case .wordsearch: return fallback?.wordsearch.first.map(AnyPuzzle.w)
@@ -557,7 +557,7 @@ struct PuzzlesScreen: View {
     }
 
     @MainActor private func generateDailyGames() async {
-        let language = AppLanguage.current
+        let language = AppLanguage.puzzles
         let token = generationToken
         let day = PuzzleSeed.dayIndex()
         let available = PuzzleKind.offered(in: language)
@@ -611,7 +611,7 @@ struct PuzzlesScreen: View {
             }
             for await (kind, game) in group {
                 guard !Task.isCancelled, token == generationToken,
-                      language == AppLanguage.current else { continue }
+                      language == AppLanguage.puzzles else { continue }
                 if let game {
                     generated[kind] = game
                     cachedGames[language] = generated
@@ -664,7 +664,7 @@ struct PuzzlesScreen: View {
             return
         }
         guard offered.contains(kind) else { return }
-        let language = AppLanguage.current
+        let language = AppLanguage.puzzles
         let token = generationToken
         generating.insert(kind)
         if openWhenReady { preparingKind = kind }
@@ -688,7 +688,7 @@ struct PuzzlesScreen: View {
             }.value
             await MainActor.run {
                 if preparingKind == kind { preparingKind = nil }
-                guard token == generationToken, language == AppLanguage.current else { return }
+                guard token == generationToken, language == AppLanguage.puzzles else { return }
                 if let game {
                     generated[kind] = game
                     cachedGames[language] = generated

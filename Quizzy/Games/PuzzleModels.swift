@@ -370,7 +370,7 @@ final class PuzzleProgress: ObservableObject {
     }
 
     func personalAverage(_ kind: PuzzleKind) -> TimeInterval? {
-        let samples = timingRaw[Self.languageKey(kind.rawValue, language: AppLanguage.current, kind: kind)] ?? []
+        let samples = timingRaw[Self.languageKey(kind.rawValue, language: AppLanguage.puzzles, kind: kind)] ?? []
         guard samples.count >= 3 else { return nil }
         return samples.reduce(0, +) / Double(samples.count)
     }
@@ -389,11 +389,11 @@ final class PuzzleProgress: ObservableObject {
 
     // MARK: Wordle answer history
 
-    func recentWordleAnswers(language: PuzzleLanguage = AppLanguage.current) -> [String] {
+    func recentWordleAnswers(language: PuzzleLanguage = AppLanguage.puzzles) -> [String] {
         defaults.stringArray(forKey: Self.languageKey("newsraider.wordleRecent", language: language)) ?? []
     }
 
-    func rememberWordleAnswer(_ word: String, language: PuzzleLanguage = AppLanguage.current) {
+    func rememberWordleAnswer(_ word: String, language: PuzzleLanguage = AppLanguage.puzzles) {
         var recent = recentWordleAnswers(language: language).filter { $0 != word }
         recent.append(word)
         defaults.set(Array(recent.suffix(300)), forKey: Self.languageKey("newsraider.wordleRecent", language: language))

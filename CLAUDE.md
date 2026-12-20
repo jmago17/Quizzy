@@ -1340,4 +1340,24 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     capturado el 2026-12-16. **Sin verificar:** jugarlo a diario (si cansa), y el diario de mañana en un iPhone real.
   - **Pendiente para la ficha de la tienda:** la descripción de la 1.3 dice «mini cada día y grande los domingos» y la captura 7
     «Mini cada día, grande el domingo»: cambiarlas en la próxima versión que se envíe.
+- 2026-12-20 (5) — **Juegos siempre en español; el idioma elegido solo cambia la interfaz.** Josu: «quita el inglés, dejando la
+  interfaz». Motivo (visto en el código): el inglés de los juegos era de juguete — Palabro con 36 respuestas, crucigrama siempre
+  4×4 de 87 pistas, Hashtag con 4 tableros, Anygram lista fija, sin Trocitos — y era lo que salía por defecto con el iPhone en
+  inglés (`AppLanguage.resolve`: si no es español, inglés), justo el caso típico de un hispano en EE. UU.
+  - `AppLanguage.current` = idioma de la INTERFAZ (sin cambios); nuevo `AppLanguage.puzzles` = `.spanish` siempre, usado para
+    generar, guardar progreso, estadísticas, catálogo del día y Game Center (`PuzzlesScreen`, `PuzzleStats`, `PuzzleModels`,
+    definiciones de `PuzzleDesignSystem`, `QuizzyWatchApp`). Teclados con Ñ y textos de los misterios ya salían del id del puzle
+    (`en-…`): no se tocan. Ajustes: la sección pasa a «Idioma de la app» con pie «Los juegos son siempre en español».
+  - **Generadores y bancos en inglés SIGUEN en el código** (sin uso desde la app; los tests aún los ejercitan). Borrarlos es
+    limpieza pendiente, no hecha para no mezclarla con el cambio de comportamiento.
+  - Efecto en quien tenía el iPhone en inglés: pasa a jugar los diarios españoles; su progreso, racha y estadísticas del día en
+    inglés (claves con `en`) quedan guardados pero ya no se muestran. Las 7 clasificaciones diarias `.en` de Game Center quedan
+    sin uso (no se pueden borrar una vez publicadas).
+  - Tests: `GamesLanguage` reescrito en `catalogProgressChecks` y `progressChecks` (interfaz EN → día español de 12, progreso
+    español intacto; los datos `en-` siguen separados si se piden a mano).
+  - Verificado: `GamesLanguage` (`all`, `fingerprint`, `progress`), `FreeTier`, `Trocitos`, `Sudoku`, `Arrows`, build iOS con el
+    reloj; capturas con la interfaz en inglés en iPhone 18 Pro (`Quizzy-20261114/shots-idioma/`): portada «0 of 12» con Snippets,
+    Palabro con teclado español y Ñ. **Sin verificar:** el reloj en inglés (solo compilado), los misterios y el crucigrama con la
+    interfaz en inglés (contenido en español, reglas en inglés), VoiceOver. **Pendiente:** ficha en-US de la tienda (dice que
+    son juegos en inglés y sus capturas lo muestran) y renombrar «Mini crucigrama» en ASC; ambas con la próxima versión.
 

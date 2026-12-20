@@ -26,12 +26,17 @@ struct QuizzySettingsView: View {
                     }
                 }
                 .listRowBackground(PZColor.surface)
-                Section(AppLanguage.text("Idioma de los juegos", "Games language")) {
+                Section {
                     Picker(AppLanguage.text("Idioma", "Language"), selection: $languageSelection) {
                         Text(AppLanguage.text("Sistema", "System")).tag("system")
                         Text("Español").tag("es")
                         Text("English").tag("en")
                     }
+                } header: {
+                    Text(AppLanguage.text("Idioma de la app", "App language"))
+                } footer: {
+                    Text(AppLanguage.text("Cambia los menús y los textos de la app. Los juegos son siempre en español.",
+                                          "Changes the app's menus and text. The games are always in Spanish."))
                 }
                 .listRowBackground(PZColor.surface)
                 Section {

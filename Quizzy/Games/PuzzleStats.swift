@@ -35,7 +35,7 @@ extension PuzzleProgress {
     private var dailyIDMapKey: String { "newsraider.dailyPuzzleIDs" }
 
     /// The id of the puzzle actually generated for today, if it was recorded.
-    func todaysPuzzleID(_ kind: PuzzleKind, language: PuzzleLanguage = AppLanguage.current) -> String? {
+    func todaysPuzzleID(_ kind: PuzzleKind, language: PuzzleLanguage = AppLanguage.puzzles) -> String? {
         let map = defaults.dictionary(forKey: dailyIDMapKey) as? [String: String] ?? [:]
         let id = map[Self.languageKey("\(todayKey)|\(kind.rawValue)", language: language, kind: kind)]
         // Decoder rules v2: a remembered v1 id ("dec-…") must not mark today as done.
@@ -61,7 +61,7 @@ extension PuzzleProgress {
     }
 
     /// The id the hub uses for a daily puzzle of a given kind.
-    func dailyID(kind: PuzzleKind, seed: UInt64, language: PuzzleLanguage = AppLanguage.current) -> String {
+    func dailyID(kind: PuzzleKind, seed: UInt64, language: PuzzleLanguage = AppLanguage.puzzles) -> String {
         let base: String
         switch kind {
         case .quartiles:  base = "q-gen-\(seed)"
@@ -87,7 +87,7 @@ extension PuzzleProgress {
     /// Los diarios que cuentan hoy: los ofrecidos menos el misterio con candado si no se ha pagado
     /// (`FreeTier`, desde 2026-11-30). Contador, racha y «Siguiente» van sobre esta lista.
     var todaysKinds: [PuzzleKind] {
-        FreeTier.todays(PuzzleKind.offered(in: AppLanguage.current), day: PuzzleSeed.dayIndex(), unlocked: FreeTier.unlocked)
+        FreeTier.todays(PuzzleKind.offered(in: AppLanguage.puzzles), day: PuzzleSeed.dayIndex(), unlocked: FreeTier.unlocked)
     }
 
     /// How many of today's puzzles are finished.
@@ -111,12 +111,12 @@ extension PuzzleProgress {
     /// Best (fastest) recorded time for a kind.
     func best(_ kind: PuzzleKind) -> TimeInterval? {
         let samples = defaults.dictionary(forKey: "newsraider.puzzleTimings") as? [String: [Double]] ?? [:]
-        return samples[Self.languageKey(kind.rawValue, language: AppLanguage.current, kind: kind)]?.min()
+        return samples[Self.languageKey(kind.rawValue, language: AppLanguage.puzzles, kind: kind)]?.min()
     }
 
     /// Consecutive days where all offered puzzles were completed.
     var streak: Int {
-        let log = defaults.stringArray(forKey: Self.languageKey("newsraider.puzzleFullDays", language: AppLanguage.current)) ?? []
+        let log = defaults.stringArray(forKey: Self.languageKey("newsraider.puzzleFullDays", language: AppLanguage.puzzles)) ?? []
         guard !log.isEmpty else { return 0 }
         let cal = Calendar(identifier: .gregorian)
         let fmt = DateFormatter()
@@ -138,10 +138,10 @@ extension PuzzleProgress {
     /// Records a "clean sweep" day once all offered games are done.
     func noteDayIfComplete() {
         guard doneCount == todaysKinds.count else { return }
-        var log = defaults.stringArray(forKey: Self.languageKey("newsraider.puzzleFullDays", language: AppLanguage.current)) ?? []
+        var log = defaults.stringArray(forKey: Self.languageKey("newsraider.puzzleFullDays", language: AppLanguage.puzzles)) ?? []
         guard !log.contains(todayKey) else { return }
         log.append(todayKey)
-        defaults.set(Array(log.suffix(400)), forKey: Self.languageKey("newsraider.puzzleFullDays", language: AppLanguage.current))
+        defaults.set(Array(log.suffix(400)), forKey: Self.languageKey("newsraider.puzzleFullDays", language: AppLanguage.puzzles))
     }
 }
 
