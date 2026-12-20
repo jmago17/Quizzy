@@ -29,7 +29,7 @@ enum PuzzleTiming {
             return 3 * 60
         case .anygram:
             return 4 * 60
-        case .hashtag:
+        case .hashtag, .fleet:
             return 3 * 60
         case .minicross:
             return 5 * 60

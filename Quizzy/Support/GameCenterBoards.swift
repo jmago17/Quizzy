@@ -10,7 +10,9 @@
 //    corte sirve a la vez a España, América y EE. UU., y este solo mezcla días en partidas de madrugada):
 //    tiempo del diario del iPhone/iPad, de menor a mayor. Por idioma cuando la partida cambia con él
 //    (la palabra de Palabro no es la misma en español que en inglés); Laberinto es igual en los dos.
-//    Flechazo: niveles superados en la partida del día, de mayor a menor.
+//    Flechazo: niveles superados en la partida del día, de mayor a menor. Flotilla (2026-12-20): disparos
+//    para hundir la flota del día, de menor a mayor (solo si se gana). Hashtag salió del catálogo ese día:
+//    su tabla queda en `timedDaily` porque existe en App Store Connect, pero ya no recibe puntos.
 //    Fuera: los dos misterios (se repiten el mismo día y el tiempo no compara) y el reloj (sus tableros son otros).
 //  - Arcades: récord de siempre, de mayor a menor. Los del reloj por su id; los del iPhone aparte (Escuadrón;
 //    Goteras y Marcianitos desde 2026-12-13).
@@ -34,6 +36,7 @@ enum GameCenterBoards {
     static func daily(_ kind: PuzzleKind, language: PuzzleLanguage) -> String? {
         switch kind {
         case .arrows: return prefix + "daily.arrows"
+        case .fleet: return prefix + "daily.fleet"
         case .maze: return prefix + "daily.maze"
         case .quartiles where language == .english: return nil       // Trocitos no existe en inglés
         default:
@@ -48,7 +51,7 @@ enum GameCenterBoards {
     static var all: [String] {
         var ids: [String] = []
         for language in [PuzzleLanguage.spanish, .english] {
-            for kind in timedDaily + [.arrows] {
+            for kind in timedDaily + [.arrows, .fleet] {
                 if let id = daily(kind, language: language), !ids.contains(id) { ids.append(id) }
             }
         }

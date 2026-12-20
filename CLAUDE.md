@@ -1361,3 +1361,31 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     interfaz en inglés (contenido en español, reglas en inglés), VoiceOver. **Pendiente:** ficha en-US de la tienda (dice que
     son juegos en inglés y sus capturas lo muestran) y renombrar «Mini crucigrama» en ASC; ambas con la próxima versión.
 
+- 2026-12-20 (6) — **Flotilla sustituye a Hashtag; Sudoku sombrea las líneas de todos los números iguales.** Josu: «hundir la
+  flota con tablero pequeño, 5 rondas como mucho, islas que cambian y condicionan dónde van los barcos» → «sí, hazlo así
+  sustituyendo a Hashtag». Hashtag era el juego más flojo (intercambiar letras de cuatro palabras de 5; 124 plantillas).
+  - **Reglas** (diseño propio, género hundir la flota): mar 7×7 con 2–4 islas (1–2 casillas); flota 3-2-2-1 en línea recta, sin
+    tocarse ni en diagonal y fuera de las islas; en el borde, casillas de barco por fila y columna. 5 rondas de hasta 3 disparos,
+    revelados al pulsar «Disparar» (agua / tocado / hundido); alrededor de un hundido se marca agua solo. Gana quien toque las 8
+    casillas; puntuación = disparos (mín. 8). Mantener pulsado apunta «agua» a mano (nota, se guarda en `fill`).
+  - **Generador** (`FleetModel.swift`, sin UI): reintenta hasta que las pistas dejen **3…16 flotas posibles** (las pistas solas
+    no bastan: hay que disparar) y un jugador automático voraz (`FleetSolver.autoplay`: cada ronda dispara a las casillas que más
+    flotas posibles comparten) la hunda en **≤ 4 rondas** (1 de margen). Medido en 300 semillas: 66 % en 3 rondas, 34 % en 4;
+    1,2 ms de media, 6 ms el peor (Mac, -O). Con 2…12 flotas salía 72 % en 3: se subió el mínimo a 3 para que importe dónde se
+    dispara. Sin idioma (id `fleet-<semilla>`, sal 307). Test: `python3 Tests/Fleet/run.py` (17 comprobaciones).
+  - Vista `FleetGame.swift` (iPhone; el reloj no la tiene). Hereda el color y las fichas/tarjetas de caramelo de Hashtag
+    (`candy-fleet*`, renombradas). Hub: «En curso · ronda n de 5» / «Hecho · n disparos» / «Hecho · se escapó la flota».
+    Ganchos DEBUG: `NR_GAME=fleet`, `NR_FLEET_ROUNDS=n` (n rondas del jugador automático, sin guardar), `NR_FLEET_MARK=1`.
+  - **Hashtag borrado** (`HashtagPuzzle`, banco y vista); queda `case .hashtag` para decodificar. `AnyPuzzle.h` → `.b(FleetPuzzle)`.
+    Su tabla de Game Center sigue en `timedDaily` (existe en ASC) pero ya no recibe puntos. `Tools/lexicon/hashtag.py` sin uso.
+  - **Game Center:** `kuizzy.daily.fleet` creada por API (ASC `6914c721-d06f-42e3-8b95-edb74d5458fa`; entero, menor es mejor,
+    diaria a las 06:00 UTC desde el 21/12, rango 8–15; «Flotilla · hoy» / «Fleet · today», sufijo disparos/shots). Solo se envía
+    al ganar el diario. **Falta:** que vaya en el próximo envío de versión (`gameCenterLeaderboardVersions`). Ya son 30 ids.
+  - **Sudoku:** con una casilla con número seleccionada, el sombreado es la unión de fila, columna y caja de TODAS las casillas
+    con ese número (antes solo de la seleccionada). Gancho DEBUG nuevo `NR_SUDOKU_SELECT=v` (con `NR_SUDOKU_FILL`).
+  - Verificado: build iOS con el reloj; `Fleet` 17/17, `GamesLanguage` (`all`, `fingerprint`, `spanish-wide`), `FreeTier`,
+    `Sudoku` 46/46; capturas en iPhone 18 Pro (`Quizzy-20261114/shots-flotilla/`: a mitad con objetivos marcados, ganada;
+    `shots-sudoku/sombreado-numero.png`). **Sin verificar:** jugar con el dedo (marcar, pulsación larga, la animación del
+    revelado y la hoja de resultado), perder (el jugador automático siempre gana; el contorno rojo de los barcos que quedan
+    solo está en código), la tarjeta de Flotilla en la portada (bajo el pliegue), iPad/Duo, VoiceOver, y si la dificultad
+    divierte a una persona. **Pendiente para la ficha de la tienda:** la descripción (es-ES, es-MX, en-US) nombra Hashtag.

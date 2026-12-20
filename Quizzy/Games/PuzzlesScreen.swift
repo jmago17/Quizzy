@@ -52,7 +52,7 @@ enum PZ {
         case .trivia:     return trivia
         case .numbers:    return numbers
         case .anygram:    return anygram
-        case .hashtag:    return hashtag
+        case .hashtag, .fleet: return hashtag   // Flotilla hereda el color de Hashtag (2026-12-20)
         case .murdle:     return murdle
         case .murdoku:    return murdoku
         case .minicross:  return minicross
@@ -487,6 +487,13 @@ struct PuzzlesScreen: View {
     private func rowSubtitle(_ kind: PuzzleKind, _ item: AnyPuzzle) -> String {
         if generating.contains(kind) { return AppLanguage.text("Generando…", "Generating…") }
         switch progress.state(kind) {
+        case .done where kind == .fleet, .started where kind == .fleet:
+            let seed = PuzzleSeed.daily(kind: kind)
+            let session = FleetSession(puzzle: FleetGenerator.generate(seed: seed),
+                                       saved: progress.found(progress.dailyID(kind: kind, seed: seed)))
+            if session.won { return AppLanguage.text("Hecho · \(session.shots.count) disparos", "Done · \(session.shots.count) shots") }
+            if session.lost { return AppLanguage.text("Hecho · se escapó la flota", "Done · the fleet got away") }
+            return AppLanguage.text("En curso · ronda \(session.rounds.count + 1) de 5", "In progress · round \(session.rounds.count + 1) of 5")
         case .done where kind == .arrows:
             let best = ArrowsRecord.best(watch: false)
             return best > 0 ? AppLanguage.text("Hecho · récord \(best) niveles", "Done · best \(best) levels") : AppLanguage.text("Hecho", "Done")
@@ -522,7 +529,7 @@ struct PuzzlesScreen: View {
         case .quartiles:  return fallback?.quartiles.first.map(AnyPuzzle.q)
         case .wordsearch: return fallback?.wordsearch.first.map(AnyPuzzle.w)
         case .crossword:  return fallback?.crossword.first.map(AnyPuzzle.c)
-        case .maze, .wordle, .trivia, .numbers, .anygram, .hashtag, .murdle, .murdoku, .minicross, .ladder, .decoder, .arrows, .sudoku: return nil
+        case .maze, .wordle, .trivia, .numbers, .anygram, .hashtag, .murdle, .murdoku, .minicross, .ladder, .decoder, .arrows, .sudoku, .fleet: return nil
         }
     }
 
@@ -540,14 +547,14 @@ struct PuzzlesScreen: View {
             if let dayIndex { return .d(WordlePuzzle.daily(dayIndex: dayIndex, language: language)) }
             return .d(WordlePuzzle.generate(seed: seed, language: language))
         case .anygram:    return AnygramPuzzle.generate(seed: seed, language: language).map(AnyPuzzle.a)
-        case .hashtag:    return .h(HashtagPuzzle.generate(seed: seed, language: language))
+        case .fleet:      return .b(FleetGenerator.generate(seed: seed))
         case .minicross:  return MiniCrosswordGenerator.daily(dayIndex: dayIndex ?? PuzzleSeed.dayIndex(), language: language)
             .map(AnyPuzzle.x) ?? MiniCrosswordGenerator.generate(seed: seed, language: language).map(AnyPuzzle.x)
         case .murdle:
             let levels = MurdlePuzzle.Difficulty.allCases
             return .u(MurdlePuzzle.generate(seed: seed, difficulty: levels[Int(seed % UInt64(levels.count))], language: language))
         case .murdoku:    return .k(MurdokuPuzzle.generate(seed: seed, language: language))
-        case .trivia, .numbers, .ladder: return nil   // retirados: solo se conservan los case para decodificar datos antiguos
+        case .trivia, .numbers, .ladder, .hashtag: return nil   // retirados: solo se conservan los case para decodificar datos antiguos
         case .decoder:    return .r(DecoderGame.make(seed: seed, spanish: language == .spanish))
         case .arrows:     return .f(ArrowsEndless.board(level: 1, seed: seed, watch: false))
         case .sudoku:
@@ -755,7 +762,7 @@ struct PuzzlesScreen: View {
             case .m(let p): MazeGame(puzzle: p)
             case .d(let p): WordleGame(puzzle: p)
             case .a(let p): AnygramGame(puzzle: p)
-            case .h(let p): HashtagGame(puzzle: p)
+            case .b(let p): FleetGame(puzzle: p)
             case .u(let p): MurdleGame(puzzle: p)
             case .k(let p): MurdokuGame(puzzle: p)
             case .x(let p): CrosswordGame(puzzle: p)
@@ -790,7 +797,7 @@ struct PuzzlesScreen: View {
 
 enum AnyPuzzle: Identifiable, Sendable, Hashable {
     case q(QuartilePuzzle), w(WordSearchPuzzle), c(CrosswordPuzzle), m(MazePuzzle), d(WordlePuzzle)
-    case a(AnygramPuzzle), h(HashtagPuzzle), u(MurdlePuzzle)
+    case a(AnygramPuzzle), b(FleetPuzzle), u(MurdlePuzzle)
     case k(MurdokuPuzzle)
     case x(CrosswordPuzzle)
     case r(DecoderGame)
@@ -804,7 +811,7 @@ enum AnyPuzzle: Identifiable, Sendable, Hashable {
         case .m(let p): return p.id
         case .d(let p): return p.id
         case .a(let p): return p.id
-        case .h(let p): return p.id
+        case .b(let p): return p.id
         case .u(let p): return p.id
         case .k(let p): return p.id
         case .x(let p): return p.id
@@ -821,7 +828,7 @@ enum AnyPuzzle: Identifiable, Sendable, Hashable {
         case .m(let p): return "\(p.cols) × \(p.rows)"
         case .d:        return AppLanguage.text("6 intentos", "6 attempts")
         case .a(let p): return AppLanguage.text("\(p.answers.count) palabras cruzadas", "\(p.answers.count) crossing words")
-        case .h(let p): return AppLanguage.text("\(p.words.count) palabras cruzadas", "\(p.words.count) crossing words")
+        case .b:        return AppLanguage.text("7 × 7 · 5 rondas de 3 disparos", "7 × 7 · 5 rounds of 3 shots")
         case .u(let p): return AppLanguage.text("\(p.suspects.count) sospechosos · \(p.difficulty.title)", "\(p.suspects.count) suspects · \(p.difficulty.title)")
         case .k(let p): return AppLanguage.text("\(p.size) × \(p.size) · \(p.suspects.count) sospechosos", "\(p.size) × \(p.size) · \(p.suspects.count) suspects")
         case .x(let p): return AppLanguage.text("\(p.entries.count) palabras cruzadas", "\(p.entries.count) crossing words")

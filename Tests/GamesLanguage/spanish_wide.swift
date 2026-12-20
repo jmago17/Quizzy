@@ -33,11 +33,6 @@ func spanishWideChecks() {
             for e in m.entries { check(onlySpanishLetters(e.word) && !e.clue.isEmpty) }
         } else { miniFails += 1 }
 
-        let h = HashtagPuzzle.generate(seed: seed, language: .spanish)
-        for word in h.words {
-            check(onlySpanishLetters(word.answer))
-            for (cell, letter) in zip(word.cells, word.answer) { check(h.solution[cell] == letter) }
-        }
     }
     check(crosswordFails == 0, "Autodefinido: \(crosswordFails)/40 semillas sin tablero")
     check(miniFails == 0, "Mini: \(miniFails)/40 semillas sin tablero")
@@ -60,7 +55,7 @@ func spanishWideChecks() {
         }
     }
     let seconds = Date().timeIntervalSince(start)
-    print("PASS Spanish wide: 40 seeds wordsearch/Quartiles/crossword/Mini/Hashtag, 400 Mini dailies, \(PuzzleLexicon.wordleAnswers.count) Wordle answers, 12 Anygram en \(String(format: "%.1f", seconds)) s")
+    print("PASS Spanish wide: 40 seeds wordsearch/Quartiles/crossword/Mini, 400 Mini dailies, \(PuzzleLexicon.wordleAnswers.count) Wordle answers, 12 Anygram en \(String(format: "%.1f", seconds)) s")
 }
 
 func fingerprintChecks() {
@@ -76,12 +71,11 @@ func fingerprintChecks() {
         let m = MiniCrosswordGenerator.generate(seed: seed, language: .spanish)
         let md = MiniCrosswordGenerator.daily(dayIndex: Int(seed % 1000), language: .spanish)
         let a = AnygramPuzzle.generate(seed: seed, language: .spanish)
-        let hs = HashtagPuzzle.generate(seed: seed, language: .spanish)
         let d = WordlePuzzle.daily(dayIndex: Int(seed % 1000), language: .spanish)
         let cw = c.map { $0.entries.map { "\($0.word)\($0.row),\($0.col)\($0.dir)" }.joined() } ?? "nil"
         let mw = m.map { $0.entries.map { "\($0.word)\($0.row),\($0.col)\($0.dir)" }.joined() } ?? "nil"
         let mdw = md.map { $0.entries.map { "\($0.word)\($0.row),\($0.col)\($0.dir)" }.joined() } ?? "nil"
         let aw = a.map { $0.entries.map { "\($0.word)\($0.row),\($0.col)" }.joined() + String($0.letters) } ?? "nil"
-        print("FP \(seed) sopa=\(h(w.grid.joined().joined())) quart=\(h(q.tiles.joined())) cruci=\(h(cw)) mini=\(h(mw)) minid=\(h(mdw)) any=\(h(aw)) hash=\(h(String(hs.letters))) wordle=\(d.answer)")
+        print("FP \(seed) sopa=\(h(w.grid.joined().joined())) quart=\(h(q.tiles.joined())) cruci=\(h(cw)) mini=\(h(mw)) minid=\(h(mdw)) any=\(h(aw)) wordle=\(d.answer)")
     }
 }

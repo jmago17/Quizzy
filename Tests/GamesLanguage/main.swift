@@ -95,7 +95,7 @@ struct GamesLanguageChecks {
         let expected: [PuzzleKind: String] = [
             // Nombres propios desde 2026-11-18/20 (marcas ajenas fuera): Trocitos/Snippets, Palabro, Elemental, Sabueso/Sleuth.
             .quartiles: "Snippets", .wordsearch: "Word Search", .crossword: "Crossword",
-            .maze: "Maze", .wordle: "Palabro", .anygram: "Anygram", .hashtag: "Hashtag",
+            .maze: "Maze", .wordle: "Palabro", .anygram: "Anygram", .fleet: "Fleet",
             .murdle: "Elemental", .murdoku: "Sleuth", .minicross: "Crossword", .decoder: "Decoder", .arrows: "Fly Out", .sudoku: "Sudoku"
         ]
         let original = AppLanguage.selected(in: testDefaults)
@@ -169,12 +169,7 @@ struct GamesLanguageChecks {
                 }
                 precondition(covered == Set(c.solution.keys))
             }
-            stage("Spanish Hashtag / Wordle / shared Maze seed \(seed)")
-            let h = HashtagPuzzle.generate(seed: seed, language: .spanish)
-            for word in h.words {
-                for (cell, letter) in zip(word.cells, word.answer) { precondition(h.solution[cell] == letter) }
-            }
-            precondition(h.letters.sorted() == h.solution.values.sorted())
+            stage("Spanish Wordle / shared Maze seed \(seed)")
             let d = WordlePuzzle.daily(dayIndex: Int(seed), language: .spanish)
             precondition(d.answer.count == 5 && PuzzleLexicon.wordSet.contains(d.answer))
             let maze = MazePuzzle.generate(seed: seed)
@@ -193,7 +188,7 @@ struct GamesLanguageChecks {
             precondition(seen.count == maze.rows * maze.cols)
             precondition(seen.contains(GridCell(row: maze.rows-1, col: maze.exitCol)))
         }
-        print("PASS Spanish wordsearch, Quartiles, crossword, Mini, Hashtag, Wordle: one seed; shared Maze fully connected with symmetric passages")
+        print("PASS Spanish wordsearch, Quartiles, crossword, Mini, Wordle: one seed; shared Maze fully connected with symmetric passages")
         print("NOT RUN in bounded suite: Spanish Anygram generation (existing broad vocabulary search); use --mode spanish-anygram")
     }
 
@@ -254,7 +249,11 @@ struct GamesLanguageChecks {
         precondition(progress.dailyBoard(puzzleID: enID, kind: kind) == "kuizzy.daily.wordsearch.en")
         precondition(progress.dailyBoard(puzzleID: "w-gen-12345", kind: kind) == nil)
         let boards = GameCenterBoards.all
-        precondition(boards.count == 29 && Set(boards).count == 29, "\(boards.count) clasificaciones")
+        precondition(boards.count == 30 && Set(boards).count == 30, "\(boards.count) clasificaciones")
+        // Flotilla (2026-12-20): sustituye a Hashtag; una tabla sin idioma, por disparos.
+        precondition(!PuzzleKind.allCases.contains(.hashtag) && PuzzleKind(rawValue: "hashtag") == .hashtag)
+        precondition(GameCenterBoards.daily(.fleet, language: .english) == "kuizzy.daily.fleet" && boards.contains("kuizzy.daily.fleet"))
+        precondition(progress.dailyID(kind: .fleet, seed: seed, language: .spanish) == progress.dailyID(kind: .fleet, seed: seed, language: .english))
         precondition(boards.contains("kuizzy.arcade.leaks.phone") && boards.contains("kuizzy.arcade.aliens.phone"))
         precondition(GameCenterBoards.daily(.quartiles, language: .english) == nil)
         precondition(GameCenterBoards.daily(.murdle, language: .spanish) == nil && GameCenterBoards.daily(.murdoku, language: .english) == nil)

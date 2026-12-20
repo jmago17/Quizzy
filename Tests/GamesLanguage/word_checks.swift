@@ -68,16 +68,6 @@ func runWordLanguageChecks() {
                 precondition(counts[letter]! >= 0)
             }
         }
-        let h = HashtagPuzzle.generate(seed: seed, language: .english)
-        var hc: [GridCell: Character] = [:]
-        for word in h.words {
-            precondition(word.answer.count == 5 && EnglishPuzzleLexicon.wordSet.contains(word.answer))
-            for (cell, letter) in zip(word.cells, word.answer) {
-                precondition(hc[cell] == nil || hc[cell] == letter)
-                hc[cell] = letter
-            }
-        }
-        precondition(hc.values.sorted() == h.letters.sorted())
         let d = WordlePuzzle.daily(dayIndex: Int(seed), language: .english)
         precondition(d.answer.count == 5 && EnglishPuzzleLexicon.wordSet.contains(d.answer))
     }
