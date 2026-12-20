@@ -1023,7 +1023,7 @@ enum PhoneArcade: String, CaseIterable, Hashable {
         switch self { case .planes: Squadron.color; case .aliens: PhoneAliens.color; case .leaks: PhoneLeaks.color }
     }
     var symbol: String {
-        switch self { case .planes: "airplane"; case .aliens: "sparkles"; case .leaks: "drop.fill" }
+        switch self { case .planes: "airplane"; case .aliens: PZPixelAlien.symbol; case .leaks: "drop.fill" }
     }
     var blurb: String {
         switch self { case .planes: Squadron.blurb; case .aliens: PhoneAliens.blurb; case .leaks: PhoneLeaks.blurb }
