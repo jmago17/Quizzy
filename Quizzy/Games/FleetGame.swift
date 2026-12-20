@@ -30,6 +30,7 @@ struct FleetGame: View {
 
     private static let n = FleetPuzzle.size
     private var tint: Color { PZ.color(.fleet) }
+    private static let sea = Color(hex: 0x2B7FB0)
 
     var body: some View {
         let _ = languageSelection
@@ -46,7 +47,9 @@ struct FleetGame: View {
             .padding(.top, PZSpace.md)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
-        .background(PZGameBackdrop(color: tint))
+        // Fondo del color del mar, no del juego: el resplandor ámbar sobre el tablero azul no casaba (Josu, 2026-12-20).
+        // El ámbar se queda en lo que se toca (objetivos y «Disparar»), como una boya.
+        .background(PZGameBackdrop(color: Self.sea))
         .pzGameTitle(PuzzleKind.fleet.title)
         .pzRules(.fleet)
         .sheet(item: $result) { PZResultSheet(result: $0) }
