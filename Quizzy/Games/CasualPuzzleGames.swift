@@ -154,7 +154,6 @@ private struct AnygramWheelLetter: View {
 private struct AnygramBoard: View, Equatable {
     let rows: Int
     let cols: Int
-    let english: Bool
     let maxHeight: CGFloat
     /// Tope de ancho del tablero y de lado de casilla: 300 y 44 en un iPhone; más en ventanas amplias.
     var widthCap: CGFloat = 300
@@ -208,7 +207,6 @@ private struct AnygramFoundStrip: View, Equatable {
     let targets: [String]
     let extras: [String]
     let total: Int
-    let english: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
@@ -245,14 +243,7 @@ private struct AnygramFoundStrip: View, Equatable {
     }
 
     private func chip(_ word: String, tint: Color) -> some View {
-        Group {
-            if english {
-                // System dictionaries follow installed OS dictionaries, not the in-app language.
-                Text(word).font(PZFont.caption).foregroundStyle(tint)
-            } else {
-                PZDefinableWord(word: word, font: PZFont.caption, tint: tint)
-            }
-        }
+        PZDefinableWord(word: word, font: PZFont.caption, tint: tint)
         .padding(.horizontal, 9)
         .padding(.vertical, 6)
         .background(PZColor.wash(tint), in: Capsule())
@@ -298,12 +289,11 @@ struct AnygramGame: View {
             // el tablero quedaba diminuto en el centro con los lados vacíos (y en un iPhone ni
             // cabía). Tablero a un lado con todo el alto; rueda y palabras al otro.
             let wide = geo.size.width >= 700 && geo.size.width > geo.size.height * 1.2
-            let english = puzzle.id.hasPrefix("en-")
             if wide {
                 HStack(spacing: PZSpace.xl) {
                     VStack(spacing: 8) {
                         header
-                        crosswordBoard(maxHeight: english ? 320 : .infinity, roomy: true)
+                        crosswordBoard(maxHeight: .infinity, roomy: true)
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
 
@@ -325,7 +315,7 @@ struct AnygramGame: View {
                 // El tablero se queda con el alto que sobra (prioridad sobre el Spacer)
                 // y encoge sus casillas para caber: antes, en español, ignoraba el
                 // límite y en pantallas bajas se montaba encima de la rueda.
-                crosswordBoard(maxHeight: english ? (roomy ? 320 : (compact ? 190 : 220)) : .infinity,
+                crosswordBoard(maxHeight: .infinity,
                                roomy: roomy)
                     .padding(.bottom, compact ? 12 : 18)
                     .layoutPriority(1)
@@ -425,7 +415,7 @@ struct AnygramGame: View {
     }
 
     private func crosswordBoard(maxHeight: CGFloat, roomy: Bool = false) -> some View {
-        AnygramBoard(rows: puzzle.boardRows, cols: puzzle.boardCols, english: puzzle.id.hasPrefix("en-"),
+        AnygramBoard(rows: puzzle.boardRows, cols: puzzle.boardCols,
                      maxHeight: maxHeight, widthCap: roomy ? .infinity : 300, tileCap: roomy ? 60 : 44, centered: roomy,
                      cells: boardCells, shown: revealedCells.union(hintedCells),
                      found: found.count, total: puzzle.answers.count)
@@ -485,7 +475,7 @@ struct AnygramGame: View {
 
     private var foundWords: some View {
         AnygramFoundStrip(targets: puzzle.answers.filter(found.contains), extras: extraWords.sorted(),
-                          total: puzzle.answers.count, english: puzzle.id.hasPrefix("en-"))
+                          total: puzzle.answers.count)
             .equatable()
     }
 
@@ -618,7 +608,7 @@ struct AnygramGame: View {
             return
         }
 
-        guard (puzzle.id.hasPrefix("en-") ? EnglishPuzzleLexicon.wordSet : PuzzleLexicon.wordSet).contains(candidate) else {
+        guard PuzzleLexicon.wordSet.contains(candidate) else {
             toast = PZToast(text: AppLanguage.text("«\(candidate)» no está en el diccionario", "“\(candidate)” is not in this curated dictionary"), kind: .error)
             PZHaptics.error()
             return

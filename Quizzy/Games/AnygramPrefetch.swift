@@ -76,14 +76,14 @@ enum AnygramPrefetch {
         // pudo dejar preparado el de mañana con la del iPhone.
         if case .anygram(let saved)? = PuzzleSnapshotStore.load(kind: .anygram, language: language, day: day, defaults: defaults),
            saved.id.hasSuffix("-\(seed)") { return }
-        guard let puzzle = AnygramPuzzle.generate(seed: seed, language: language) else { return }
+        guard let puzzle = AnygramPuzzle.generate(seed: seed) else { return }
         PuzzleSnapshotStore.save(.anygram(puzzle), kind: .anygram, language: language, day: day, defaults: defaults)
     }
 
     private static func prepareRandom(language: PuzzleLanguage, defaults: UserDefaults) {
         let key = randomKey(language)
         guard defaults.data(forKey: key) == nil,
-              let puzzle = AnygramPuzzle.generate(seed: PuzzleSeed.random(), language: language),
+              let puzzle = AnygramPuzzle.generate(seed: PuzzleSeed.random()),
               let data = try? JSONEncoder().encode(puzzle) else { return }
         defaults.set(data, forKey: key)
     }

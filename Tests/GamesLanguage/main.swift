@@ -25,7 +25,7 @@ struct GamesLanguageChecks {
         precondition(!PuzzleLexicon.words.isEmpty && !PuzzleLexicon.clues.isEmpty, "Real Spanish resources must load")
         let mode = CommandLine.arguments.dropFirst().first ?? "all"
         if mode == "all" || mode == "english" {
-            stage("English word checks")
+            stage("Anygram checks")
             runWordLanguageChecks()
             stage("logic checks")
             runLogicLanguageChecks()
@@ -116,7 +116,7 @@ struct GamesLanguageChecks {
     static func spanishAndMazeChecks() {
         for seed in UInt64(1)...1 {
             stage("Spanish wordsearch seed \(seed)")
-            let w = ProceduralPuzzleGenerator.wordSearch(seed: seed, language: .spanish)!
+            let w = ProceduralPuzzleGenerator.wordSearch(seed: seed)!
             precondition(w.grid.count == w.size && w.grid.allSatisfy { $0.count == w.size })
             precondition(w.words.count == 10)
             for word in w.words {
@@ -124,7 +124,7 @@ struct GamesLanguageChecks {
                 precondition(word.cells.map { w.grid[$0[0]][$0[1]] }.joined() == word.word)
             }
             stage("Spanish Quartiles seed \(seed)")
-            let q = ProceduralPuzzleGenerator.quartiles(seed: seed, language: .spanish)!
+            let q = ProceduralPuzzleGenerator.quartiles(seed: seed)!
             precondition(q.tiles.count == 20 && q.targets.count == 5 && q.maxScore >= 100)
             for target in q.targets {
                 func compose(_ remaining: String, _ used: Set<Int>) -> Bool {
@@ -142,20 +142,16 @@ struct GamesLanguageChecks {
             // en inglés, siempre el mini. El 1/1/2026 (dayIndex 0) fue jueves.
             precondition(MiniCrosswordGenerator.weekday(dayIndex: 0) == 4 && MiniCrosswordGenerator.weekday(dayIndex: 3) == 0)
             let day = Int(seed % 400)
-            precondition(MiniCrosswordGenerator.isBig(dayIndex: day, language: .spanish))
-            precondition(!MiniCrosswordGenerator.isBig(dayIndex: day, language: .english))
             for d in day..<(day + 7) {   // una semana entera: grande cada día
-                let big = MiniCrosswordGenerator.daily(dayIndex: d, language: .spanish)!
+                let big = MiniCrosswordGenerator.daily(dayIndex: d)!
                 precondition(big.rows == 9 && big.cols == 9 && big.entries.count >= 25, "big crossword day \(d): \(big.rows)x\(big.cols) \(big.entries.count)")
             }
-            let extra = MiniCrosswordGenerator.generate(seed: seed &* 7 &+ 3, language: .spanish)!
+            let extra = MiniCrosswordGenerator.generate(seed: seed &* 7 &+ 3)!
             precondition(extra.rows == 9 && extra.entries.count >= 25)
-            let english = MiniCrosswordGenerator.daily(dayIndex: day, language: .english)!
-            precondition(english.rows <= 7)
             stage("Spanish crossword and Mini seed \(seed)")
-            let crosswords = [ProceduralPuzzleGenerator.crossword(seed: seed, language: .spanish),
-                              MiniCrosswordGenerator.daily(dayIndex: Int(seed), language: .spanish),
-                              MiniCrosswordGenerator.daily(dayIndex: 3 + 7 * Int(seed % 40), language: .spanish)]
+            let crosswords = [ProceduralPuzzleGenerator.crossword(seed: seed),
+                              MiniCrosswordGenerator.daily(dayIndex: Int(seed)),
+                              MiniCrosswordGenerator.daily(dayIndex: 3 + 7 * Int(seed % 40))]
             for candidate in crosswords {
                 guard let c = candidate else { preconditionFailure("Spanish generation failed") }
                 var covered = Set<String>()
@@ -170,7 +166,7 @@ struct GamesLanguageChecks {
                 precondition(covered == Set(c.solution.keys))
             }
             stage("Spanish Wordle / shared Maze seed \(seed)")
-            let d = WordlePuzzle.daily(dayIndex: Int(seed), language: .spanish)
+            let d = WordlePuzzle.daily(dayIndex: Int(seed))
             precondition(d.answer.count == 5 && PuzzleLexicon.wordSet.contains(d.answer))
             let maze = MazePuzzle.generate(seed: seed)
             let origin = GridCell(row: 0, col: maze.entranceCol)
@@ -195,7 +191,7 @@ struct GamesLanguageChecks {
     static func spanishAnygramChecks() {
         let seed: UInt64 = 1
         stage("Spanish Anygram seed 1: existing exhaustive vocabulary search")
-            let a = AnygramPuzzle.generate(seed: seed, language: .spanish)!
+            let a = AnygramPuzzle.generate(seed: seed)!
             var occupied: [GridCell: Character] = [:]
             for e in a.entries {
                 var letters = Array(a.letters)
@@ -275,26 +271,23 @@ struct GamesLanguageChecks {
         for k in PuzzleKind.allCases { precondition(PuzzleSeed.daily(kind: k, device: .watch) != PuzzleSeed.daily(kind: k, device: .phone)) }
         precondition(PuzzleSeed.daily(kind: .maze, device: .watch) == PuzzleSeed.daily(kind: .maze, device: .watch))
         for day in 0..<400 {
-            let phone = WordlePuzzle.daily(dayIndex: day, language: .spanish, device: .phone), watch = WordlePuzzle.daily(dayIndex: day, language: .spanish, device: .watch)
+            let phone = WordlePuzzle.daily(dayIndex: day, device: .phone), watch = WordlePuzzle.daily(dayIndex: day, device: .watch)
             precondition(phone.answer != watch.answer && watch.id == "w-d-day-\(day)" && phone.id == "d-day-\(day)")
         }
-        precondition(WordlePuzzle.daily(dayIndex: 3, language: .english, device: .watch).id == "en-w-d-day-3")
         print("PASS sudoku ids and watch seeds")
-        let grid = ProceduralPuzzleGenerator.wordSearch(seed: 99, language: .english)!
+        let grid = ProceduralPuzzleGenerator.wordSearch(seed: 99)!
         PuzzleSnapshotStore.save(.wordSearch(grid), kind: kind, language: .english, day: 100, defaults: testDefaults)
         guard case .wordSearch(let restored) = PuzzleSnapshotStore.load(kind: kind, language: .english, day: 100, defaults: testDefaults) else { preconditionFailure("Snapshot missing") }
         precondition(restored.id == grid.id && restored.grid == grid.grid && restored.words == grid.words)
         precondition(PuzzleSnapshotStore.load(kind: kind, language: .spanish, day: 100, defaults: testDefaults) == nil)
-        // Simultaneous generation uses its explicit input, never a shared mutable bank.
+        // Generación simultánea: misma semilla → mismo puzzle aunque corran a la vez.
         await withTaskGroup(of: WordSearchPuzzle?.self) { group in
-            for i in 0..<8 {
-                let language: PuzzleLanguage = i.isMultiple(of: 2) ? .english : .spanish
-                group.addTask { ProceduralPuzzleGenerator.wordSearch(seed: UInt64(i), language: language) }
-            }
+            for i in 0..<8 { group.addTask { ProceduralPuzzleGenerator.wordSearch(seed: UInt64(i % 2)) } }
             for await result in group {
                 let p = result!
-                if p.id.hasPrefix("en-") { precondition(p.words.allSatisfy { EnglishPuzzleLexicon.words.contains($0.word) }) }
-                else { precondition(p.words.allSatisfy { PuzzleLexicon.commonWords.contains($0.word) }) }
+                precondition(p.words.allSatisfy { PuzzleLexicon.commonWords.contains($0.word) })
+                let again = ProceduralPuzzleGenerator.wordSearch(seed: p.id == "w-gen-0" ? 0 : 1)!
+                precondition(p.grid == again.grid && p.words == again.words)
             }
         }
     }

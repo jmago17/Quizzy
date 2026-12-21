@@ -12,9 +12,8 @@ struct WordlePuzzle: Identifiable, Sendable, Hashable {
 
     /// Curated answers, with a stable fallback that never reaches into the
     /// broad validation dictionary — that fallback is what produced FRANI.
-    private static func bank(language: PuzzleLanguage) -> [String] {
-        if language == .english { return EnglishPuzzleLexicon.answers }
-        return PuzzleLexicon.wordleAnswers.isEmpty
+    private static var bank: [String] {
+        PuzzleLexicon.wordleAnswers.isEmpty
             ? PuzzleLexicon.commonWords.filter { $0.count == 5 && $0.allSatisfy(\.isLetter) }
             : PuzzleLexicon.wordleAnswers
     }
@@ -24,11 +23,11 @@ struct WordlePuzzle: Identifiable, Sendable, Hashable {
     /// repeats — with ~1,070 answers that's about three years of dailies.
     ///
     /// El reloj (desde 2026-12-06) recorre la MISMA permutación desplazada media lista: nunca le toca la
-    /// palabra que el iPhone tiene ese día y también agota la lista antes de repetir. Id propio («w-» tras el idioma).
-    static func daily(dayIndex: Int, language: PuzzleLanguage = .spanish,
+    /// palabra que el iPhone tiene ese día y también agota la lista antes de repetir. Id propio («w-»).
+    static func daily(dayIndex: Int,
                       device: PuzzleSeed.Device = .current) -> WordlePuzzle {
-        let words = bank(language: language)
-        let prefix = (language == .english ? "en-" : "") + (device == .watch ? "w-" : "")   // «en-» delante: de ahí se saca el idioma
+        let words = bank
+        let prefix = device == .watch ? "w-" : ""
         guard !words.isEmpty else { return .init(id: "\(prefix)d-day-\(dayIndex)", answer: "RADIO") }
         let cycle = dayIndex / words.count            // reshuffle each full pass
         let position = ((dayIndex % words.count) + words.count) % words.count
@@ -38,13 +37,13 @@ struct WordlePuzzle: Identifiable, Sendable, Hashable {
         return .init(id: "\(prefix)d-day-\(dayIndex)", answer: order[shifted])
     }
 
-    static func generate(seed: UInt64, excluding excluded: Set<String> = [], language: PuzzleLanguage = .spanish) -> WordlePuzzle {
+    static func generate(seed: UInt64, excluding excluded: Set<String> = []) -> WordlePuzzle {
         var rng = SeededGenerator(seed: seed)
-        let allWords = bank(language: language)
+        let allWords = bank
         let freshWords = allWords.filter { !excluded.contains($0) }
         let words = freshWords.isEmpty ? allWords : freshWords
         let answer = words.isEmpty ? "RADIO" : words[rng.int(words.count)]
-        return .init(id: "\(language == .english ? "en-" : "")d-gen-\(seed)", answer: answer)
+        return .init(id: "d-gen-\(seed)", answer: answer)
     }
 }
 

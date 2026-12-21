@@ -34,7 +34,7 @@ struct WordleGame: View {
     /// Por debajo de este alto (exterior del iPhone Duo; mismo umbral que Trocitos y Decoder)
     /// el tablero se queda con todo el alto que sobra de verdad.
     private static let tightBelowHeight: CGFloat = 640
-    private var rows: [String] { ["QWERTYUIOP", puzzle.id.hasPrefix("en-") ? "ASDFGHJKL" : "ASDFGHJKLÑ", "ZXCVBNM"] }
+    private var rows: [String] { ["QWERTYUIOP", "ASDFGHJKLÑ", "ZXCVBNM"] }
 
     var body: some View {
         GeometryReader { geo in
@@ -161,7 +161,7 @@ struct WordleGame: View {
     /// Dictionary entry for the answer, shown only after the game ends so it
     /// can never leak the word mid-play.
     @ViewBuilder private var definitionBar: some View {
-        if puzzle.id.hasPrefix("en-") || PZDictionary.hasDefinition(for: puzzle.answer) {
+        if PZDictionary.hasDefinition(for: puzzle.answer) {
             Button { showDefinition = true } label: {
                 HStack(spacing: PZSpace.xs) {
                     Image(systemName: "character.book.closed")
@@ -176,16 +176,7 @@ struct WordleGame: View {
             }
             .buttonStyle(.plain)
             .sheet(isPresented: $showDefinition) {
-                if puzzle.id.hasPrefix("en-") {
-                    VStack(alignment: .leading, spacing: 16) {
-                        Text(puzzle.answer.capitalized).font(.title.bold())
-                        Text(EnglishPuzzleLexicon.cluePairs.first { $0.0 == puzzle.answer }?.1 ?? "An English word.")
-                    }
-                    .padding(24)
-                    .presentationDetents([.medium])
-                } else {
-                    PZDefinitionView(term: puzzle.answer.lowercased()).ignoresSafeArea()
-                }
+                PZDefinitionView(term: puzzle.answer.lowercased()).ignoresSafeArea()
             }
         }
     }
@@ -241,12 +232,6 @@ struct WordleGame: View {
         guard misses >= 2, !finished else { return nil }
         let answer = puzzle.answer
         let chars = Array(answer)
-        if puzzle.id.hasPrefix("en-") {
-            if misses == 2 { return "Hint: \(EnglishPuzzleLexicon.cluePairs.first { $0.0 == answer }?.1 ?? "A five-letter word")" }
-            if misses == 3 { return "Hint: starts with \(chars.first.map(String.init) ?? "?")." }
-            if misses == 4 { return "Hint: pattern \(pattern(revealing: [0, 2]))." }
-            return "Last hint: ends with \(chars.last.map(String.init) ?? "?") · pattern \(pattern(revealing: [0, 2, 4]))."
-        }
         if misses == 2 {
             return WordleHints.category(for: answer) ?? "Pista: tiene \(vowelCount(answer)) vocal\(vowelCount(answer) == 1 ? "" : "es")."
         }
@@ -515,7 +500,7 @@ struct WordleGame: View {
             shake()
             return
         }
-        guard (puzzle.id.hasPrefix("en-") ? EnglishPuzzleLexicon.wordSet : PuzzleLexicon.wordSet).contains(current) else {
+        guard PuzzleLexicon.wordSet.contains(current) else {
             flash(AppLanguage.text("«\(current)» no está en el diccionario", "“\(current)” is not in this curated dictionary"), .error)
             shake()
             PZHaptics.error()
@@ -602,7 +587,7 @@ struct WordleGame: View {
                 }
             }.joined()
         }.joined(separator: "\n")
-        let date = Date().formatted(.dateTime.day().month().year().locale(Locale(identifier: puzzle.id.hasPrefix("en-") ? "en_US" : "es_ES")))
+        let date = Date().formatted(.dateTime.day().month().year().locale(Locale(identifier: "es_ES")))
         return "\(header) · \(date)\n\(grid)"
     }
 }

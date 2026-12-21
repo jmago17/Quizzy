@@ -275,7 +275,7 @@ struct PuzzlesScreen: View {
             }
             // NR_CROSS_BIG=1 abre un crucigrama grande de 9×9 (el de los domingos), para capturas.
             if ProcessInfo.processInfo.environment["NR_CROSS_BIG"] == "1",
-               let p = MiniCrosswordGenerator.generate(seed: 20261215, language: .spanish) {
+               let p = MiniCrosswordGenerator.generate(seed: 20261215) {
                 route = .x(p)
             }
             // NR_PAYWALL=1 abre la pantalla de venta (capturas); NR_PASS=0/1 fuerza sin pagar/pagado.
@@ -539,21 +539,21 @@ struct PuzzlesScreen: View {
                                          sudoku: SudokuLevel = .medium) -> AnyPuzzle? {
         guard PuzzleKind.offered(in: language).contains(kind) else { return nil }
         switch kind {
-        case .quartiles:  return ProceduralPuzzleGenerator.quartiles(seed: seed, language: language).map(AnyPuzzle.q)
-        case .wordsearch: return ProceduralPuzzleGenerator.wordSearch(seed: seed, language: language).map(AnyPuzzle.w)
-        case .crossword:  return ProceduralPuzzleGenerator.crossword(seed: seed, language: language).map(AnyPuzzle.c)
+        case .quartiles:  return ProceduralPuzzleGenerator.quartiles(seed: seed).map(AnyPuzzle.q)
+        case .wordsearch: return ProceduralPuzzleGenerator.wordSearch(seed: seed).map(AnyPuzzle.w)
+        case .crossword:  return ProceduralPuzzleGenerator.crossword(seed: seed).map(AnyPuzzle.c)
         case .maze:       return .m(MazePuzzle.generate(seed: seed))
         case .wordle:
-            if let dayIndex { return .d(WordlePuzzle.daily(dayIndex: dayIndex, language: language)) }
-            return .d(WordlePuzzle.generate(seed: seed, language: language))
-        case .anygram:    return AnygramPuzzle.generate(seed: seed, language: language).map(AnyPuzzle.a)
+            if let dayIndex { return .d(WordlePuzzle.daily(dayIndex: dayIndex)) }
+            return .d(WordlePuzzle.generate(seed: seed))
+        case .anygram:    return AnygramPuzzle.generate(seed: seed).map(AnyPuzzle.a)
         case .fleet:      return .b(FleetGenerator.generate(seed: seed))
-        case .minicross:  return MiniCrosswordGenerator.daily(dayIndex: dayIndex ?? PuzzleSeed.dayIndex(), language: language)
-            .map(AnyPuzzle.x) ?? MiniCrosswordGenerator.generate(seed: seed, language: language).map(AnyPuzzle.x)
+        case .minicross:  return MiniCrosswordGenerator.daily(dayIndex: dayIndex ?? PuzzleSeed.dayIndex())
+            .map(AnyPuzzle.x) ?? MiniCrosswordGenerator.generate(seed: seed).map(AnyPuzzle.x)
         case .murdle:
             let levels = MurdlePuzzle.Difficulty.allCases
-            return .u(MurdlePuzzle.generate(seed: seed, difficulty: levels[Int(seed % UInt64(levels.count))], language: language))
-        case .murdoku:    return .k(MurdokuPuzzle.generate(seed: seed, language: language))
+            return .u(MurdlePuzzle.generate(seed: seed, difficulty: levels[Int(seed % UInt64(levels.count))]))
+        case .murdoku:    return .k(MurdokuPuzzle.generate(seed: seed))
         case .trivia, .numbers, .ladder, .hashtag: return nil   // retirados: solo se conservan los case para decodificar datos antiguos
         case .decoder:    return .r(DecoderGame.make(seed: seed, spanish: language == .spanish))
         case .arrows:     return .f(ArrowsEndless.board(level: 1, seed: seed, watch: false))
@@ -684,7 +684,7 @@ struct PuzzlesScreen: View {
             let game: AnyPuzzle? = await Task.detached(priority: .userInitiated) {
                 switch kind {
                 case .wordle:
-                    return .d(WordlePuzzle.generate(seed: seed, excluding: recentWords, language: language))
+                    return .d(WordlePuzzle.generate(seed: seed, excluding: recentWords))
                 case .anygram:
                     // Si hay uno ya preparado, instantáneo; si no, se genera (unos segundos en español).
                     if let ready = AnygramPrefetch.take(language: language, defaults: defaults) { return .a(ready) }
