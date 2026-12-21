@@ -1439,3 +1439,7 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     a mano con `frames` y llamar a `compose.py` sin `watch` en el orden. Pillow en un venv del scratchpad (no hay en el sistema).
   - **Sin verificar:** la ficha vista en la tienda; en la captura del crucigrama en-US de iPhone se ve la isla dinámica negra
     sobre la barra de estado (queda bajo el marco); el iPad cambió de día a mitad (la portada dice domingo 20 y el resto lunes 21).
+- 2026-12-21 — **Build 172 (1.3.1) al grupo «Público»** con `--submit` (pedido de Josu): externo `WAITING_FOR_BETA_REVIEW` (primer
+  build externo de la 1.3.1, pasa revisión beta), interno `IN_BETA_TESTING`. Notas «Qué probar» es-ES/en-US puestas (venía sin
+  ellas). Esta vez Apple aceptó la revisión beta con la misma versión en revisión de la tienda (el 2026-12-16 la rechazó, pero
+  entonces la versión era anterior a la que estaba en revisión).
