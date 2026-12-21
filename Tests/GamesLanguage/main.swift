@@ -246,10 +246,10 @@ struct GamesLanguageChecks {
         precondition(progress.todaysPuzzleID(kind, language: .english) == enID)
         // Game Center (2026-12-02): clasificación solo para el diario de hoy, por idioma; 27 en total.
         precondition(progress.dailyBoard(puzzleID: esID, kind: kind) == "kuizzy.daily.wordsearch.es")
-        precondition(progress.dailyBoard(puzzleID: enID, kind: kind) == "kuizzy.daily.wordsearch.en")
+        precondition(progress.dailyBoard(puzzleID: enID, kind: kind) == nil)   // 2026-12-21: tablas .en archivadas
         precondition(progress.dailyBoard(puzzleID: "w-gen-12345", kind: kind) == nil)
         let boards = GameCenterBoards.all
-        precondition(boards.count == 33 && Set(boards).count == 33, "\(boards.count) clasificaciones")
+        precondition(boards.count == 24 && Set(boards).count == 24 && !boards.contains { $0.hasSuffix(".en") || $0.contains("hashtag") || $0.contains("daily.crossword") }, "\(boards.count) clasificaciones")
         // Flotilla (2026-12-20): sustituye a Hashtag; una tabla sin idioma, por disparos.
         precondition(!PuzzleKind.allCases.contains(.hashtag) && PuzzleKind(rawValue: "hashtag") == .hashtag)
         precondition(GameCenterBoards.daily(.fleet, language: .english) == "kuizzy.daily.fleet" && boards.contains("kuizzy.daily.fleet"))
