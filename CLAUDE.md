@@ -1443,3 +1443,6 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   build externo de la 1.3.1, pasa revisión beta), interno `IN_BETA_TESTING`. Notas «Qué probar» es-ES/en-US puestas (venía sin
   ellas). Esta vez Apple aceptó la revisión beta con la misma versión en revisión de la tienda (el 2026-12-16 la rechazó, pero
   entonces la versión era anterior a la que estaba en revisión).
+- 2026-12-21 — **1.3.1 aprobada y YA EN LA TIENDA**: `READY_FOR_SALE` sola, por `releaseType AFTER_APPROVAL` (no hubo que
+  lanzarla a mano; sin lanzamiento por fases). Las 4 tablas nuevas de Game Center (flotilla, sudoku, elemental, sabueso) `LIVE`.
+  Build 172 en «Público» seguía `WAITING_FOR_BETA_REVIEW` a esa hora.
