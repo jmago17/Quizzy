@@ -6,8 +6,9 @@
 //  Identificadores de las clasificaciones de Game Center (desde 2026-12-02, versión 1.1).
 //  Puros (sin GameKit) para poder probarlos en `Tests/GameCenter`. Se crean igual en App Store Connect.
 //
-//  - Diarias (se reinician cada día a las 06:00 UTC: 07:00 Madrid, 00:00 México, 01:00 Nueva York; ningún
-//    corte sirve a la vez a España, América y EE. UU., y este solo mezcla días en partidas de madrugada):
+//  - Diarias (se reinician cada día a las 23:00 UTC desde el 2026-12-21: medianoche en Madrid en invierno, la 1:00
+//    en verano; antes 06:00 UTC. Los juegos cambian a la medianoche LOCAL, así que en América una partida de la
+//    tarde-noche cae ya en la tabla del día siguiente; decidido por Josu, priorizando España):
 //    tiempo del diario del iPhone/iPad, de menor a mayor. Por idioma cuando la partida cambia con él
 //    (la palabra de Palabro no es la misma en español que en inglés); Laberinto es igual en los dos.
 //    Flechazo: niveles superados en la partida del día, de mayor a menor. Flotilla (2026-12-20): disparos

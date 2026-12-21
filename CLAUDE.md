@@ -1446,3 +1446,20 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
 - 2026-12-21 — **1.3.1 aprobada y YA EN LA TIENDA**: `READY_FOR_SALE` sola, por `releaseType AFTER_APPROVAL` (no hubo que
   lanzarla a mano; sin lanzamiento por fases). Las 4 tablas nuevas de Game Center (flotilla, sudoku, elemental, sabueso) `LIVE`.
   Build 172 en «Público» seguía `WAITING_FOR_BETA_REVIEW` a esa hora.
+- 2026-12-21 (2) — **«Kuizzy completo» se comparte en familia; las tablas diarias cambian a medianoche de España.** Pedidos de Josu.
+  - **En familia:** IAP `6840964474` con `familySharable: true` por API (`asc iap update --id 6840964474 --family-sharable`);
+    sigue `APPROVED`, sin nueva revisión. **No se puede quitar.** `StoreKit/Kuizzy.storekit` igual (`familyShareable: true`).
+    Código sin cambios: `Transaction.currentEntitlements` ya incluye lo compartido (`ownershipType .familyShared`) y salir de
+    la familia llega como `revocationDate` por `Transaction.updates`. La venta no menciona la familia (no se pidió).
+  - **Corte diario:** los juegos cambian a la medianoche LOCAL (`PuzzleSeed.dayIndex`); las 20 tablas recurrentes iban a las
+    06:00 UTC (07:00 Madrid, 08:00 en verano), así que entre medianoche y las 7 el tiempo del diario nuevo caía en la tabla del
+    día anterior. Opciones planteadas: juegos a las 06:00 UTC (recomendada por mí: mismo puzle en todo el mundo), tablas a
+    medianoche de España, o no enviar de madrugada. **Josu eligió tablas a medianoche de España.** `recurrenceStartDate` de las
+    20 → `2026-12-21T23:00:00Z` (`asc game-center leaderboards update --id … --recurrence-start-date …`; Apple lo acepta en
+    tablas ya `LIVE`, probado primero con la de Hashtag, sin uso). Pista del trofeo y comentario de `GameCenterBoards` al día.
+  - Limitaciones conocidas: 23:00 UTC no sigue el horario de verano (en verano el corte es a la 1:00 en España) y en América el
+    desfase pasa a la tarde (México: tabla a las 17:00, juegos a medianoche → de 17:00 a 24:00 un diario cae en la tabla del día
+    siguiente). Arreglo de verdad, si molesta: que el día de los juegos sea el de la tabla (corte en UTC), no la hora local.
+  - Verificado: respuesta de la API (20/20 con la fecha nueva; IAP `familySharable: true`), build iOS, `FreeTier`,
+    `GamesLanguage --mode all`. **Sin verificar:** que el primer corte de las 23:00 UTC del 21/12 se vea bien en Game Center con
+    cuenta real (qué pasa con la ventana en curso, que empezó a las 06:00 y se acorta), y una compra compartida en familia real.
