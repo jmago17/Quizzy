@@ -298,7 +298,7 @@ struct PuzzlesScreen: View {
                 .contentShape(Rectangle())
         }
         .accessibilityLabel(AppLanguage.text("Clasificaciones", "Leaderboards"))
-        .accessibilityHint(AppLanguage.text("Las diarias cambian a las 7:00, hora de Madrid", "Daily leaderboards reset at 1:00 a.m. Eastern"))
+        .accessibilityHint(AppLanguage.text("Las diarias cambian a medianoche, hora de Madrid (a la 1:00 en verano)", "Daily leaderboards reset at 6 p.m. Eastern (7 p.m. in summer)"))
     }
 
     private var generateMenu: some View {
