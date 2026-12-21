@@ -1463,3 +1463,21 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   - Verificado: respuesta de la API (20/20 con la fecha nueva; IAP `familySharable: true`), build iOS, `FreeTier`,
     `GamesLanguage --mode all`. **Sin verificar:** que el primer corte de las 23:00 UTC del 21/12 se vea bien en Game Center con
     cuenta real (qué pasa con la ventana en curso, que empezó a las 06:00 y se acorta), y una compra compartida en familia real.
+- 2026-12-21 (3) — **9 tablas archivadas y versión 1.3.2 (nombre en inglés con «Spanish»).** Pedido de Josu.
+  - **Archivadas** (`asc game-center leaderboards update --id … --archived true`; reversible con `false`): las 7 `.en`
+    (wordsearch, crossword, minicross, wordle, anygram, hashtag, decoder) y `kuizzy.daily.crossword.es` (Autodefinido, sin uso desde
+    el 16/12) y `kuizzy.daily.hashtag.es` (sin uso desde el 20/12). OJO, comprobado antes: el crucigrama guarda el tiempo como
+    `.crossword` pero envía a `minicross.es` (`PuzzleProgress.dailyBoard`), que sigue viva. No se pueden borrar (publicadas).
+  - Código: `GameCenterBoards.timedDaily` sin `.crossword`/`.hashtag`; `daily(_:language:)` devuelve nil en inglés salvo las
+    tablas sin idioma; `all` = 24 ids (`Tests/GamesLanguage` lo comprueba y que no haya `.en`, hashtag ni daily.crossword).
+  - **1.3.2:** `MARKETING_VERSION` en `project.yml` y `.pbxproj`. Ficha en-US: nombre «Kuizzy: Spanish Daily Puzzles» (29; «Daily
+    Puzzles in Spanish» no cabía en 30), subtítulo «Word games, sudoku & mysteries» (antes «Spanish word & logic puzzles», ya
+    redundante) y «sudoku» → «logic» en palabras clave (repetía el subtítulo). El nombre solo se cambia con versión nueva.
+    Textos en `metadata/version/1.3.2/` y `metadata/app-info/en-US.json`. Versión ASC `fe46cc07-6b2a-45ef-915e-29d33b632bda`,
+    copiada de la 1.3.1 sin «Novedades», publicación automática. Notas de revisión con un párrafo de la 1.3.2.
+  - Corrección: lo «pendiente para la ficha» del 2026-12-20 (4) (crucigrama «los domingos») ya estaba hecho en la 1.3.1.
+  - **ENVIADA a revisión** (2026-12-21 20:10 UTC, envío `902a4009-2317-4093-bcb9-a523b325d27e`) con el **build 179**
+    («External TestFlight Build», `71ff469`, `APP_STORE_ELIGIBLE`; no añadido a grupos de TestFlight). Etiqueta **`v1.3.2`**.
+    Archivar tablas no necesita ir en el envío. Verificado: build iOS (iPhone y reloj dicen 1.3.2), `GamesLanguage` (`all`,
+    `fingerprint`, `spanish-wide`), `FreeTier`, respuesta de la API en los 9 archivos. **Sin verificar:** que la pantalla del
+    trofeo deje de mostrarlas (sin cuenta real de Game Center) y cómo se ve el nombre nuevo en la tienda en inglés.
