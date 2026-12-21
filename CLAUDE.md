@@ -1481,3 +1481,6 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     Archivar tablas no necesita ir en el envío. Verificado: build iOS (iPhone y reloj dicen 1.3.2), `GamesLanguage` (`all`,
     `fingerprint`, `spanish-wide`), `FreeTier`, respuesta de la API en los 9 archivos. **Sin verificar:** que la pantalla del
     trofeo deje de mostrarlas (sin cuenta real de Game Center) y cómo se ve el nombre nuevo en la tienda en inglés.
+- 2026-12-21 (4) — **Build 179 (1.3.2) a «Público» e «Internal»** con `--submit` (pedido de Josu), con notas «Qué probar» es-ES/en-US
+  (corte a medianoche, tablas quitadas, En familia). Interno `IN_BETA_TESTING`; externo `WAITING_FOR_BETA_REVIEW` (primer build
+  externo de la 1.3.2, pasa revisión beta).
