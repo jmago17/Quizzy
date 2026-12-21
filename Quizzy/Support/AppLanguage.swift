@@ -39,7 +39,7 @@ enum AppLanguage {
 
     /// Idioma del CONTENIDO de los juegos: siempre español desde el 2026-12-20 (Josu: «quita el inglés, dejando la
     /// interfaz»). El inglés de los juegos era de juguete (Palabro con 36 palabras, crucigrama siempre 4×4, Hashtag con
-    /// 4 tableros) y salía por defecto con el iPhone en inglés. Los generadores en inglés siguen en el código, sin uso.
+    /// 4 tableros) y salía por defecto con el iPhone en inglés. Los generadores y bancos en inglés se borraron el 2026-12-22.
     static var puzzles: PuzzleLanguage { .spanish }
 
     static func text(_ spanish: String, _ english: String, language: PuzzleLanguage? = nil) -> String {

@@ -87,12 +87,6 @@ enum MiniCrosswordGenerator {
     /// (el 7×7 «del domingo» salía los jueves).
     static func weekday(dayIndex: Int) -> Int { (((dayIndex + 4) % 7) + 7) % 7 }
 
-    /// El diario de ese día es grande: todos los días en español (pedido de Josu el 2026-12-20; antes,
-    /// solo los domingos). En inglés siempre el mini: su banco no llena el 9×9.
-    static func isBig(dayIndex: Int, language: PuzzleLanguage) -> Bool {
-        language == .spanish
-    }
-
     private struct Slot {
         let cells: [GridCell]
         let across: Bool
@@ -102,47 +96,46 @@ enum MiniCrosswordGenerator {
     // MARK: Entry points
 
     /// The daily puzzle: shape follows the weekday, seed follows the date.
-    static func daily(dayIndex: Int, language: PuzzleLanguage = .spanish) -> CrosswordPuzzle? {
+    static func daily(dayIndex: Int) -> CrosswordPuzzle? {
         let small = shapesByWeekday[weekday(dayIndex: dayIndex)]
-        // Grande primero; si ninguna forma grande se llenara, el mini del día de la semana (red de seguridad).
-        let tries = isBig(dayIndex: dayIndex, language: language) ? [bigShapes, small] : [small]
+        // Grande todos los días (Josu, 2026-12-20; antes solo los domingos). Si ninguna forma grande se
+        // llenara, el mini del día de la semana (red de seguridad).
+        let tries = [bigShapes, small]
         let seed = UInt64(abs(dayIndex)) &* 131 &+ 251
         for shapes in tries {
             for offset in 0..<(shapes.count * 3) {
                 let shape = shapes[offset % shapes.count]
                 if let puzzle = build(shape: shape,
                                       seed: seed &+ UInt64(offset) &* 7919,
-                                      id: "\(language == .english ? "en-" : "")minicross-d\(dayIndex)", language: language) {
+                                      id: "minicross-d\(dayIndex)") {
                     return puzzle
                 }
             }
         }
-        return language == .english ? EnglishPuzzleLexicon.crossword(id: "en-minicross-d\(dayIndex)", variant: UInt64(bitPattern: Int64(dayIndex))) : nil
+        return nil
     }
 
     /// A one-off puzzle, for the "new puzzle" action. Picks any shape.
-    static func generate(seed: UInt64, language: PuzzleLanguage = .spanish) -> CrosswordPuzzle? {
+    static func generate(seed: UInt64) -> CrosswordPuzzle? {
         var rng = SeededGenerator(seed: seed)
-        // En español, siempre grande (como el diario). Si las cuatro formas fallasen, cae al mini.
-        if language == .spanish {
-            for shape in rng.shuffled(bigShapes) {
-                if let puzzle = build(shape: shape, seed: rng.next(), id: "minicross-\(seed)", language: language) {
-                    return puzzle
-                }
+        // Siempre grande (como el diario). Si las cuatro formas fallasen, cae al mini.
+        for shape in rng.shuffled(bigShapes) {
+            if let puzzle = build(shape: shape, seed: rng.next(), id: "minicross-\(seed)") {
+                return puzzle
             }
         }
         let all = shapesByWeekday.flatMap { $0 }
         for shape in rng.shuffled(all) {
-            if let puzzle = build(shape: shape, seed: rng.next(), id: "\(language == .english ? "en-" : "")minicross-\(seed)", language: language) {
+            if let puzzle = build(shape: shape, seed: rng.next(), id: "minicross-\(seed)") {
                 return puzzle
             }
         }
-        return language == .english ? EnglishPuzzleLexicon.crossword(id: "en-minicross-\(seed)", variant: seed) : nil
+        return nil
     }
 
     // MARK: Construction
 
-    private static func build(shape: Shape, seed: UInt64, id: String, language: PuzzleLanguage) -> CrosswordPuzzle? {
+    private static func build(shape: Shape, seed: UInt64, id: String) -> CrosswordPuzzle? {
         // Only words that carry a real clue are eligible. Filling gaps with
         // bare vocabulary would mean shipping "Palabra de N letras" as a clue,
         // which is not a clue at all: the cell becomes unsolvable.
@@ -150,10 +143,10 @@ enum MiniCrosswordGenerator {
         // seeds its hashing per process, so the same puzzle seed produced a
         // different grid on every launch. Saved letters then no longer matched
         // the redrawn grid. Sorting pins the order to the data, not the run.
-        let clueText = Dictionary((language == .english ? EnglishPuzzleLexicon.clues : PuzzleLexicon.clues).map { ($0.word, $0.clue) },
+        let clueText = Dictionary(PuzzleLexicon.clues.map { ($0.word, $0.clue) },
                                   uniquingKeysWith: { a, _ in a })
         var byLength: [Int: [String]] = [:]
-        for clue in (language == .english ? EnglishPuzzleLexicon.clues : PuzzleLexicon.clues) where clue.word.allSatisfy(\.isLetter) {
+        for clue in PuzzleLexicon.clues where clue.word.allSatisfy(\.isLetter) {
             byLength[clue.word.count, default: []].append(clue.word)
         }
         for key in byLength.keys { byLength[key]?.sort() }

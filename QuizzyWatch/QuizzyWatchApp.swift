@@ -160,7 +160,7 @@ final class WatchHub: ObservableObject {
         let defaults = PuzzleProgress.shared.defaults
         switch kind {
         case .wordle:
-            puzzles[kind] = .wordle(WordlePuzzle.daily(dayIndex: day, language: lang))
+            puzzles[kind] = .wordle(WordlePuzzle.daily(dayIndex: day))
         case .maze:
             puzzles[kind] = .maze(Self.watchMaze(seed: seed))
         case .decoder:
@@ -176,7 +176,7 @@ final class WatchHub: ObservableObject {
                 puzzles[kind] = .anygram(p)
                 return
             }
-            generate(kind) { AnygramPuzzle.generate(seed: seed, language: lang).map(WatchPuzzle.anygram) } store: { puzzle in
+            generate(kind) { AnygramPuzzle.generate(seed: seed).map(WatchPuzzle.anygram) } store: { puzzle in
                 // Igual que el iPhone: el diario se congela para que un cambio de listas no lo altere.
                 if case .anygram(let p) = puzzle {
                     PuzzleSnapshotStore.save(.anygram(p), kind: kind, language: lang, day: day, defaults: defaults)
@@ -194,7 +194,7 @@ final class WatchHub: ObservableObject {
         switch kind {
         case .wordle:
             let recent = Set(PuzzleProgress.shared.recentWordleAnswers(language: lang))
-            let puzzle = WordlePuzzle.generate(seed: seed, excluding: recent, language: lang)
+            let puzzle = WordlePuzzle.generate(seed: seed, excluding: recent)
             PuzzleProgress.shared.rememberWordleAnswer(puzzle.answer, language: lang)
             puzzles[kind] = .wordle(puzzle)
         case .maze:
@@ -210,7 +210,7 @@ final class WatchHub: ObservableObject {
                 puzzles[kind] = .anygram(ready)
                 AnygramPrefetch.ensureReady(language: lang, defaults: PuzzleProgress.shared.defaults)
             } else {
-                generate(kind) { AnygramPuzzle.generate(seed: seed, language: lang).map(WatchPuzzle.anygram) }
+                generate(kind) { AnygramPuzzle.generate(seed: seed).map(WatchPuzzle.anygram) }
             }
         default:
             break

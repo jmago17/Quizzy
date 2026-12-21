@@ -639,17 +639,7 @@ private struct PZQuarterTurn: Layout {
 struct PZDefinitionView: View {
     let term: String
     var body: some View {
-        if AppLanguage.puzzles == .english {
-            VStack(alignment: .leading, spacing: PZSpace.md) {
-                Text(term.capitalized).font(PZFont.title)
-                Text(EnglishPuzzleLexicon.cluePairs.first { $0.0 == term.uppercased() }?.1
-                     ?? "No definition is included for this word.")
-            }
-            .padding(PZSpace.xl)
-            .presentationDetents([.medium])
-        } else {
-            PZSystemDefinitionView(term: term)
-        }
+        PZSystemDefinitionView(term: term)
     }
 }
 
@@ -681,12 +671,9 @@ enum PZDictionary {
     /// no Spanish dictionary installed, which is why callers must treat a
     /// missing definition as normal rather than as an error.
     static func hasDefinition(for term: String) -> Bool {
-        let english = AppLanguage.puzzles == .english
-        let key = (english ? "en|" : "es|") + term.lowercased()
+        let key = term.lowercased()
         if let hit = cache[key] { return hit }
-        let value = english
-            ? EnglishPuzzleLexicon.cluePairs.contains { $0.0 == term.uppercased() }
-            : UIReferenceLibraryViewController.dictionaryHasDefinition(forTerm: term.lowercased())
+        let value = UIReferenceLibraryViewController.dictionaryHasDefinition(forTerm: key)
         cache[key] = value
         return value
     }

@@ -1348,8 +1348,7 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     generar, guardar progreso, estadísticas, catálogo del día y Game Center (`PuzzlesScreen`, `PuzzleStats`, `PuzzleModels`,
     definiciones de `PuzzleDesignSystem`, `QuizzyWatchApp`). Teclados con Ñ y textos de los misterios ya salían del id del puzle
     (`en-…`): no se tocan. Ajustes: la sección pasa a «Idioma de la app» con pie «Los juegos son siempre en español».
-  - **Generadores y bancos en inglés SIGUEN en el código** (sin uso desde la app; los tests aún los ejercitan). Borrarlos es
-    limpieza pendiente, no hecha para no mezclarla con el cambio de comportamiento.
+  - ~~Generadores y bancos en inglés SIGUEN en el código~~: borrados el 2026-12-22 (entrada de ese día).
   - Efecto en quien tenía el iPhone en inglés: pasa a jugar los diarios españoles; su progreso, racha y estadísticas del día en
     inglés (claves con `en`) quedan guardados pero ya no se muestran. Las 7 clasificaciones diarias `.en` de Game Center quedan
     sin uso (no se pueden borrar una vez publicadas).
@@ -1484,3 +1483,22 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
 - 2026-12-21 (4) — **Build 179 (1.3.2) a «Público» e «Internal»** con `--submit` (pedido de Josu), con notas «Qué probar» es-ES/en-US
   (corte a medianoche, tablas quitadas, En familia). Interno `IN_BETA_TESTING`; externo `WAITING_FOR_BETA_REVIEW` (primer build
   externo de la 1.3.2, pasa revisión beta).
+- 2026-12-22 — **Fuera el contenido en inglés de los juegos (versión 1.3.3).** Josu: «limpia los ficheros de inglés que ya no se
+  usan» (pendiente del 2026-12-20 (5)) y «sube la versión» (la 1.3.2 está en revisión: su tren no admite builds nuevos).
+  - Borrado: `EnglishPuzzleLexicon.swift` (bancos, pistas, crucigrama 4×4 fijo, Trocitos fijo), `MurdlePuzzle.englishThemes`,
+    las pistas inglesas de Elemental y Sabueso (`clueText`, `objectPhrase`, muebles), los 4 Anygram fijos en inglés y las ramas
+    `en-` de Palabro (teclado, pistas, definición), Anygram (diccionario, tope de alto), crucigrama, `PZDefinitionView`,
+    `PZDictionary` y las vistas del reloj. Los generadores pierden el parámetro `language:` (Trocitos, Sopa, autodefinido,
+    crucigrama, Palabro, Anygram, Elemental, Sabueso); `MiniCrosswordGenerator.isBig` desaparece (siempre grande).
+  - **Se queda a propósito:** `PuzzleLanguage.english` y `AppLanguage.text` (idioma de la INTERFAZ); las claves `en|`/`en-` de
+    progreso, estadísticas, instantáneas y Game Center (leen datos guardados; `dailyID(…language: .english)` sigue dando
+    `en-…`); `PuzzleKind.offered(in:)`; el `t(es, en)` de las vistas de Elemental y Sabueso (textos de botones y avisos,
+    hoy siempre en español porque siguen a `puzzle.language`; si deben seguir a la interfaz es otra decisión, no tocada);
+    y `DecoderGame.make(spanish:)`.
+  - `Tests/GamesLanguage`: el modo `english` prueba ahora Anygram sobre el puzle español embebido (`AnygramDefault`) y la
+    lógica de Elemental/Sabueso solo en español. **Comprobado que no cambia ningún puzle:** huella del modo `fingerprint`
+    idéntica en `main` y en la rama (6 semillas: sopa, Trocitos, autodefinido, crucigrama, diario, Anygram, Palabro). Elemental y
+    Sabueso no están en la huella; su generador solo perdió la elección de banco (misma secuencia aleatoria).
+  - Verificado: build iOS con el reloj; `GamesLanguage` (`all`, `fingerprint`, `spanish-wide`, `spanish-anygram`), `FreeTier`,
+    `Trocitos`, `Sudoku`, `Arrows`, `Decoder`, `ReviewPrompt`, `Fleet`. **Sin verificar:** nada en pantalla (no hay cambio visual
+    esperado con los juegos en español); una partida guardada antigua con id `en-` (no se abre desde la app desde el 2026-12-20).

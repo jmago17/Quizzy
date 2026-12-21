@@ -128,8 +128,7 @@ enum PuzzleSeed {
 
 enum ProceduralPuzzleGenerator {
     // MARK: Quartiles
-    static func quartiles(seed: UInt64, language: PuzzleLanguage = .spanish) -> QuartilePuzzle? {
-        if language == .english { return EnglishPuzzleLexicon.quartiles(seed: seed) }
+    static func quartiles(seed: UInt64) -> QuartilePuzzle? {
         var rng = SeededGenerator(seed: seed)
         // Seeds and scoring both use the curated frequent-word list. Seeding
         // from the full 160k validation dictionary produced obscure targets
@@ -240,12 +239,12 @@ enum ProceduralPuzzleGenerator {
     }
 
     // MARK: Word search
-    static func wordSearch(seed: UInt64, size: Int = 14, count: Int = 10, language: PuzzleLanguage = .spanish) -> WordSearchPuzzle? {
+    static func wordSearch(seed: UInt64, size: Int = 14, count: Int = 10) -> WordSearchPuzzle? {
         var rng = SeededGenerator(seed: seed)
         // Curated frequent words keep the hidden words recognisable even as
         // the grid grows — a bigger haystack should not also hide obscure
         // needles.
-        let candidates = (language == .english ? EnglishPuzzleLexicon.words : PuzzleLexicon.answerWords).filter { (4...min(9, size)).contains($0.count) && isGoodSeed($0) }
+        let candidates = PuzzleLexicon.answerWords.filter { (4...min(9, size)).contains($0.count) && isGoodSeed($0) }
         var grid = Array(repeating: Array<String?>(repeating: nil, count: size), count: size)
         var placed: [PlacedWord] = []
         let dirs = [(0,1),(1,0),(1,1),(1,-1),(0,-1),(-1,0),(-1,-1),(-1,1)]
@@ -271,29 +270,27 @@ enum ProceduralPuzzleGenerator {
         }
         guard placed.count == count else { return nil }
         // En español el relleno también lleva Ñ: si no, una Ñ en la sopa delataría la palabra.
-        let letters = Array(language == .english ? "AAAAAABBCCDDEEEEEEEFGHIIIIIJLLLMMNNOOOOOPQRRRSSSSTTUUUVXYZ"
-                                                 : "AAAAAABBCCDDEEEEEEEFGHIIIIIJLLLMMNNÑOOOOOPQRRRSSSSTTUUUVXYZ").map(String.init)
+        let letters = Array("AAAAAABBCCDDEEEEEEEFGHIIIIIJLLLMMNNÑOOOOOPQRRRSSSSTTUUUVXYZ").map(String.init)
         let complete = grid.map { row in row.map { $0 ?? letters[rng.int(letters.count)] } }
-        return WordSearchPuzzle(id: "\(language == .english ? "en-" : "")w-gen-\(seed)", size: size, grid: complete, words: placed)
+        return WordSearchPuzzle(id: "w-gen-\(seed)", size: size, grid: complete, words: placed)
     }
 
     // MARK: Crossword with natural clues
-    static func crossword(seed: UInt64, size: Int = 9, language: PuzzleLanguage = .spanish) -> CrosswordPuzzle? {
-        if language == .english { return crosswordAttempt(seed: seed, idSeed: seed, size: size, language: language) }
+    static func crossword(seed: UInt64, size: Int = 9) -> CrosswordPuzzle? {
         // Algunas semillas no llegan a la densidad mínima (≈1 de cada 40 con el banco actual) y la app
         // caía al autodefinido fijo de puzzles.json. Se reintenta con semillas derivadas, como el Mini.
         // El intento 0 es el de siempre, así que las semillas que ya funcionaban no cambian; el id
         // sigue siendo el de la semilla original (el progreso guardado va por id).
         for attempt in 0..<8 {
             let s = attempt == 0 ? seed : seed &+ UInt64(attempt) &* 0x9E37_79B9_7F4A_7C15
-            if let p = crosswordAttempt(seed: s, idSeed: seed, size: size, language: language) { return p }
+            if let p = crosswordAttempt(seed: s, idSeed: seed, size: size) { return p }
         }
         return nil
     }
 
-    private static func crosswordAttempt(seed: UInt64, idSeed: UInt64, size: Int, language: PuzzleLanguage) -> CrosswordPuzzle? {
+    private static func crosswordAttempt(seed: UInt64, idSeed: UInt64, size: Int) -> CrosswordPuzzle? {
         var rng = SeededGenerator(seed: seed)
-        let source = rng.shuffled((language == .english ? EnglishPuzzleLexicon.clues : PuzzleLexicon.clues).filter { (3...9).contains($0.word.count) })
+        let source = rng.shuffled(PuzzleLexicon.clues.filter { (3...9).contains($0.word.count) })
         var letters: [GridCell: Character] = [:]
         var occupied: [GridCell: Set<String>] = [:]
         var entries: [CrossEntry] = []
@@ -409,15 +406,13 @@ enum ProceduralPuzzleGenerator {
         // Density targets: demanding enough to avoid a sparse star of words,
         // but reachable with the curated clue bank. Falling below this used to
         // return nil, which silently dropped the game from the hub.
-        guard entries.count >= 8, letters.count >= (size * size) / 4 else {
-            return language == .english ? EnglishPuzzleLexicon.crossword(id: "en-c-gen-\(idSeed)", variant: idSeed) : nil
-        }
+        guard entries.count >= 8, letters.count >= (size * size) / 4 else { return nil }
         let blocks=(0..<size).flatMap { r in (0..<size).compactMap { c -> [Int]? in
             letters[GridCell(row:r,col:c)] == nil ? [r,c] : nil
         }}
         let solution=Dictionary(uniqueKeysWithValues: letters.map { ($0.key.key,String($0.value)) })
         entries.sort { ($0.row,$0.col,$0.dir) < ($1.row,$1.col,$1.dir) }
-        return CrosswordPuzzle(id:"\(language == .english ? "en-" : "")c-gen-\(idSeed)",size:size,blocks:blocks,
+        return CrosswordPuzzle(id:"c-gen-\(idSeed)",size:size,blocks:blocks,
                                solution:solution,entries:entries,full:true)
     }
 }

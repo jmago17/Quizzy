@@ -50,10 +50,9 @@ struct MurdlePuzzle: Identifiable, Sendable, Hashable {
     let assignments: [Assignment]
     var culprit: Assignment { assignments.first { $0.place == crimePlace }! }
 
-    static func generate(seed: UInt64, difficulty: Difficulty, language: PuzzleLanguage = .spanish) -> MurdlePuzzle {
+    static func generate(seed: UInt64, difficulty: Difficulty) -> MurdlePuzzle {
         var rng = SeededGenerator(seed: seed ^ 0x4D55_5244_4C45)
-        let bank = language == .english ? englishThemes : themes
-        let theme = bank[rng.int(bank.count)]
+        let theme = themes[rng.int(themes.count)]
         // `prefix` truncates silently, so a theme with fewer entries than the
         // requested level would quietly produce a smaller, easier grid than
         // the one the player picked. Clamp deliberately instead.
@@ -76,47 +75,43 @@ struct MurdlePuzzle: Identifiable, Sendable, Hashable {
         // the remaining suspect by elimination from the other N−1 relations.
         let innocents = assignments.filter { $0.suspect != culprit.suspect }
         for a in rng.shuffled(innocents) {
-            clues.append(text("\(a.suspect) estaba en \(phrase(a.place)).", "\(a.suspect) was in \(phrase(a.place)).", language: language))
+            clues.append("\(a.suspect) estaba en \(phrase(a.place)).")
         }
         // Do the same with the murder location and weapon: relate every other
         // place, leaving the murder weapon to be inferred by elimination.
         let safePlaces = assignments.filter { $0.place != crimePlace }
         for a in rng.shuffled(safePlaces) {
-            clues.append(text("La persona de \(phrase(a.place)) llevaba \(a.weapon.lowercased()).", "The person in \(phrase(a.place)) carried the \(a.weapon.lowercased()).", language: language))
+            clues.append("La persona de \(phrase(a.place)) llevaba \(a.weapon.lowercased()).")
         }
         for (i, a) in rng.shuffled(innocents).prefix(max(2, n - 2)).enumerated() {
             if i.isMultiple(of: 2) {
                 let wrong = pickedPlaces.first { $0.name != a.place && $0.name != crimePlace }
                     ?? pickedPlaces.first { $0.name != a.place }!
-                clues.append(text("\(a.suspect) no estuvo en \(wrong.phrase).", "\(a.suspect) was not in \(wrong.phrase).", language: language))
+                clues.append("\(a.suspect) no estuvo en \(wrong.phrase).")
             } else {
                 let wrong = pickedWeapons.first { $0.name != a.weapon && $0.name != culprit.weapon }
                     ?? pickedWeapons.first { $0.name != a.weapon }!
-                clues.append(text("\(a.suspect) no llevaba \(wrong.name.lowercased()).", "\(a.suspect) did not carry the \(wrong.name.lowercased()).", language: language))
+                clues.append("\(a.suspect) no llevaba \(wrong.name.lowercased()).")
             }
         }
         let victim = theme.victims[rng.int(theme.victims.count)]
         let intro = theme.intro.replacingOccurrences(of: "{victim}", with: victim)
-        return .init(id: (language == .english ? "en-" : "") + "murdle-\(seed)", language: language, difficulty: difficulty, caseKind: theme.kind,
+        return .init(id: "murdle-\(seed)", difficulty: difficulty, caseKind: theme.kind,
                      themeLabel: theme.label, title: theme.titles[rng.int(theme.titles.count)], intro: intro,
-                     deathReport: theme.kind == .murder ? report(for: weapon, language: language) : text("El objeto sustraído fue \(weapon.name.lowercased()).", "The stolen item was the \(weapon.name.lowercased()).", language: language),
+                     deathReport: theme.kind == .murder ? report(for: weapon) : "El objeto sustraído fue \(weapon.name.lowercased()).",
                      crimePlace: crimePlace,
                      suspects: suspects, places: pickedPlaces.map(\.name), weapons: pickedWeapons.map(\.name),
                      clues: rng.shuffled(clues), assignments: assignments)
     }
 
-    private static func report(for weapon: Weapon, language: PuzzleLanguage) -> String {
+    private static func report(for weapon: Weapon) -> String {
         switch weapon.kind {
-        case .firearm: text("La víctima murió por una herida de bala.", "The victim died from a gunshot wound.", language: language)
-        case .blade: text("La víctima murió por una herida de arma blanca.", "The victim died from a stab wound.", language: language)
-        case .poison: text("El examen preliminar confirmó un envenenamiento.", "The preliminary examination confirmed poisoning.", language: language)
-        case .ligature: text("La víctima murió por ahorcamiento.", "The victim died by hanging.", language: language)
-        case .blunt: text("La víctima murió a causa de un fuerte golpe.", "The victim died from a heavy blow.", language: language)
+        case .firearm: "La víctima murió por una herida de bala."
+        case .blade: "La víctima murió por una herida de arma blanca."
+        case .poison: "El examen preliminar confirmó un envenenamiento."
+        case .ligature: "La víctima murió por ahorcamiento."
+        case .blunt: "La víctima murió a causa de un fuerte golpe."
         }
-    }
-
-    private static func text(_ es: String, _ en: String, language: PuzzleLanguage) -> String {
-        language == .english ? en : es
     }
 
     private static let commonSuspects = ["Adriana","Bruno","Carmen","Diego","Elena","Félix","Irene","Mateo"]
@@ -133,17 +128,6 @@ struct MurdlePuzzle: Identifiable, Sendable, Hashable {
         .init(id:"comisaria",label:"ROBO EN LA COMISARÍA",kind:.theft,titles:["La prueba desaparecida","El precinto roto","El expediente 47"],victims:["Una prueba crucial ha desaparecido del depósito.","Un armario de evidencias apareció abierto."],suspects:["Laura","Andrés","Mónica","Pablo","Sara","Víctor"],places:[p("Evidencias","el depósito de evidencias"),p("Interrogatorios","la sala de interrogatorios"),p("Archivo","el archivo central"),p("Laboratorio","el laboratorio forense"),p("Garaje","el garaje policial"),p("Despacho","el despacho del inspector")],weapons:[w("Teléfono intervenido",.blunt),w("Sobre de documentos",.blunt),w("Memoria USB",.blunt),w("Arma precintada",.blunt),w("Muestra forense",.blunt),w("Cuaderno de pruebas",.blunt)],intro:"{victim} El sistema registró actividad dentro del edificio." )
     ]
 
-    // Same ordered entries as Spanish: localization never changes the generated solution.
-    static let englishThemes: [Theme] = [
-        .init(id:"mansion",label:"AT THE MANSION",kind:.murder,titles:["The Closed Curtains","The Midnight Clock","The Scarlet Inheritance"],victims:["The mansion owner has been found dead.","The family lawyer has been found dead."],suspects:commonSuspects,places:[p("Library","the library"),p("Lounge","the lounge"),p("Greenhouse","the greenhouse"),p("Cellar","the cellar"),p("Dining Room","the dining room"),p("Bedroom","the bedroom")],weapons:[w("Candlestick",.blunt),w("Rope",.ligature),w("Letter Opener",.blade),w("Pistol",.firearm),w("Poison",.poison),w("Knife",.blade)],intro:"{victim} The murder took place during a private reception."),
-        .init(id:"orient",label:"ON THE ORIENT EXPRESS",kind:.murder,titles:["The Midnight Express","The Torn Ticket","The Snowy Border"],victims:["The train manager has been found dead.","The night conductor has been found dead."],suspects:commonSuspects,places:[p("Dining Car","the dining car"),p("Private Cabin","the private cabin"),p("Luggage Car","the luggage car"),p("Sleeping Car","the sleeping car"),p("Platform","the rear platform"),p("Driver's Cab","the driver's cab")],weapons:[w("Knife",.blade),w("Pistol",.firearm),w("Poison",.poison),w("Belt",.ligature),w("Wrench",.blunt),w("Rope",.ligature)],intro:"{victim} The Orient Express was crossing Europe."),
-        .init(id:"nilo",label:"ON THE NILE CRUISE",kind:.murder,titles:["The Shadow of Luxor","The Cabin Secret","The Night in Aswan"],victims:["The expedition archaeologist has been found dead.","The ship's captain has been found dead."],suspects:commonSuspects,places:[p("Bow","the bow deck"),p("Royal Cabin","the royal cabin"),p("Lounge","the panoramic lounge"),p("Chart Room","the chart room"),p("Dining Room","the dining room"),p("Cellar","the cargo hold")],weapons:[w("Ceremonial Knife",.blade),w("Pistol",.firearm),w("Poison",.poison),w("Nautical Rope",.ligature),w("Statuette",.blunt),w("Walking Stick",.blunt)],intro:"{victim} The ship was sailing along the Nile."),
-        .init(id:"luna",label:"AT THE MOON BASE",kind:.murder,titles:["Night at Mare Tranquillitatis","The Sealed Module","The Crater Shadow"],victims:["The base commander has been found dead.","The mission geologist has been found dead."],suspects:["Vega","Elías","Nadia","Orión","Mara","León"],places:[p("Command Module","the command module"),p("Laboratory","the lunar laboratory"),p("Greenhouse","the hydroponic greenhouse"),p("Airlock","the airlock"),p("Observatory","the observatory"),p("Rover Garage","the rover garage")],weapons:[w("Emergency Knife",.blade),w("Pistol",.firearm),w("Poison",.poison),w("Cable",.ligature),w("Airlock Wrench",.blunt),w("Geology Hammer",.blunt)],intro:"{victim} Selene Base was cut off from Earth."),
-        .init(id:"teatro",label:"AT THE THEATRE",kind:.murder,titles:["The Last Applause","The Broken Mask","The Crimson Curtain"],victims:["The stage director has been found dead.","The play's producer has been found dead."],suspects:commonSuspects,places:[p("Stage","the stage"),p("Dressing Room","the dressing room"),p("Backstage","the backstage area"),p("Auditorium","the auditorium"),p("Rehearsal Room","the rehearsal room"),p("Box Office","the box office")],weapons:[w("Knife",.blade),w("Curtain Rope",.ligature),w("Pistol",.firearm),w("Poison",.poison),w("Walking Stick",.blunt),w("Spotlight",.blunt)],intro:"{victim} The curtain was due to rise in minutes."),
-        .init(id:"museo-robo",label:"THEFT AT THE MUSEUM",kind:.theft,titles:["The Empty Display Case","The Missing Idol","The Empty Frame"],victims:["An irreplaceable artefact has disappeared.","A gallery alarm went off before dawn."],suspects:["Nora","Samuel","Clara","Diego","Alicia","Tomás"],places:[p("Main Gallery","the main gallery"),p("Storeroom","the storeroom"),p("Workshop","the workshop"),p("Egyptian Room","the Egyptian room"),p("Courtyard","the sculpture courtyard"),p("Archive","the museum archive")],weapons:[w("Golden Idol",.blunt),w("Ancient Necklace",.blunt),w("Flemish Painting",.blunt),w("Royal Seal",.blunt),w("Funerary Mask",.blunt),w("Imperial Coin",.blunt)],intro:"{victim} There were no signs of forced entry."),
-        .init(id:"joyeria",label:"THEFT AT THE JEWELLER'S",kind:.theft,titles:["The Midnight Diamond","The Open Safe","The Duchess's Necklace"],victims:["The exhibition's centrepiece has disappeared.","The safe was opened during the shift change."],suspects:["Valeria","Martín","Sofía","Gabriel","Olivia","Álex"],places:[p("Display Window","the main display window"),p("Safe Room","the safe room"),p("Workshop","the goldsmith's workshop"),p("Office","the private office"),p("Storeroom","the storeroom"),p("Customer Gallery","the customer gallery")],weapons:[w("Blue Diamond",.blunt),w("Emerald Necklace",.blunt),w("Ruby Tiara",.blunt),w("Platinum Watch",.blunt),w("Imperial Brooch",.blunt),w("Sapphire Ring",.blunt)],intro:"{victim} Only six people knew the security codes."),
-        .init(id:"comisaria",label:"THEFT AT THE POLICE STATION",kind:.theft,titles:["The Missing Evidence","The Broken Seal","Case File 47"],victims:["Crucial evidence has disappeared from storage.","An evidence cabinet was found open."],suspects:["Laura","Andrés","Mónica","Pablo","Sara","Víctor"],places:[p("Evidence Room","the evidence store"),p("Interview Room","the interview room"),p("Archive","the central archive"),p("Laboratory","the forensic laboratory"),p("Garage","the police garage"),p("Office","the inspector's office")],weapons:[w("Seized Phone",.blunt),w("Document Envelope",.blunt),w("USB Drive",.blunt),w("Sealed Weapon",.blunt),w("Forensic Sample",.blunt),w("Evidence Notebook",.blunt)],intro:"{victim} The system recorded activity inside the building." )
-    ]
 }
 
 enum MurdleMark: Int, Equatable { case unknown, excluded, confirmed }
@@ -210,15 +194,14 @@ struct MurdokuPuzzle: Identifiable, Sendable, Hashable {
     struct SceneObject: Identifiable, Sendable, Hashable {
         enum Kind: String, CaseIterable, Sendable, Hashable {
             case table, chair, sofa, statue, carpet, lamp
-            var displayName: String { displayName(language: .spanish) }
-            func displayName(language: PuzzleLanguage) -> String {
+            var displayName: String {
                 switch self {
-                case .table: language == .english ? "Table" : "Mesa"
-                case .chair: language == .english ? "Chair" : "Silla"
-                case .sofa: language == .english ? "Sofa" : "Sofá"
-                case .statue: language == .english ? "Statue" : "Estatua"
-                case .carpet: language == .english ? "Carpet" : "Alfombra"
-                case .lamp: language == .english ? "Lamp" : "Lámpara"
+                case .table: "Mesa"
+                case .chair: "Silla"
+                case .sofa: "Sofá"
+                case .statue: "Estatua"
+                case .carpet: "Alfombra"
+                case .lamp: "Lámpara"
                 }
             }
             /// Furniture you can sit or stand on doesn't block a guess; a
@@ -275,22 +258,6 @@ struct MurdokuPuzzle: Identifiable, Sendable, Hashable {
     func room(at cell: GridCell) -> Int { roomMap[cell.row][cell.col] }
 
     func clueText(_ clue: Clue) -> String {
-        if language == .english {
-            switch clue {
-            case .inRoom(let person, let room): return "\(suspects[person]) was in the \(rooms[room])."
-            case .notInRoom(let person, let room): return "\(suspects[person]) was not in the \(rooms[room])."
-            case .aloneInRoom(let person, let room): return "\(suspects[person]) was the only person in the \(rooms[room])."
-            case .northOf(let person, let other): return "\(suspects[person]) was north of \(suspects[other])."
-            case .westOf(let person, let other): return "\(suspects[person]) was to the left of \(suspects[other])."
-            case .besideObject(let person, let object): return "\(suspects[person]) was next to \(objectPhrase(object))."
-            case .northOfObject(let person, let object): return "\(suspects[person]) was north of \(objectPhrase(object))."
-            case .southOfObject(let person, let object): return "\(suspects[person]) was south of \(objectPhrase(object))."
-            case .westOfObject(let person, let object): return "\(suspects[person]) was to the left of \(objectPhrase(object))."
-            case .eastOfObject(let person, let object): return "\(suspects[person]) was to the right of \(objectPhrase(object))."
-            case .onObject(let person, let object): return "\(suspects[person]) was on \(objectPhrase(object))."
-            case .cornerOfRoom(let person, let room): return "\(suspects[person]) was in a corner of the \(rooms[room])."
-            }
-        }
         switch clue {
         case .inRoom(let person, let room):
             return "\(suspects[person]) estaba en la estancia \(rooms[room])."
@@ -327,9 +294,6 @@ struct MurdokuPuzzle: Identifiable, Sendable, Hashable {
     /// form (own article, no preposition) — used standalone in the legend.
     func objectPhrase(_ object: Int) -> String {
         let obj = objects[object]
-        if language == .english {
-            return "the \(obj.kind.displayName(language: language).lowercased()) in the \(rooms[room(at: obj.cell)])"
-        }
         return "\(obj.kind.article) \(obj.kind.displayName.lowercased()) de la estancia \(rooms[room(at: obj.cell)])"
     }
 
@@ -344,10 +308,10 @@ struct MurdokuPuzzle: Identifiable, Sendable, Hashable {
         return preposition == "de" ? "del \(bare)" : "al \(bare)"
     }
 
-    static func generate(seed: UInt64, language: PuzzleLanguage = .spanish) -> MurdokuPuzzle {
+    static func generate(seed: UInt64) -> MurdokuPuzzle {
         let size = 5
         var rng = SeededGenerator(seed: seed ^ 0x4D55_5244_4F4B_55)
-        let murderThemes = (language == .english ? MurdlePuzzle.englishThemes : MurdlePuzzle.themes).filter { $0.kind == .murder }
+        let murderThemes = MurdlePuzzle.themes.filter { $0.kind == .murder }
         let theme = murderThemes[rng.int(murderThemes.count)]
         let suspects = Array(rng.shuffled(theme.suspects).prefix(size))
         let pickedRooms = Array(rng.shuffled(theme.places).prefix(size))
@@ -413,7 +377,7 @@ struct MurdokuPuzzle: Identifiable, Sendable, Hashable {
             }
             guard let cell = rng.shuffled(available).first else { continue }
             objects.append(SceneObject(id: objects.count,
-                                       name: kind.displayName(language: language),
+                                       name: kind.displayName,
                                        kind: kind,
                                        cell: cell))
             occupiedByFurniture.insert(cell)
@@ -525,7 +489,7 @@ struct MurdokuPuzzle: Identifiable, Sendable, Hashable {
 
         let victimReport = theme.victims[rng.int(theme.victims.count)]
         let intro = theme.intro.replacingOccurrences(of: "{victim}", with: victimReport)
-        return MurdokuPuzzle(id: (language == .english ? "en-" : "") + "murdoku-\(seed)", language: language, size: size,
+        return MurdokuPuzzle(id: "murdoku-\(seed)", size: size,
                              themeLabel: theme.label, title: theme.titles[rng.int(theme.titles.count)],
                              intro: intro, suspects: suspects, rooms: rooms,
                              roomMap: roomMap, victim: victim, objects: objects,

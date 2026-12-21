@@ -25,7 +25,6 @@ struct WatchPalabroView: View {
     private static let rows = 6
     private var won: Bool { guesses.last == puzzle.answer }
     private var finished: Bool { won || guesses.count >= Self.rows }
-    private var english: Bool { puzzle.id.hasPrefix("en-") }
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -128,7 +127,7 @@ struct WatchPalabroView: View {
     }
 
     private var keyRows: [[String]] {
-        let letters = (english ? "ABCDEFGHIJKLMNOPQRSTUVWXYZ" : "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ").map(String.init)
+        let letters = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ".map(String.init)
         var rows = stride(from: 0, to: letters.count, by: 7).map { Array(letters[$0..<min($0 + 7, letters.count)]) }
         rows[rows.count - 1].append("⌫")
         return rows
@@ -225,7 +224,7 @@ struct WatchPalabroView: View {
             notice = WNotice(text: AppLanguage.text("Tienen que ser 5 letras", "It must be 5 letters"), kind: .error)
             WHaptics.error(); return
         }
-        guard (english ? EnglishPuzzleLexicon.wordSet : PuzzleLexicon.wordSet).contains(word) else {
+        guard PuzzleLexicon.wordSet.contains(word) else {
             notice = WNotice(text: AppLanguage.text("«\(word)» no vale", "“\(word)” isn't a word"), kind: .error)
             WHaptics.error(); return
         }

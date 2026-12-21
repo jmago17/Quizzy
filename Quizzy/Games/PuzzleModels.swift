@@ -510,46 +510,8 @@ struct AnygramPuzzle: Identifiable, Sendable, Hashable {
     /// (100 semillas, Mac, -O); "Jugar otro" sin precalculado se quedaba esperando eso.
     static let searchStepLimit = 20_000
 
-    static func generate(seed: UInt64, language: PuzzleLanguage = .spanish,
+    static func generate(seed: UInt64,
                          stepLimit: Int = searchStepLimit) -> AnygramPuzzle? {
-        if language == .english {
-            let variants: [(String, Int, Int, [Entry])] = [
-            ( "PLANET", 9, 10, [
-                .init(word: "PLANET", row: 4, col: 4, direction: .horizontal),
-                .init(word: "PLANE", row: 4, col: 4, direction: .vertical),
-                .init(word: "PLANT", row: 2, col: 6, direction: .vertical),
-                .init(word: "PLATE", row: 0, col: 8, direction: .vertical),
-                .init(word: "PANEL", row: 5, col: 0, direction: .horizontal),
-                .init(word: "PETAL", row: 8, col: 3, direction: .horizontal),
-                .init(word: "LEAPT", row: 0, col: 5, direction: .horizontal),
-                .init(word: "LEANT", row: 3, col: 1, direction: .vertical)
-            ]),
-            ( "GARDEN", 9, 11, [
-                .init(word: "GARDEN", row: 3, col: 4, direction: .horizontal),
-                .init(word: "DANGER", row: 0, col: 4, direction: .vertical),
-                .init(word: "RANGED", row: 3, col: 6, direction: .vertical),
-                .init(word: "ANGER", row: 0, col: 8, direction: .vertical),
-                .init(word: "RANGE", row: 4, col: 0, direction: .horizontal),
-                .init(word: "GRADE", row: 0, col: 1, direction: .horizontal),
-                .init(word: "GRAND", row: 6, col: 6, direction: .horizontal),
-                .init(word: "DEAR", row: 8, col: 6, direction: .horizontal)
-            ]),
-            ( "LISTEN", 8, 11, [
-                .init(word: "LISTEN", row: 4, col: 5, direction: .horizontal),
-                .init(word: "SILENT", row: 2, col: 5, direction: .vertical),
-                .init(word: "ENLIST", row: 0, col: 7, direction: .vertical),
-                .init(word: "TINSEL", row: 0, col: 9, direction: .vertical),
-                .init(word: "INLETS", row: 2, col: 0, direction: .horizontal),
-                .init(word: "LENT", row: 6, col: 3, direction: .horizontal),
-                .init(word: "LENS", row: 2, col: 7, direction: .horizontal),
-                .init(word: "LINE", row: 0, col: 4, direction: .horizontal)
-            ])
-            ]
-            let (base, rows, cols, entries) = variants[Int(seed % UInt64(variants.count))]
-            var rng = SeededGenerator(seed: seed)
-            return .init(id: "en-any-\(seed)", letters: rng.shuffled(Array(base)),
-                         answers: entries.map(\.word), boardRows: rows, boardCols: cols, entries: entries)
-        }
         struct Board {
             var letters: [GridCell: Character]
             var directions: [GridCell: Set<Entry.Direction>]

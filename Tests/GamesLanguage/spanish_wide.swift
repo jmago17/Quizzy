@@ -16,27 +16,27 @@ func spanishWideChecks() {
     let seeds = (UInt64(1)...40).map { $0 &* 7919 }
     var crosswordFails = 0, miniFails = 0
     for seed in seeds {
-        let w = ProceduralPuzzleGenerator.wordSearch(seed: seed, language: .spanish)!
+        let w = ProceduralPuzzleGenerator.wordSearch(seed: seed)!
         for word in w.words {
             check(answerSet.contains(word.word), "Sopa: \(word.word) no está en answer_words")
             check(word.cells.map { w.grid[$0[0]][$0[1]] }.joined() == word.word)
         }
         check(w.grid.joined().allSatisfy { onlySpanishLetters($0) })
 
-        let q = ProceduralPuzzleGenerator.quartiles(seed: seed, language: .spanish)!
+        let q = ProceduralPuzzleGenerator.quartiles(seed: seed)!
         for t in q.targets { check(answerSet.contains(t), "Quartiles: \(t) no está en answer_words") }
 
-        if let c = ProceduralPuzzleGenerator.crossword(seed: seed, language: .spanish) {
+        if let c = ProceduralPuzzleGenerator.crossword(seed: seed) {
             for e in c.entries { check(onlySpanishLetters(e.word) && !e.clue.isEmpty) }
         } else { crosswordFails += 1 }
-        if let m = MiniCrosswordGenerator.generate(seed: seed, language: .spanish) {
+        if let m = MiniCrosswordGenerator.generate(seed: seed) {
             for e in m.entries { check(onlySpanishLetters(e.word) && !e.clue.isEmpty) }
         } else { miniFails += 1 }
 
     }
     check(crosswordFails == 0, "Autodefinido: \(crosswordFails)/40 semillas sin tablero")
     check(miniFails == 0, "Mini: \(miniFails)/40 semillas sin tablero")
-    for day in 0..<400 { _ = MiniCrosswordGenerator.daily(dayIndex: day, language: .spanish)! }
+    for day in 0..<400 { _ = MiniCrosswordGenerator.daily(dayIndex: day)! }
     for answer in PuzzleLexicon.wordleAnswers {
         check(answer.count == 5 && onlySpanishLetters(answer) && PuzzleLexicon.wordSet.contains(answer),
                      "Wordle: \(answer) no se puede escribir/aceptar")
@@ -44,7 +44,7 @@ func spanishWideChecks() {
     // Anygram: el léxico (bases jugables) es lo caro; cada puzzle debe salir rápido y válido.
     let start = Date()
     for seed in seeds.prefix(12) {
-        let a = AnygramPuzzle.generate(seed: seed, language: .spanish)!
+        let a = AnygramPuzzle.generate(seed: seed)!
         check(a.entries.count >= 8 && a.answers.allSatisfy(onlySpanishLetters))
         for word in a.answers {
             var pool = a.letters
@@ -65,13 +65,13 @@ func fingerprintChecks() {
         return String(v, radix: 16)
     }
     for seed in (UInt64(1)...6).map({ $0 &* 104729 }) {
-        let w = ProceduralPuzzleGenerator.wordSearch(seed: seed, language: .spanish)!
-        let q = ProceduralPuzzleGenerator.quartiles(seed: seed, language: .spanish)!
-        let c = ProceduralPuzzleGenerator.crossword(seed: seed, language: .spanish)
-        let m = MiniCrosswordGenerator.generate(seed: seed, language: .spanish)
-        let md = MiniCrosswordGenerator.daily(dayIndex: Int(seed % 1000), language: .spanish)
-        let a = AnygramPuzzle.generate(seed: seed, language: .spanish)
-        let d = WordlePuzzle.daily(dayIndex: Int(seed % 1000), language: .spanish)
+        let w = ProceduralPuzzleGenerator.wordSearch(seed: seed)!
+        let q = ProceduralPuzzleGenerator.quartiles(seed: seed)!
+        let c = ProceduralPuzzleGenerator.crossword(seed: seed)
+        let m = MiniCrosswordGenerator.generate(seed: seed)
+        let md = MiniCrosswordGenerator.daily(dayIndex: Int(seed % 1000))
+        let a = AnygramPuzzle.generate(seed: seed)
+        let d = WordlePuzzle.daily(dayIndex: Int(seed % 1000))
         let cw = c.map { $0.entries.map { "\($0.word)\($0.row),\($0.col)\($0.dir)" }.joined() } ?? "nil"
         let mw = m.map { $0.entries.map { "\($0.word)\($0.row),\($0.col)\($0.dir)" }.joined() } ?? "nil"
         let mdw = md.map { $0.entries.map { "\($0.word)\($0.row),\($0.col)\($0.dir)" }.joined() } ?? "nil"

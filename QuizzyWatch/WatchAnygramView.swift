@@ -36,7 +36,6 @@ struct WatchAnygramView: View {
     @State private var showBoard = false
     @State private var loaded = false
 
-    private var english: Bool { puzzle.id.hasPrefix("en-") }
     private var candidate: String { String(selected.map { puzzle.letters[$0] }) }
     private var color: Color { WTheme.color(.anygram) }
 
@@ -210,7 +209,7 @@ struct WatchAnygramView: View {
             if found.count == puzzle.answers.count { finish() } else { absorbCompletedWords() }
             return
         }
-        guard (english ? EnglishPuzzleLexicon.wordSet : PuzzleLexicon.wordSet).contains(word) else {
+        guard PuzzleLexicon.wordSet.contains(word) else {
             notice = WNotice(text: AppLanguage.text("No vale", "Not a word"), kind: .error); WHaptics.error(); return
         }
         guard !extras.contains(word) else {

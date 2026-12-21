@@ -15,7 +15,7 @@ settings:
     IPHONEOS_DEPLOYMENT_TARGET: "26.1"
     DEVELOPMENT_TEAM: ES2766ARHJ
     CODE_SIGN_STYLE: Automatic
-    MARKETING_VERSION: "1.3.2"
+    MARKETING_VERSION: "1.3.3"
     CURRENT_PROJECT_VERSION: "22"
 targets:
   Quizzy:
@@ -88,7 +88,6 @@ targets:
       - path: Quizzy/Games/PuzzleSnapshotStore.swift
       - path: Quizzy/Games/AnygramPrefetch.swift
       - path: Quizzy/Games/AnygramDefaultData.swift
-      - path: Quizzy/Games/EnglishPuzzleLexicon.swift
       - path: Quizzy/Games/DecoderCore.swift
       - path: Quizzy/Games/WordleModel.swift
       - path: Quizzy/Games/MazeModel.swift
