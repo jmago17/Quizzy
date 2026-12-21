@@ -1502,3 +1502,4 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   - Verificado: build iOS con el reloj; `GamesLanguage` (`all`, `fingerprint`, `spanish-wide`, `spanish-anygram`), `FreeTier`,
     `Trocitos`, `Sudoku`, `Arrows`, `Decoder`, `ReviewPrompt`, `Fleet`. **Sin verificar:** nada en pantalla (no hay cambio visual
     esperado con los juegos en español); una partida guardada antigua con id `en-` (no se abre desde la app desde el 2026-12-20).
+  - «Internal TestFlight Build» lanzado con `main` en `0855e47` → build **181** (1.3.3; solo interno, el público no).
