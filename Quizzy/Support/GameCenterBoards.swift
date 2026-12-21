@@ -9,11 +9,11 @@
 //  - Diarias (se reinician cada día a las 23:00 UTC desde el 2026-12-21: medianoche en Madrid en invierno, la 1:00
 //    en verano; antes 06:00 UTC. Los juegos cambian a la medianoche LOCAL, así que en América una partida de la
 //    tarde-noche cae ya en la tabla del día siguiente; decidido por Josu, priorizando España):
-//    tiempo del diario del iPhone/iPad, de menor a mayor. Por idioma cuando la partida cambia con él
-//    (la palabra de Palabro no es la misma en español que en inglés); Laberinto es igual en los dos.
+//    tiempo del diario del iPhone/iPad, de menor a mayor. Las que eran por idioma solo quedan en `.es`
+//    (las `.en` se archivaron el 2026-12-21).
 //    Flechazo: niveles superados en la partida del día, de mayor a menor. Flotilla (2026-12-20): disparos
-//    para hundir la flota del día, de menor a mayor (solo si se gana). Hashtag salió del catálogo ese día:
-//    su tabla queda en `timedDaily` porque existe en App Store Connect, pero ya no recibe puntos.
+//    para hundir la flota del día, de menor a mayor (solo si se gana). Hashtag salió del catálogo ese día
+//    (su tabla, archivada el 2026-12-21, como la del Autodefinido).
 //    Sudoku, Elemental y Sabueso (2026-12-20): tiempo, sin idioma (los juegos
 //    ya son siempre en español). En los dos misterios un fallo al resolver suma 1 minuto, para que probar
 //    combinaciones a ciegas no gane la tabla. Fuera: el reloj (sus tableros son otros).
@@ -27,7 +27,9 @@ enum GameCenterBoards {
     static let prefix = "kuizzy."
 
     /// Diarios con clasificación por tiempo.
-    static let timedDaily: [PuzzleKind] = [.quartiles, .wordsearch, .crossword, .minicross, .maze, .wordle, .anygram, .hashtag, .decoder]
+    /// 2026-12-21: fuera `.crossword` (Autodefinido) y `.hashtag`; sus tablas y las 7 `.en` están ARCHIVADAS en ASC
+    /// (los juegos son siempre en español desde el 2026-12-20). Solo existen las `.es`.
+    static let timedDaily: [PuzzleKind] = [.quartiles, .wordsearch, .minicross, .maze, .wordle, .anygram, .decoder]
 
     /// Arcades del reloj (ids de `WatchArcade`/`ArcadeInfo`) y el Escuadrón del iPhone.
     static let watchArcades = ["jump", "aliens", "planes", "bubbles", "leaks", "ink", "safe", "drift", "turret"]
@@ -42,10 +44,10 @@ enum GameCenterBoards {
         case .fleet: return prefix + "daily.fleet"
         case .sudoku, .murdle, .murdoku: return prefix + "daily.\(kind.rawValue)"   // 2026-12-20, sin idioma
         case .maze: return prefix + "daily.maze"
-        case .quartiles where language == .english: return nil       // Trocitos no existe en inglés
         default:
-            guard timedDaily.contains(kind) else { return nil }
-            return prefix + "daily.\(kind.rawValue).\(language == .english ? "en" : "es")"
+            // Las tablas `.en` están archivadas: un diario en inglés (datos viejos) no envía nada.
+            guard language == .spanish, timedDaily.contains(kind) else { return nil }
+            return prefix + "daily.\(kind.rawValue).es"
         }
     }
 
@@ -54,10 +56,8 @@ enum GameCenterBoards {
     /// Todas, para comprobar que coinciden con App Store Connect.
     static var all: [String] {
         var ids: [String] = []
-        for language in [PuzzleLanguage.spanish, .english] {
-            for kind in timedDaily + [.arrows, .fleet, .sudoku, .murdle, .murdoku] {
-                if let id = daily(kind, language: language), !ids.contains(id) { ids.append(id) }
-            }
+        for kind in timedDaily + [.arrows, .fleet, .sudoku, .murdle, .murdoku] {
+            if let id = daily(kind, language: .spanish), !ids.contains(id) { ids.append(id) }
         }
         return ids + (watchArcades + [phoneSquadron, phoneLeaks, phoneAliens]).map(arcade)
     }
