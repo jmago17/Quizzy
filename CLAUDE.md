@@ -1424,11 +1424,18 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     fuera («se repiten el mismo día») no se sostenía: solo cuenta el diario de hoy y la primera vez.
   - Verificado: build, `GamesLanguage` (`all`, `fingerprint`, `spanish-wide`; ids nuevos), `Sudoku` 47/47, `FreeTier`. **Sin
     verificar:** que llegue un `GCSUBMIT` al terminar un Sudoku/misterio (no se puede ganar sin tocar) y nada con cuenta real.
-- 2026-12-20 (10) — **Versión 1.3.1 PREPARADA en ASC, SIN enviar** (se cortó la sesión por límite de uso). Hecho: versión
-  `85704d6a-b6ef-433a-9a8b-5ff2c08be675` (copiada de la 1.3, publicación automática), **build 172** (externo, `469c4fa`) asociado
-  y dado a «Internal»; textos nuevos (`metadata/version/1.3.1/`, subtítulo en-US «Spanish word & logic puzzles») subidos; Game
-  Center activo en la versión; notas de revisión reescritas. Versiones de tabla para el envío: fleet `b9caf9cf-18a5-4050-9695-18de277aa931`,
-  sudoku `7acaaf57-7a4d-4ebd-ad52-d1e6f8dec5b3`, murdle `11cdee5a-46c0-44aa-ab87-8594b2fc2659`, murdoku `0338ed70-7986-409b-a827-6574f01dc68b`.
-  **Falta:** revisar las capturas en bruto (en el scratchpad de la sesión: `ficha/shots`, `ficha/pad`; si se perdieron, repetir
-  `Tools/ficha/capturas-*.sh` con `APP=`), `enmarcar.sh` SIN el reloj (la 9.ª no cambia), sustituir las 1–8 en iPhone/iPad es-ES y
-  en-US, reordenar, y crear el envío con la versión y las 4 tablas.
+- 2026-12-20 (10) — **Versión 1.3.1 ENVIADA a revisión** (2026-12-21 00:14 UTC, envío `58a0da99-9f92-4e3f-bcb3-3e6ba33d6848`,
+  `WAITING_FOR_REVIEW`). Pedido de Josu («lanza a revisión esta versión»). Versión `85704d6a-b6ef-433a-9a8b-5ff2c08be675`
+  (copiada de la 1.3 sin «Novedades», publicación automática) con el **build 172** («External TestFlight Build», `469c4fa`;
+  también dado a «Internal»). Etiqueta **`v1.3.1`**. El envío lleva las 4 tablas nuevas (versiones de tabla: fleet
+  `b9caf9cf…`, sudoku `7acaaf57…`, murdle `11cdee5a…`, murdoku `0338ed70…`). `asc validate`: 0 errores, 0 avisos.
+  - Textos (`metadata/version/1.3.1/`): fuera Hashtag y «grande los domingos»; Flotilla y el 9×9 diario; la ficha en-US dice
+    que los pasatiempos son en español (subtítulo «Spanish word & logic puzzles»; «spanish» sale de las palabras clave por
+    repetir el subtítulo → «riddle»). Notas de revisión reescritas (Flotilla, tablas nuevas, +1 min en los misterios).
+  - Capturas 1–8 rehechas en iPhone 6,9" e iPad 13", es-ES y en-US (la 9.ª, el reloj, se conserva): en la ficha inglesa los
+    juegos salen ya en español; titulares nuevos del crucigrama («Una rejilla grande de 9×9 cada día» / «A big 9×9 grid every
+    day»), «SPANISH PUZZLES» y «Guess the Spanish word». `Tools/ficha/*` actualizados (juegos siempre en español, `APP=` para
+    elegir el .app, Flotilla/Sudoku en las reglas vistas). `enmarcar.sh` exige las del reloj en `raw/`: si no se rehacen, enmarcar
+    a mano con `frames` y llamar a `compose.py` sin `watch` en el orden. Pillow en un venv del scratchpad (no hay en el sistema).
+  - **Sin verificar:** la ficha vista en la tienda; en la captura del crucigrama en-US de iPhone se ve la isla dinámica negra
+    sobre la barra de estado (queda bajo el marco); el iPad cambió de día a mitad (la portada dice domingo 20 y el resto lunes 21).
