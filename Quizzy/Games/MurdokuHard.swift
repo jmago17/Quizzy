@@ -188,7 +188,7 @@ extension MurdokuPuzzle {
         let puzzle = MurdokuPuzzle(id: "murdoku-h-\(seed)", size: size, themeLabel: scene.theme.label,
                                    title: scene.theme.titles[rng.int(scene.theme.titles.count)],
                                    intro: scene.theme.intro.replacingOccurrences(of: "{victim}", with: report),
-                                   suspects: scene.suspects, rooms: scene.rooms, roomMap: scene.roomMap,
+                                   cast: MurdokuCharacter.pick(seed: seed), rooms: scene.rooms, roomMap: scene.roomMap,
                                    victim: scene.victim, objects: scene.objects, clues: rng.shuffled(clues),
                                    solution: scene.solution, items: items, itemSolution: itemCells)
         return (puzzle, flaws)

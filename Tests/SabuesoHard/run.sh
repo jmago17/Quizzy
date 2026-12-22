@@ -20,7 +20,7 @@ Path(sys.argv[1], 'main.swift').write_text('\n'.join([
     block((R/'Games/PuzzleModels.swift').read_text(), 'struct GridCell'),
     block((R/'Games/PuzzleGenerator.swift').read_text(), 'struct SeededGenerator'),
     block(m, 'struct MurdlePuzzle'), block(m, 'struct MurdokuPuzzle'),
-    bare((R/'Games/MurdokuHard.swift').read_text()),
+    bare((R/'Games/MurdokuHard.swift').read_text()), bare((R/'Games/MurdokuCast.swift').read_text()),
     Path('Tests/SabuesoHard/checks.swift').read_text()]))
 P
 xcrun swiftc -O -swift-version 5 "$W/main.swift" -o "$W/t"

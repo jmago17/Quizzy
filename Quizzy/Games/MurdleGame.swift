@@ -245,7 +245,8 @@ struct MurdokuPuzzle: Identifiable, Sendable, Hashable {
     let themeLabel: String
     let title: String
     let intro: String
-    let suspects: [String]
+    /// Posiciones en `MurdokuCharacter.all`, una por sospechoso: de ahí salen nombre, retrato y oficio.
+    let cast: [Int]
     let rooms: [String]
     let roomMap: [[Int]]
     let victim: GridCell
@@ -255,6 +256,8 @@ struct MurdokuPuzzle: Identifiable, Sendable, Hashable {
     /// Difícil: los cinco objetos y la casilla de quien llevaba cada uno. Vacíos en Medio.
     var items: [Item] = []
     var itemSolution: [GridCell] = []
+
+    var suspects: [String] { cast.map { MurdokuCharacter.all[$0].name } }
 
     var victimRoom: Int { room(at: victim) }
     var killerIndex: Int { solution.firstIndex { room(at: $0) == victimRoom }! }
@@ -517,7 +520,7 @@ struct MurdokuPuzzle: Identifiable, Sendable, Hashable {
         let intro = theme.intro.replacingOccurrences(of: "{victim}", with: victimReport)
         return MurdokuPuzzle(id: "murdoku-\(seed)", size: size,
                              themeLabel: theme.label, title: theme.titles[rng.int(theme.titles.count)],
-                             intro: intro, suspects: suspects, rooms: rooms,
+                             intro: intro, cast: MurdokuCharacter.pick(seed: seed), rooms: rooms,
                              roomMap: roomMap, victim: victim, objects: objects,
                              clues: rng.shuffled(chosen), solution: solution)
     }
@@ -690,6 +693,17 @@ struct MurdokuCharacterPortrait: View {
     var body: some View {
         ZStack {
             Circle().fill(MurdokuPalette.paper)
+            if index < 5 { original } else { MurdokuCastPortrait(index: index) }
+        }
+        .frame(width: 44, height: 44)
+        .clipShape(Circle().inset(by: framed ? 0 : -40))
+        .overlay { if framed { Circle().stroke(MurdokuPalette.line, lineWidth: 1) } }
+        .accessibilityHidden(true)
+    }
+
+    /// Los cinco del principio, sin cambios.
+    private var original: some View {
+        ZStack {
             if isRabbit {
                 Capsule().fill(coat).frame(width: 7, height: 20).rotationEffect(.degrees(-10)).offset(x: -7, y: -15)
                 Capsule().fill(coat).frame(width: 7, height: 20).rotationEffect(.degrees(10)).offset(x: 7, y: -15)
@@ -714,10 +728,6 @@ struct MurdokuCharacterPortrait: View {
             Circle().fill(MurdokuPalette.terracotta).frame(width: 4, height: 3).offset(y: 3)
             accessory
         }
-        .frame(width: 44, height: 44)
-        .clipShape(Circle().inset(by: framed ? 0 : -40))
-        .overlay { if framed { Circle().stroke(MurdokuPalette.line, lineWidth: 1) } }
-        .accessibilityHidden(true)
     }
 
     @ViewBuilder private var accessory: some View {
@@ -863,23 +873,11 @@ struct MurdokuGame: View {
                 Button { undo() } label: { Image(systemName: "arrow.uturn.backward") }
                     .disabled(undoStack.isEmpty)
                     .accessibilityLabel(t("Deshacer", "Undo"))
-                Menu {
-                    Section(t("Otro caso", "Another case")) {
-                        ForEach(MurdokuPuzzle.Level.allCases, id: \.self) { level in
-                            Button(level.menuTitle, systemImage: FreeTier.unlocked ? "sparkles" : "lock.fill") {
-                                NotificationCenter.default.post(name: .pzNewMurdoku, object: level.rawValue)
-                            }
-                        }
-                    }
-                    Button(tool == .erase ? t("Dejar de borrar", "Stop erasing") : t("Borrar una casilla", "Erase a cell"),
-                           systemImage: "eraser") {
-                        tool = tool == .erase ? .place : .erase
-                        PZHaptics.tick()
-                    }
-                } label: {
-                    Image(systemName: "ellipsis")
+                MurdokuMoreMenu(english: puzzle.language == .english, erasing: tool == .erase) {
+                    tool = tool == .erase ? .place : .erase
+                    PZHaptics.tick()
                 }
-                .accessibilityLabel(t("Más", "More"))
+                .equatable()
             }
         }
         .pzRules(.murdoku)
@@ -1006,7 +1004,7 @@ struct MurdokuGame: View {
             PZHaptics.tick()
         } label: {
             HStack(spacing: 8) {
-                MurdokuAvatarTile(index: index, color: isSelected ? MurdokuTheme.onAccent.opacity(0.35) : color, size: 40)
+                MurdokuAvatarTile(index: puzzle.cast[index], color: isSelected ? MurdokuTheme.onAccent.opacity(0.35) : color, size: 40)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(puzzle.suspects[index])
                         .font(.headline)
@@ -1288,12 +1286,9 @@ struct MurdokuGame: View {
         return cells
     }
 
-    /// Oficio que sugiere el disfraz del retrato existente (0 zorro detective,
-    /// 1 búho archivista, 2 conejo con cruz roja, 3 tejón agente, 4 gato
-    /// pianista). Solo ambientación; no es una pista.
     private func suspectRole(_ index: Int) -> String {
-        [t("detective", "detective"), t("archivista", "archivist"), t("socorrista", "medic"),
-         t("agente", "constable"), t("pianista", "pianist")][index % 5]
+        let role = puzzle.character(index).role
+        return t(role.es, role.en)
     }
 
     private func clues(for person: Int) -> [MurdokuPuzzle.Clue] {
@@ -1464,7 +1459,7 @@ struct MurdokuGame: View {
                     if !noted.isEmpty {
                         HStack(spacing: isHard ? 1 : 2) {
                             ForEach(noted, id: \.self) { person in
-                                MurdokuAvatarTile(index: person, color: suspectColor(person), size: side * (isHard ? 0.18 : 0.19))
+                                MurdokuAvatarTile(index: puzzle.cast[person], color: suspectColor(person), size: side * (isHard ? 0.18 : 0.19))
                                     .opacity(person == selected && selectedItem == nil ? 1 : 0.6)
                             }
                         }
@@ -1474,7 +1469,7 @@ struct MurdokuGame: View {
                 .padding(.bottom, side * 0.05)
             }
             if let occupant {
-                MurdokuAvatarTile(index: occupant, color: suspectColor(occupant), size: side * 0.76)
+                MurdokuAvatarTile(index: puzzle.cast[occupant], color: suspectColor(occupant), size: side * 0.76)
                     .shadow(color: .black.opacity(0.35), radius: 4, y: 2)
             }
             if let item {
@@ -1899,7 +1894,7 @@ struct MurdokuGame: View {
                 ?? t("\(puzzle.killer) quedó a solas con la víctima en la estancia \(room).",
                      "\(puzzle.killer) was alone with the victim in the \(room)."),
             culprit: puzzle.killer,
-            culpritIndex: killer,
+            culpritIndex: puzzle.cast[killer],
             culpritColor: suspectColor(killer),
             culpritLines: [("mappin.and.ellipse", t("En la estancia \(room)", "In the \(room)")),
                            ("person.fill.questionmark", t("La única persona junto a la víctima", "The only person with the victim"))]

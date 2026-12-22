@@ -180,6 +180,34 @@ struct MurdokuItemTile: View {
     }
 }
 
+/// Menú «…» de la partida. Aparte y `Equatable` a propósito: dentro de `MurdokuGame` el segundero lo
+/// rehacía cada segundo y, con el menú abierto, a veces se perdía el toque (medido, 2026-12-22).
+struct MurdokuMoreMenu: View, Equatable {
+    let english: Bool
+    let erasing: Bool
+    let toggleErase: () -> Void
+
+    nonisolated static func == (a: Self, b: Self) -> Bool { a.english == b.english && a.erasing == b.erasing }
+    private func t(_ es: String, _ en: String) -> String { english ? en : es }
+
+    var body: some View {
+        Menu {
+            Section(t("Otro caso", "Another case")) {
+                ForEach(MurdokuPuzzle.Level.allCases, id: \.self) { level in
+                    Button(level.menuTitle, systemImage: FreeTier.unlocked ? "sparkles" : "lock.fill") {
+                        NotificationCenter.default.post(name: .pzNewMurdoku, object: level.rawValue)
+                    }
+                }
+            }
+            Button(erasing ? t("Dejar de borrar", "Stop erasing") : t("Borrar una casilla", "Erase a cell"),
+                   systemImage: "eraser", action: toggleErase)
+        } label: {
+            Image(systemName: "ellipsis")
+        }
+        .accessibilityLabel(t("Más", "More"))
+    }
+}
+
 /// Insignia en cápsula (dificultad, «FUE»).
 struct MurdokuBadge: View {
     let text: String
