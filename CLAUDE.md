@@ -1601,3 +1601,14 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   el ojo: Medio y Difícil comparten pantalla y medidas. El mapa entero vuelve tocando la pista otra vez en la lista, o solo al mover
   una ficha que no nombra, borrar o deshacer. Verificado: partidas con toques en los dos niveles, `GamesLanguage`, `FreeTier`, capturas en
   iPhone y exterior del Duo (simulador). **Sin verificar:** iPhone y Duo reales, VoiceOver.
+- 2026-12-22 (10) — **Joystick opcional en los tres arcades del iPhone; Marcianitos con el fondo hasta los bordes.** Pedidos por Josu.
+  - `ArcadeStick.swift`: joystick en pantalla que fija velocidad. FLOTANTE: la base va donde se apoya el pulgar y lo sigue si se sale; en
+    reposo, abajo al centro (vertical) o en la esquina izquierda (ventana más ancha que alta). Se elige con «Dedo | Joystick» en el
+    inicio y en la pausa; una sola preferencia (`arcade.stick`), apagada por defecto. Con él, en vertical el juego deja libre una franja
+    abajo (`reserve`). Escuadrón gana un botón de tonel. Velocidades en el `follow` de cada juego. **No hecho:** mandos físicos.
+  - Marcianitos: `AlienWorld.drawBackground` separado; el iPhone lo pinta a tamaño de ventana y sin recorte. `sideMargin`: los marcianos
+    entran y los disparos salen por el borde de la ventana, no por el del campo. El campo (máx. 340 lógicos) y la dificultad no cambian.
+  - Verificado (simulador, con toques: `../arcade_ui.sh testAliens testPlanes testLeaks testApaisado`): elegir, moverse a los dos lados, tonel,
+    pausa y volver al dedo en iPhone vertical; tumbado e iPad girado. Tests `Aliens`, `Leaks`, `Squadron` (falló 1 de 2, la intermitente de
+    «montaña»). **Sin verificar:** Duo real (la interior simulada sale en negro hoy), si las velocidades se sienten bien, y pulsar el tonel
+    CON el pulgar en el joystick (dos dedos).

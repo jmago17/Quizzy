@@ -144,6 +144,10 @@ final class AlienWorld: ArcadeWorld {
     var bottomInset: CGFloat = 24
     /// `false`: vidas y mejoras las pinta la pantalla (iPhone).
     var drawsHUD = true
+    /// `false`: el fondo lo pinta la pantalla, a su tamaño (iPhone: el campo puede ser más estrecho que la ventana).
+    var drawsBackground = true
+    /// Lo que se ve a cada lado fuera del campo: las entradas y los disparos salen del borde de la ventana.
+    var sideMargin: CGFloat = 0
 
     private var cols: Int { big ? 10 : Self.cols }
     private var rows: Int { big ? 5 : Self.rows }
@@ -221,7 +225,7 @@ final class AlienWorld: ArcadeWorld {
                 let left = e.row % 2 == 0
                 enemies[i].mode = .enter
                 enemies[i].t = -(CGFloat(e.row) * 0.55 + CGFloat(left ? e.col : cols - 1 - e.col) * 0.1)
-                enemies[i].from = CGPoint(x: left ? -20 : size.width + 20, y: size.height * 0.62)
+                enemies[i].from = CGPoint(x: left ? -20 - sideMargin : size.width + 20 + sideMargin, y: size.height * 0.62)
                 enemies[i].bend = CGPoint(x: size.width * (left ? 0.78 : 0.22), y: size.height * 0.2)
                 enemies[i].pos = enemies[i].from
             }
@@ -270,7 +274,7 @@ final class AlienWorld: ArcadeWorld {
             if boosts.on(.wing) { shot(-Self.wingGap, -2); shot(Self.wingGap, -2) }
         }
         for i in shots.indices { shots[i].p.y -= 280 * speedScale * dt; shots[i].p.x += shots[i].vx * dt }
-        shots.removeAll { $0.p.y < -6 || $0.p.x < -6 || $0.p.x > size.width + 6 }
+        shots.removeAll { $0.p.y < -6 || $0.p.x < -6 - sideMargin || $0.p.x > size.width + 6 + sideMargin }
 
         // Mejoras que caen: se recogen con la nave.
         for i in pickups.indices { pickups[i].p.y += 44 * speedScale * dt }
@@ -373,7 +377,7 @@ final class AlienWorld: ArcadeWorld {
             bombs[i].p.y += (bombs[i].vy ?? (86 + CGFloat(wave) * 8) * speedScale) * dt
             bombs[i].p.x += bombs[i].vx * dt
         }
-        bombs.removeAll { $0.p.y > size.height + 6 || $0.p.x < -10 || $0.p.x > size.width + 10 }
+        bombs.removeAll { $0.p.y > size.height + 6 || $0.p.x < -10 - sideMargin || $0.p.x > size.width + 10 + sideMargin }
 
         // Disparos contra la nodriza y contra marcianos.
         for i in shots.indices.reversed() {
@@ -440,8 +444,9 @@ final class AlienWorld: ArcadeWorld {
         bombs.append(Bomb(p: CGPoint(x: p.x, y: p.y + 6), vx: dx / d * speed, vy: dy / d * speed))
     }
 
-    func draw(_ ctx: inout GraphicsContext, size: CGSize) {
-        // Fondo: nebulosa y planeta (cambian de color con la oleada) y dos capas de estrellas que caen.
+    /// Nebulosa, planeta y estrellas.
+    func drawBackground(_ ctx: inout GraphicsContext, size: CGSize) {
+        // Nebulosa y planeta (cambian de color con la oleada) y dos capas de estrellas que caen.
         let tint = Color(hex: WatchAliens.palette[(wave - 1) % WatchAliens.palette.count])
         ctx.fill(Path(CGRect(x: 0, y: -40, width: size.width, height: size.height + 80)),
                  with: .radialGradient(Gradient(colors: [tint.opacity(0.18), tint.opacity(0)]), center: CGPoint(x: size.width * 0.3, y: size.height * 0.55),
@@ -450,7 +455,7 @@ final class AlienWorld: ArcadeWorld {
         ctx.fill(Path(ellipseIn: planet), with: .linearGradient(Gradient(colors: [tint.opacity(0.5), tint.opacity(0.12)]),
                                                                startPoint: CGPoint(x: planet.minX, y: planet.minY), endPoint: CGPoint(x: planet.maxX, y: planet.maxY)))
         ctx.stroke(Path(ellipseIn: planet.insetBy(dx: -9, dy: 11)), with: .color(tint.opacity(0.3)), lineWidth: 1.5)
-        let stars = big ? 60 : 26
+        let stars = big ? Int(60 * max(1, size.width / 300)) : 26
         for i in 0..<stars {
             let near = i % 3 == 0
             let x = CGFloat((i * 73 + 11) % 100) / 100 * size.width + CGFloat(i / 26) * 7
@@ -459,6 +464,10 @@ final class AlienWorld: ArcadeWorld {
             let r: CGFloat = near ? 1.7 : 1.1
             ctx.fill(Path(ellipseIn: CGRect(x: x.truncatingRemainder(dividingBy: size.width), y: y, width: r, height: r)), with: .color(.white.opacity(a + (near ? 0.2 : 0))))
         }
+    }
+
+    func draw(_ ctx: inout GraphicsContext, size: CGSize) {
+        if drawsBackground { drawBackground(&ctx, size: size) }
         if let m = mother { drawMother(m, in: &ctx) }
         for e in enemies {
             WatchAliens.drawAlien(in: &ctx, at: e.pos, size: 15, kind: e.row, phase: time * 2 + CGFloat(e.col) * 0.5,

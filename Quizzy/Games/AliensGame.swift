@@ -6,7 +6,7 @@
 //  formaciones de 10×5, entrada en vuelo, tiradores, picados en escuadrilla y nodriza cada 5 oleadas.
 //  Aquí solo va lo propio del iPhone:
 //   · Campo lógico de 260 pt de ancho escalado a la pantalla (≈1,5×); en apaisado/iPad se limita a 340 y
-//     queda centrado.
+//     queda centrado, con el espacio de fondo hasta los bordes.
 //   · Control: el dedo marca la posición horizontal (en cualquier parte de la pantalla) y la nave va hacia
 //     ella deprisa sin teletransportarse. La nave va alta, con una franja libre debajo para el dedo.
 //   · Disparo automático. Marcador, vidas y mejoras pintados aquí.
@@ -48,6 +48,7 @@ private final class AliensControl {
     var x: CGFloat = 0.5
     var finger: CGFloat?
     var last: Date?
+    let stick = ArcadeStick()
 }
 
 struct AliensGame: View {
@@ -61,6 +62,7 @@ struct AliensGame: View {
     @State private var record = false
     @State private var redraw = 0
     @AppStorage(PhoneAliens.bestKey, store: PuzzleProgress.shared.defaults) private var best = 0
+    @AppStorage(ArcadeStick.key) private var usesStick = false
     @Environment(\.scenePhase) private var scene
     @Environment(\.dismiss) private var dismiss
 
@@ -93,6 +95,7 @@ struct AliensGame: View {
             .ignoresSafeArea()
             .onAppear { apply(layout, restart: true) }
             .onChange(of: layout) { _, new in apply(new, restart: phase == .ready || phase == .over) }
+            .onChange(of: usesStick) { control.stick.release(); apply(field, restart: phase == .ready) }
         }
         .background(Color(hex: 0x0B0E18).ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
@@ -122,7 +125,9 @@ struct AliensGame: View {
         world.drawsHUD = false
         world.speedScale = 1.6
         world.topInset = (layout.safe.top + 50) / layout.scale
-        world.bottomInset = (layout.safe.bottom + 110) / layout.scale
+        world.bottomInset = (layout.safe.bottom + max(110, usesStick ? ArcadeStick.reserve(in: layout.full) + 14 : 0)) / layout.scale
+        world.drawsBackground = false
+        world.sideMargin = layout.originX / layout.scale
         if restart {
             world.reset(size: layout.logical)
             if phase == .over { phase = .ready }
@@ -139,8 +144,11 @@ struct AliensGame: View {
 
     private func draw(_ ctx: inout GraphicsContext, size: CGSize) {
         guard field.logical.width > 0 else { return }
+        // El espacio llena la ventana aunque el campo sea más estrecho (Duo abierto, iPad).
+        var sky = ctx
+        sky.scaleBy(x: field.scale, y: field.scale)
+        world.drawBackground(&sky, size: CGSize(width: size.width / field.scale, height: size.height / field.scale))
         var g = ctx
-        g.clip(to: Path(CGRect(x: field.originX, y: 0, width: field.logical.width * field.scale, height: size.height)))
         g.translateBy(x: field.originX, y: 0)
         g.scaleBy(x: field.scale, y: field.scale)
         world.draw(&g, size: field.logical)
@@ -160,6 +168,7 @@ struct AliensGame: View {
             heart.addCurve(to: CGPoint(x: x, y: y + 4 * s), control1: CGPoint(x: x + 3 * s, y: y - 6 * s), control2: CGPoint(x: x + 7 * s, y: y))
             ctx.fill(heart, with: .color(Color(hex: 0xF0766B)))
         }
+        if usesStick { control.stick.draw(in: &ctx, size: size, safe: field.safe) }
     }
 
     // MARK: Botones y paneles
@@ -198,7 +207,8 @@ struct AliensGame: View {
         case .ready:
             VStack(spacing: PZSpace.sm) {
                 Text(PhoneAliens.title).font(.system(size: 34, weight: .black, design: .rounded)).foregroundStyle(PhoneAliens.color)
-                Label(AppLanguage.text("Desliza para mover la nave", "Slide to move the ship"), systemImage: "hand.draw.fill")
+                Label(usesStick ? AppLanguage.text("Joystick para mover la nave", "Joystick to move the ship")
+                                : AppLanguage.text("Desliza para mover la nave", "Slide to move the ship"), systemImage: usesStick ? "gamecontroller.fill" : "hand.draw.fill")
                 Label(AppLanguage.text("Dispara sola", "It fires by itself"), systemImage: "scope")
                 Label(AppLanguage.text("Nodriza cada 5 oleadas", "Mothership every 5 waves"), systemImage: "exclamationmark.triangle.fill")
                 Text(AppLanguage.text("Toca para empezar", "Tap to start"))
@@ -213,11 +223,14 @@ struct AliensGame: View {
             .background(PZColor.surface.opacity(0.92), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             .padding(PZSpace.xl)
             .allowsHitTesting(false)
+            // Fuera de la tarjeta: ella deja pasar el toque de empezar.
+            .overlay(alignment: .bottom) { ArcadeControlPicker(color: PhoneAliens.color).offset(y: 36) }
         case .paused:
             card {
                 Text(AppLanguage.text("Pausa", "Paused")).font(.system(size: 28, weight: .heavy, design: .rounded)).foregroundStyle(PZColor.ink)
-                Button(AppLanguage.text("Seguir", "Resume")) { control.last = nil; phase = .playing }
+                Button(AppLanguage.text("Seguir", "Resume")) { control.last = nil; control.stick.release(); phase = .playing }
                     .buttonStyle(.borderedProminent).tint(PhoneAliens.color).foregroundStyle(.black)
+                ArcadeControlPicker(color: PhoneAliens.color)
                 Button(AppLanguage.text("Salir", "Exit")) { dismiss() }.tint(PZColor.inkSecondary)
             }
         case .over:
@@ -247,16 +260,21 @@ struct AliensGame: View {
         DragGesture(minimumDistance: 0)
             .onChanged { v in
                 guard phase == .playing else { return }
-                control.finger = v.location.x
+                if usesStick { control.stick.move(from: v.startLocation, to: v.location) } else { control.finger = v.location.x }
             }
             .onEnded { _ in
                 control.finger = nil
+                control.stick.release()
                 if phase == .ready { begin() }
             }
     }
 
     /// Lleva la nave hacia la vertical del dedo, deprisa pero sin teletransportarla.
     private func follow(dt: CGFloat) {
+        if usesStick {
+            control.x = min(1, max(0, control.x + control.stick.vector.dx * 330 * dt / max(1, field.logical.width - 32)))
+            return
+        }
         guard let finger = control.finger, field.logical.width > 0 else { return }
         let span = max(1, field.logical.width - 32)
         let want = min(1, max(0, ((finger - field.originX) / field.scale - 16) / span))
@@ -268,7 +286,7 @@ struct AliensGame: View {
 
     private func begin() {
         score = 0; record = false
-        control.x = 0.5; control.last = nil; control.finger = nil
+        control.x = 0.5; control.last = nil; control.finger = nil; control.stick.release()
         phase = .playing
     }
 

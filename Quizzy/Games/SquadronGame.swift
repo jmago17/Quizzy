@@ -63,6 +63,7 @@ private final class SquadronControl {
     var moved = false
     var touchBegan: Date?
     var last: Date?
+    let stick = ArcadeStick()
 }
 
 struct SquadronGame: View {
@@ -76,6 +77,7 @@ struct SquadronGame: View {
     @State private var record = false
     @State private var redraw = 0
     @AppStorage(Squadron.bestKey, store: PuzzleProgress.shared.defaults) private var best = 0
+    @AppStorage(ArcadeStick.key) private var usesStick = false
     @Environment(\.scenePhase) private var scene
     @Environment(\.dismiss) private var dismiss
 
@@ -104,10 +106,12 @@ struct SquadronGame: View {
             .contentShape(Rectangle())
             .gesture(drag)
             .overlay(alignment: .topLeading) { buttons }
+            .overlay(alignment: .bottomTrailing) { rollButton }
             .overlay { panel }
             .ignoresSafeArea()
             .onAppear { apply(layout, restart: true) }
             .onChange(of: layout) { _, new in apply(new, restart: phase == .ready || phase == .over) }
+            .onChange(of: usesStick) { control.stick.release(); apply(field, restart: phase == .ready) }
         }
         .background(WatchPlanes.band.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
@@ -136,7 +140,7 @@ struct SquadronGame: View {
         world.drawsHUD = false
         world.spawnScale = SkyWorld.phoneSpawnScale(width: layout.logical.width)
         world.topInset = (layout.safe.top + 44) / layout.scale
-        world.bottomInset = max(26, (layout.safe.bottom + 34) / layout.scale)
+        world.bottomInset = max(26, (layout.safe.bottom + max(34, usesStick ? ArcadeStick.reserve(in: layout.full) + 14 : 0)) / layout.scale)
         if restart {
             world.reset(size: layout.logical)
             if phase == .over { phase = .ready }
@@ -172,6 +176,7 @@ struct SquadronGame: View {
             heart.addCurve(to: CGPoint(x: x, y: y + 4 * s), control1: CGPoint(x: x + 3 * s, y: y - 6 * s), control2: CGPoint(x: x + 7 * s, y: y))
             ctx.fill(heart, with: .color(Color(hex: 0xF0766B)))
         }
+        if usesStick { control.stick.draw(in: &ctx, size: size, safe: field.safe) }
     }
 
     // MARK: Botones y paneles
@@ -187,6 +192,24 @@ struct SquadronGame: View {
         .padding(.leading, field.safe.leading + 14)
         .padding(.trailing, field.safe.trailing + 14)
         .padding(.top, field.hudY - 20)
+    }
+
+    /// Con el joystick el pulgar no se levanta: el tonel va también en un botón, al otro lado.
+    @ViewBuilder private var rollButton: some View {
+        if usesStick, phase == .playing {
+            Button { world.requestRoll() } label: {
+                Image(systemName: "arrow.triangle.2.circlepath")
+                    .font(.system(size: 24, weight: .bold))
+                    .foregroundStyle(.white)
+                    .frame(width: 68, height: 68)
+                    .glassEffect(.clear.interactive(), in: .circle)
+                    .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(AppLanguage.text("Tonel", "Barrel roll"))
+            .padding(.trailing, field.safe.trailing + 22)
+            .padding(.bottom, field.safe.bottom + 30)
+        }
     }
 
     private func glassButton(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
@@ -210,8 +233,10 @@ struct SquadronGame: View {
         case .ready:
             VStack(spacing: PZSpace.sm) {
                 Text(Squadron.title).font(.system(size: 34, weight: .black, design: .rounded)).foregroundStyle(Squadron.color)
-                Label(AppLanguage.text("Arrastra para volar", "Drag to fly"), systemImage: "hand.draw.fill")
-                Label(AppLanguage.text("Toca para hacer un tonel", "Tap to barrel roll"), systemImage: "arrow.triangle.2.circlepath")
+                Label(usesStick ? AppLanguage.text("Joystick para volar", "Joystick to fly")
+                                : AppLanguage.text("Arrastra para volar", "Drag to fly"), systemImage: usesStick ? "gamecontroller.fill" : "hand.draw.fill")
+                Label(usesStick ? AppLanguage.text("Botón o toque corto: tonel", "Button or quick tap: barrel roll")
+                                : AppLanguage.text("Toca para hacer un tonel", "Tap to barrel roll"), systemImage: "arrow.triangle.2.circlepath")
                 Text(AppLanguage.text("Toca para empezar", "Tap to start"))
                     .font(PZFont.caption).foregroundStyle(PZColor.inkSecondary).padding(.top, PZSpace.xs)
                 if best > 0 {
@@ -224,11 +249,14 @@ struct SquadronGame: View {
             .background(PZColor.surface.opacity(0.92), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             .padding(PZSpace.xl)
             .allowsHitTesting(false)
+            // Fuera de la tarjeta: ella deja pasar el toque de empezar.
+            .overlay(alignment: .bottom) { ArcadeControlPicker(color: Squadron.color).offset(y: 36) }
         case .paused:
             card {
                 Text(AppLanguage.text("Pausa", "Paused")).font(.system(size: 28, weight: .heavy, design: .rounded)).foregroundStyle(PZColor.ink)
-                Button(AppLanguage.text("Seguir", "Resume")) { control.last = nil; phase = .playing }
+                Button(AppLanguage.text("Seguir", "Resume")) { control.last = nil; control.stick.release(); phase = .playing }
                     .buttonStyle(.borderedProminent).tint(Squadron.color).foregroundStyle(.black)
+                ArcadeControlPicker(color: Squadron.color)
                 Button(AppLanguage.text("Salir", "Exit")) { dismiss() }.tint(PZColor.inkSecondary)
             }
         case .over:
@@ -259,11 +287,12 @@ struct SquadronGame: View {
                 guard phase == .playing, field.logical.width > 0 else { return }
                 if control.touchBegan == nil { control.touchBegan = v.time; control.moved = false }
                 if hypot(v.translation.width, v.translation.height) >= 10 { control.moved = true }
-                control.finger = v.location
+                if usesStick { control.stick.move(from: v.startLocation, to: v.location) } else { control.finger = v.location }
             }
             .onEnded { v in
                 let began = control.touchBegan
                 control.finger = nil; control.moved = false; control.touchBegan = nil
+                control.stick.release()
                 switch phase {
                 case .ready: begin()
                 case .playing:
@@ -281,11 +310,18 @@ struct SquadronGame: View {
 
     /// Lleva el avión hacia el punto que queda por delante del dedo, rápido pero sin teletransportarlo.
     private func follow(_ now: Date, dt: CGFloat) {
-        guard let finger = control.finger, let began = control.touchBegan, field.logical.width > 0,
-              control.moved || now.timeIntervalSince(began) > 0.18 else { return }
+        guard field.logical.width > 0 else { return }
         let hi = field.logical.height - world.bottomInset
         let lo = min(hi, max(world.topInset + 110, field.logical.height * 0.42))
         let spanX = max(1, field.logical.width - 34), spanY = max(1, hi - lo)
+        if usesStick {
+            let v = control.stick.vector
+            control.x = min(1, max(0, control.x + v.dx * 260 * dt / spanX))
+            control.y = min(1, max(0, control.y + v.dy * 260 * dt / spanY))
+            return
+        }
+        guard let finger = control.finger, let began = control.touchBegan,
+              control.moved || now.timeIntervalSince(began) > 0.18 else { return }
         let wantX = min(1, max(0, (finger.x / field.scale - 17) / spanX))
         let wantY = min(1, max(0, ((finger.y - Self.lead) / field.scale - lo) / spanY))
         let reach = 2000 * dt / field.scale          // puntos lógicos que puede recorrer en este fotograma
@@ -298,7 +334,7 @@ struct SquadronGame: View {
     private func begin() {
         score = 0; record = false
         control.x = 0.5; control.y = 1; control.last = nil
-        control.finger = nil; control.moved = false; control.touchBegan = nil
+        control.finger = nil; control.moved = false; control.touchBegan = nil; control.stick.release()
         phase = .playing
     }
 
