@@ -1504,7 +1504,7 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     esperado con los juegos en español); una partida guardada antigua con id `en-` (no se abre desde la app desde el 2026-12-20).
   - «Internal TestFlight Build» lanzado con `main` en `0855e47` → build **181** (1.3.3; solo interno, el público no).
 - 2026-12-22 (2) — **Sabueso Difícil, con objetos** (mezcla de Sabueso y Elemental; pedido de Josu: «hazla en Difícil y luego
-  retiramos Elemental»). **PENDIENTE: retirar Elemental cuando Josu haya probado el Difícil** (toca reparto gratuito por días de
+  retiramos Elemental»). **Retirar Elemental: hecho, ver (5)** (toca reparto gratuito por días de
   `FreeTier.freeMystery`, tabla `kuizzy.daily.murdle`, catálogo, textos de tienda y tests de catálogo). No se ha tocado nada de eso.
   - Por qué: medido en 400 casos, en Elemental el culpable y el arma son SIEMPRE los únicos que no salen en las pistas (se resuelve
     leyendo, sin cuadrícula). En Sabueso Medio el asesino es el único sin pista propia en el 82 %.
@@ -1555,3 +1555,17 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   - Verificado: build, `SabuesoHard` (400 de Medio y 400 de Difícil por fuerza bruta), `GamesLanguage`, `FreeTier`, `ReviewPrompt`; partida entera
     con toques en Medio y en Difícil (iPhone 18 Pro); capturas en iPhone y en la exterior del Duo (simulador). **Sin verificar:**
     el segundo «…» en el Duo real (el simulador no tiene isla), si Medio gusta jugándolo, iPad con los dibujos nuevos.
+- 2026-12-22 (5) — **Elemental retirado: queda un solo misterio, Sabueso.** Pedido de Josu («que se quede un único juego»). Va en un commit
+  aparte para poder revertirlo solo.
+  - `.murdle` sale de `PuzzleKind.allCases` (se conserva el `case` para decodificar datos antiguos): catálogo de 11 en español. Fuera
+    la vista, el generador, los casos de robo y sus tres imágenes. `MurdleGame.swift` → `MurdokuGame.swift`; las cinco ambientaciones
+    son ahora `MurdokuSetting`. Su `shuffles` solo gasta el mismo azar que antes: **el diario no cambia** (huella idéntica en 1.000 semillas).
+  - **Lo gratis (decisión mía):** sin otro misterio con el que turnarse, el Sabueso diario (Fácil) es gratis TODOS los días; fuera
+    `FreeTier.freeMystery` y el candado de la portada. Medio y Difícil siguen siendo de pago (no son diario). La lista de ventajas de
+    la compra dice «Sabueso Medio y Difícil, con objetos».
+  - Game Center: 23 tablas en el código. `kuizzy.daily.murdle` NO se ha tocado en App Store Connect: la usa la versión publicada.
+  - **Pendiente al preparar la próxima versión de la tienda:** «doce pasatiempos» y las menciones a Elemental o a «dos misterios» en
+    `metadata/` y en `docs/PRENSA.md`, y archivar esa tabla.
+  - Verificado: build con el reloj embebido; `GamesLanguage` (`all`, `fingerprint`), `SabuesoHard` 400 por nivel, `FreeTier`, `ReviewPrompt`,
+    `Sudoku`; partida entera con toques en Medio y Difícil; capturas de la portada sin pagar («0 de 11») y de Sabueso en iPad. **Sin
+    verificar:** iPhone, iPad y Duo reales; una racha o partida guardada de Elemental tras actualizar (solo se comprueba que el tipo se decodifica).

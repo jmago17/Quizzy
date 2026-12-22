@@ -1,193 +1,53 @@
 #if os(iOS)
 //
-//  MurdleGame.swift — News Raider
-//  Procedural logic-grid murder mysteries.
+//  MurdokuGame.swift — Kuizzy
+//  Sabueso: el caso (modelo y generador del Fácil) y la pantalla de juego.
 //
 
 import SwiftUI
 import Combine
 
-struct MurdlePuzzle: Identifiable, Sendable, Hashable {
-    enum Difficulty: Int, CaseIterable, Sendable, Hashable {
-        // A 3x3 grid is not a deduction puzzle: with three suspects, three
-        // places and three weapons the clues leave almost nothing to work out,
-        // so it played as filler rather than a case. Four is the smallest
-        // board that needs real elimination.
-        //
-        // Six is the ceiling, not a choice: every theme ships six places and
-        // six weapons, so a seventh column would silently generate a smaller
-        // grid than requested.
-        case easy = 4, medium = 5, hard = 6
-        var title: String { title(language: AppLanguage.current) }
-        func title(language: PuzzleLanguage) -> String {
-            switch self {
-            case .easy: language == .english ? "Easy" : "Fácil"
-            case .medium: language == .english ? "Medium" : "Medio"
-            case .hard: language == .english ? "Hard" : "Difícil"
-            }
-        }
-    }
-    enum CaseKind: String, Sendable, Hashable { case murder, theft }
-    enum WeaponKind: String, Sendable, Hashable { case firearm, blade, poison, ligature, blunt }
-    struct Weapon: Sendable, Hashable { let name: String; let kind: WeaponKind }
-    struct Place: Sendable, Hashable { let name: String; let phrase: String }
-    struct Theme: Sendable {
-        let id, label: String
-        let kind: CaseKind
-        let titles, victims, suspects: [String]
-        let places: [Place]
-        let weapons: [Weapon]
-        let intro: String
-    }
-    struct Assignment: Sendable, Hashable { let suspect, place, weapon: String }
+/// Dónde ocurre el caso. Antes era `MurdlePuzzle.Theme`, compartido con Elemental (retirado el 2026-12-22).
+struct MurdokuSetting: Sendable {
+    let id, label: String
+    /// Cuánto azar gastaba la lista de sospechosos propia que tenía: el reparto ya no sale de ahí,
+    /// pero cambiarlo cambiaría todos los casos por semilla, el diario incluido.
+    let shuffles: Int
+    let titles, victims, rooms: [String]
+    let intro: String
 
-    let id: String
-    var language: PuzzleLanguage = .spanish
-    let difficulty: Difficulty
-    let caseKind: CaseKind
-    let themeLabel, title, intro, deathReport, crimePlace: String
-    let suspects, places, weapons, clues: [String]
-    let assignments: [Assignment]
-    var culprit: Assignment { assignments.first { $0.place == crimePlace }! }
-
-    static func generate(seed: UInt64, difficulty: Difficulty) -> MurdlePuzzle {
-        var rng = SeededGenerator(seed: seed ^ 0x4D55_5244_4C45)
-        let theme = themes[rng.int(themes.count)]
-        // `prefix` truncates silently, so a theme with fewer entries than the
-        // requested level would quietly produce a smaller, easier grid than
-        // the one the player picked. Clamp deliberately instead.
-        let n = min(difficulty.rawValue,
-                    min(theme.suspects.count, min(theme.places.count, theme.weapons.count)))
-        let suspects = Array(rng.shuffled(theme.suspects).prefix(n))
-        let pickedPlaces = Array(rng.shuffled(theme.places).prefix(n))
-        let pickedWeapons = Array(rng.shuffled(theme.weapons).prefix(n))
-        let placeOrder = rng.shuffled(pickedPlaces)
-        let weaponOrder = rng.shuffled(pickedWeapons)
-        let assignments = suspects.indices.map {
-            Assignment(suspect: suspects[$0], place: placeOrder[$0].name, weapon: weaponOrder[$0].name)
-        }
-        let crimePlace = pickedPlaces[rng.int(n)].name
-        let culprit = assignments.first { $0.place == crimePlace }!
-        let phrase: (String) -> String = { name in pickedPlaces.first { $0.name == name }?.phrase ?? name.lowercased() }
-        let weapon = pickedWeapons.first { $0.name == culprit.weapon }!
-        var clues: [String] = []
-        // Never name or directly associate the murderer. The player must infer
-        // the remaining suspect by elimination from the other N−1 relations.
-        let innocents = assignments.filter { $0.suspect != culprit.suspect }
-        for a in rng.shuffled(innocents) {
-            clues.append("\(a.suspect) estaba en \(phrase(a.place)).")
-        }
-        // Do the same with the murder location and weapon: relate every other
-        // place, leaving the murder weapon to be inferred by elimination.
-        let safePlaces = assignments.filter { $0.place != crimePlace }
-        for a in rng.shuffled(safePlaces) {
-            clues.append("La persona de \(phrase(a.place)) llevaba \(a.weapon.lowercased()).")
-        }
-        for (i, a) in rng.shuffled(innocents).prefix(max(2, n - 2)).enumerated() {
-            if i.isMultiple(of: 2) {
-                let wrong = pickedPlaces.first { $0.name != a.place && $0.name != crimePlace }
-                    ?? pickedPlaces.first { $0.name != a.place }!
-                clues.append("\(a.suspect) no estuvo en \(wrong.phrase).")
-            } else {
-                let wrong = pickedWeapons.first { $0.name != a.weapon && $0.name != culprit.weapon }
-                    ?? pickedWeapons.first { $0.name != a.weapon }!
-                clues.append("\(a.suspect) no llevaba \(wrong.name.lowercased()).")
-            }
-        }
-        let victim = theme.victims[rng.int(theme.victims.count)]
-        let intro = theme.intro.replacingOccurrences(of: "{victim}", with: victim)
-        return .init(id: "murdle-\(seed)", difficulty: difficulty, caseKind: theme.kind,
-                     themeLabel: theme.label, title: theme.titles[rng.int(theme.titles.count)], intro: intro,
-                     deathReport: theme.kind == .murder ? report(for: weapon) : "El objeto sustraído fue \(weapon.name.lowercased()).",
-                     crimePlace: crimePlace,
-                     suspects: suspects, places: pickedPlaces.map(\.name), weapons: pickedWeapons.map(\.name),
-                     clues: rng.shuffled(clues), assignments: assignments)
-    }
-
-    private static func report(for weapon: Weapon) -> String {
-        switch weapon.kind {
-        case .firearm: "La víctima murió por una herida de bala."
-        case .blade: "La víctima murió por una herida de arma blanca."
-        case .poison: "El examen preliminar confirmó un envenenamiento."
-        case .ligature: "La víctima murió por ahorcamiento."
-        case .blunt: "La víctima murió a causa de un fuerte golpe."
-        }
-    }
-
-    private static let commonSuspects = ["Adriana","Bruno","Carmen","Diego","Elena","Félix","Irene","Mateo"]
-    private static func w(_ name: String, _ kind: WeaponKind) -> Weapon { .init(name: name, kind: kind) }
-    private static func p(_ name: String, _ phrase: String) -> Place { .init(name: name, phrase: phrase) }
-    static let themes: [Theme] = [
-        .init(id:"mansion",label:"EN LA MANSIÓN",kind:.murder,titles:["Las cortinas cerradas","El reloj de medianoche","La herencia escarlata"],victims:["El dueño de la mansión ha sido hallado sin vida.","El abogado de la familia ha sido hallado sin vida."],suspects:commonSuspects,places:[p("Biblioteca","la biblioteca"),p("Salón","el salón"),p("Invernadero","el invernadero"),p("Bodega","la bodega"),p("Comedor","el comedor"),p("Dormitorio","el dormitorio")],weapons:[w("Candelabro",.blunt),w("Cuerda",.ligature),w("Abrecartas",.blade),w("Pistola",.firearm),w("Veneno",.poison),w("Cuchillo",.blade)],intro:"{victim} El asesinato ocurrió durante una recepción privada."),
-        .init(id:"orient",label:"EN EL ORIENT EXPRESS",kind:.murder,titles:["El expreso de medianoche","El billete rasgado","La frontera de nieve"],victims:["El jefe del tren ha sido hallado sin vida.","El revisor nocturno ha sido hallado sin vida."],suspects:commonSuspects,places:[p("Coche comedor","el coche comedor"),p("Cabina privada","la cabina privada"),p("Equipajes","el vagón de equipajes"),p("Coche cama","el coche cama"),p("Plataforma","la plataforma trasera"),p("Conducción","la cabina del conductor")],weapons:[w("Cuchillo",.blade),w("Pistola",.firearm),w("Veneno",.poison),w("Cinturón",.ligature),w("Llave inglesa",.blunt),w("Cuerda",.ligature)],intro:"{victim} El Orient Express atravesaba Europa."),
-        .init(id:"nilo",label:"EN EL CRUCERO POR EL NILO",kind:.murder,titles:["La sombra de Luxor","El secreto del camarote","La noche de Asuán"],victims:["El arqueólogo de la expedición ha sido hallado sin vida.","El capitán del barco ha sido hallado sin vida."],suspects:commonSuspects,places:[p("Proa","la cubierta de proa"),p("Camarote real","el camarote real"),p("Salón","el salón panorámico"),p("Mapas","la sala de mapas"),p("Comedor","el comedor"),p("Bodega","la bodega de carga")],weapons:[w("Cuchillo ceremonial",.blade),w("Pistola",.firearm),w("Veneno",.poison),w("Cuerda náutica",.ligature),w("Estatuilla",.blunt),w("Bastón",.blunt)],intro:"{victim} El barco navegaba por el Nilo."),
-        .init(id:"luna",label:"EN LA BASE LUNAR",kind:.murder,titles:["La noche de Mare Tranquillitatis","El módulo sellado","La sombra del cráter"],victims:["El comandante de la base ha sido hallado sin vida.","El geólogo de la misión ha sido hallado sin vida."],suspects:["Vega","Elías","Nadia","Orión","Mara","León"],places:[p("Mando","el módulo de mando"),p("Laboratorio","el laboratorio lunar"),p("Invernadero","el invernadero hidropónico"),p("Esclusa","la esclusa"),p("Observatorio","el observatorio"),p("Róveres","el garaje de róveres")],weapons:[w("Cuchillo de emergencia",.blade),w("Pistola",.firearm),w("Veneno",.poison),w("Cable",.ligature),w("Llave de esclusa",.blunt),w("Martillo geológico",.blunt)],intro:"{victim} La base Selene permanecía aislada de la Tierra."),
-        .init(id:"teatro",label:"EN EL TEATRO",kind:.murder,titles:["El último aplauso","La máscara rota","El telón carmesí"],victims:["El director de escena ha sido hallado sin vida.","El productor de la obra ha sido hallado sin vida."],suspects:commonSuspects,places:[p("Escenario","el escenario"),p("Camerino","el camerino"),p("Tramoya","la tramoya"),p("Butacas","el patio de butacas"),p("Ensayo","la sala de ensayo"),p("Taquilla","la taquilla")],weapons:[w("Cuchillo",.blade),w("Cuerda de telón",.ligature),w("Pistola",.firearm),w("Veneno",.poison),w("Bastón",.blunt),w("Foco",.blunt)],intro:"{victim} Faltaban minutos para levantarse el telón."),
-        .init(id:"museo-robo",label:"ROBO EN EL MUSEO",kind:.theft,titles:["La vitrina vacía","El ídolo desaparecido","El marco sin lienzo"],victims:["Una pieza irreemplazable ha desaparecido.","La alarma de una galería se activó de madrugada."],suspects:["Nora","Samuel","Clara","Diego","Alicia","Tomás"],places:[p("Galería central","la galería central"),p("Almacén","el almacén"),p("Taller","el taller"),p("Sala egipcia","la sala egipcia"),p("Patio","el patio de esculturas"),p("Archivo","el archivo del museo")],weapons:[w("Ídolo de oro",.blunt),w("Collar antiguo",.blunt),w("Lienzo flamenco",.blunt),w("Sello real",.blunt),w("Máscara funeraria",.blunt),w("Moneda imperial",.blunt)],intro:"{victim} El robo se cometió sin dejar señales de entrada forzada."),
-        .init(id:"joyeria",label:"ROBO EN LA JOYERÍA",kind:.theft,titles:["El diamante de medianoche","La caja fuerte abierta","El collar de la duquesa"],victims:["La pieza principal de la exposición ha desaparecido.","La caja fuerte fue abierta durante el cambio de turno."],suspects:["Valeria","Martín","Sofía","Gabriel","Olivia","Álex"],places:[p("Escaparate","el escaparate principal"),p("Caja fuerte","la sala de la caja fuerte"),p("Taller","el taller de orfebrería"),p("Despacho","el despacho privado"),p("Almacén","el almacén"),p("Galería","la galería de clientes")],weapons:[w("Diamante azul",.blunt),w("Collar de esmeraldas",.blunt),w("Tiara de rubíes",.blunt),w("Reloj de platino",.blunt),w("Broche imperial",.blunt),w("Anillo de zafiro",.blunt)],intro:"{victim} Solo seis personas conocían los códigos de seguridad."),
-        .init(id:"comisaria",label:"ROBO EN LA COMISARÍA",kind:.theft,titles:["La prueba desaparecida","El precinto roto","El expediente 47"],victims:["Una prueba crucial ha desaparecido del depósito.","Un armario de evidencias apareció abierto."],suspects:["Laura","Andrés","Mónica","Pablo","Sara","Víctor"],places:[p("Evidencias","el depósito de evidencias"),p("Interrogatorios","la sala de interrogatorios"),p("Archivo","el archivo central"),p("Laboratorio","el laboratorio forense"),p("Garaje","el garaje policial"),p("Despacho","el despacho del inspector")],weapons:[w("Teléfono intervenido",.blunt),w("Sobre de documentos",.blunt),w("Memoria USB",.blunt),w("Arma precintada",.blunt),w("Muestra forense",.blunt),w("Cuaderno de pruebas",.blunt)],intro:"{victim} El sistema registró actividad dentro del edificio." )
+    static let all: [MurdokuSetting] = [
+        .init(id: "mansion", label: "EN LA MANSIÓN", shuffles: 8,
+              titles: ["Las cortinas cerradas", "El reloj de medianoche", "La herencia escarlata"],
+              victims: ["El dueño de la mansión ha sido hallado sin vida.", "El abogado de la familia ha sido hallado sin vida."],
+              rooms: ["Biblioteca", "Salón", "Invernadero", "Bodega", "Comedor", "Dormitorio"],
+              intro: "{victim} El asesinato ocurrió durante una recepción privada."),
+        .init(id: "orient", label: "EN EL ORIENT EXPRESS", shuffles: 8,
+              titles: ["El expreso de medianoche", "El billete rasgado", "La frontera de nieve"],
+              victims: ["El jefe del tren ha sido hallado sin vida.", "El revisor nocturno ha sido hallado sin vida."],
+              rooms: ["Coche comedor", "Cabina privada", "Equipajes", "Coche cama", "Plataforma", "Conducción"],
+              intro: "{victim} El Orient Express atravesaba Europa."),
+        .init(id: "nilo", label: "EN EL CRUCERO POR EL NILO", shuffles: 8,
+              titles: ["La sombra de Luxor", "El secreto del camarote", "La noche de Asuán"],
+              victims: ["El arqueólogo de la expedición ha sido hallado sin vida.", "El capitán del barco ha sido hallado sin vida."],
+              rooms: ["Proa", "Camarote real", "Salón", "Mapas", "Comedor", "Bodega"],
+              intro: "{victim} El barco navegaba por el Nilo."),
+        .init(id: "luna", label: "EN LA BASE LUNAR", shuffles: 6,
+              titles: ["La noche de Mare Tranquillitatis", "El módulo sellado", "La sombra del cráter"],
+              victims: ["El comandante de la base ha sido hallado sin vida.", "El geólogo de la misión ha sido hallado sin vida."],
+              rooms: ["Mando", "Laboratorio", "Invernadero", "Esclusa", "Observatorio", "Róveres"],
+              intro: "{victim} La base Selene permanecía aislada de la Tierra."),
+        .init(id: "teatro", label: "EN EL TEATRO", shuffles: 8,
+              titles: ["El último aplauso", "La máscara rota", "El telón carmesí"],
+              victims: ["El director de escena ha sido hallado sin vida.", "El productor de la obra ha sido hallado sin vida."],
+              rooms: ["Escenario", "Camerino", "Tramoya", "Butacas", "Ensayo", "Taquilla"],
+              intro: "{victim} Faltaban minutos para levantarse el telón.")
     ]
-
-}
-
-enum MurdleMark: Int, Equatable { case unknown, excluded, confirmed }
-
-struct MurdleGame: View {
-    private func t(_ es: String, _ en: String) -> String { puzzle.language == .english ? en : es }
-    let puzzle: MurdlePuzzle
-    @ObservedObject private var progress = PuzzleProgress.shared
-    @State private var marks: [String:MurdleMark] = [:]
-    @State private var elapsed = 0
-    @State private var result: PZResult?
-    @State private var selectedSuspect = ""
-    @State private var selectedPlace = ""
-    @State private var selectedWeapon = ""
-    @State private var matrix = 0
-    @State private var toast: PZToast?
-    private let tick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
-
-    var body: some View {
-        GeometryReader { geo in
-            if geo.size.width > 700 {
-                HStack(alignment:.top,spacing:PZSpace.xl) { ScrollView { story.padding() }.frame(width:geo.size.width*0.38); ScrollView { notebook.padding() } }
-            } else { ScrollView { VStack(spacing:PZSpace.lg) { story; notebook }.padding(PZSpace.screenH) } }
-        }
-        .background(PZGameBackdrop(color: PZ.murdle)).pzGameTitle(PuzzleKind.murdle.title)
-        .onAppear { elapsed=progress.elapsed(puzzle.id); loadMarks() }
-        .onReceive(tick) { _ in elapsed += 1; if elapsed%5==0 { progress.setElapsed(puzzle.id,elapsed) } }
-        .sheet(item:$result) { PZResultSheet(result:$0) }.pzToast($toast).pzRules(.murdle)
-    }
-
-    private var story: some View { VStack(alignment:.leading,spacing:PZSpace.md) {
-        Text("\(puzzle.themeLabel) · \(puzzle.difficulty.title(language: puzzle.language).uppercased())").pzEyebrowStyle(PZ.murdle)
-        Text(puzzle.title).font(PZFont.display)
-        Text(puzzle.caseKind == .murder
-             ? t("\(puzzle.intro) La investigación confirmó que el asesinato ocurrió en \(puzzle.crimePlace.lowercased()).", "\(puzzle.intro) The investigation confirmed that the murder took place in the \(puzzle.crimePlace.lowercased()).")
-             : t("\(puzzle.intro) \(puzzle.deathReport) La investigación confirmó que el robo se cometió en \(puzzle.crimePlace.lowercased()).", "\(puzzle.intro) \(puzzle.deathReport) The investigation confirmed that the theft took place in the \(puzzle.crimePlace.lowercased())."))
-            .font(PZFont.body)
-        HStack { PZStat(label:t("TIEMPO", "TIME"),value:PuzzleTiming.clock(TimeInterval(elapsed)));Spacer();PZStat(label:t("MARCAS", "MARKS"),value:"\(marks.values.filter{$0 != .unknown}.count)",alignment:.trailing) }
-        VStack(alignment:.leading,spacing:PZSpace.sm) { Text(t("LAS PISTAS", "THE CLUES")).pzLabelStyle(); ForEach(Array(puzzle.clues.enumerated()),id:\.offset) { i,c in Text("\(i+1).  \(c)").font(PZFont.body); if i<puzzle.clues.count-1 { Divider() } } }.padding(PZSpace.lg).background(PZColor.surface,in:PZRadius.rect(PZRadius.card))
-    }}
-
-    private var notebook: some View { VStack(spacing:PZSpace.md) {
-        Picker(t("Matriz", "Grid"),selection:$matrix) { Text(t("Persona/Lugar", "Person/Place")).tag(0);Text(t("Persona/Objeto", "Person/Item")).tag(1);Text(t("Lugar/Objeto", "Place/Item")).tag(2) }.pickerStyle(.segmented)
-        logicGrid
-        VStack(spacing:PZSpace.sm) { selection(puzzle.caseKind == .murder ? t("Responsable", "Culprit") : t("Ladrón", "Thief"),values:puzzle.suspects,value:$selectedSuspect);selection(t("Lugar", "Place"),values:puzzle.places,value:$selectedPlace);selection(puzzle.caseKind == .murder ? t("Objeto", "Item") : t("Pieza robada", "Stolen item"),values:puzzle.weapons,value:$selectedWeapon); Button(t("Resolver el caso", "Solve the case")) { accuse() }.buttonStyle(PZButton(filled:true,tint:PZ.murdle)) }.padding(PZSpace.lg).background(PZColor.surface,in:PZRadius.rect(PZRadius.card))
-    }}
-
-    private var axes: ([String],[String]) { matrix==0 ? (puzzle.suspects,puzzle.places) : matrix==1 ? (puzzle.suspects,puzzle.weapons) : (puzzle.places,puzzle.weapons) }
-    private var logicGrid: some View { let a=axes; return Grid(horizontalSpacing:2,verticalSpacing:2) { GridRow { Color.clear.frame(width:78,height:34); ForEach(a.1,id:\.self) { Text($0).font(.system(size:9,weight:.bold)).lineLimit(2).minimumScaleFactor(0.6).frame(maxWidth:.infinity) } }; ForEach(Array(a.0.enumerated()),id:\.offset) { r,row in GridRow { Text(row).font(PZFont.caption).frame(width:78,alignment:.leading); ForEach(a.1.indices,id:\.self) { c in markButton(key:"\(matrix)-\(r)-\(c)") } } } }.padding(6).background(PZColor.surface,in:PZRadius.rect(PZRadius.card)) }
-    private func markButton(key:String)->some View { let m=marks[key] ?? .unknown; return Button { marks[key] = m == .unknown ? .excluded : m == .excluded ? .confirmed : .unknown; saveMarks(); PZHaptics.tick() } label:{ Text(m == .excluded ? "×" : m == .confirmed ? "●" : "").font(.system(size:19,weight:.bold)).foregroundStyle(m == .confirmed ? PZColor.success : PZ.murdle).frame(maxWidth:.infinity,minHeight:38).pzVolume(m == .confirmed ? PZColor.success.mix(with: .black, by: 0.45) : m == .excluded ? PZ.murdle.mix(with: .black, by: 0.6) : nil, radius: 5) }.buttonStyle(.plain) }
-    private func selection(_ label:String,values:[String],value:Binding<String>)->some View { HStack { Text(label).font(PZFont.body);Spacer();Picker(label,selection:value) { Text(t("Elegir…", "Choose…")).tag("");ForEach(values,id:\.self){Text($0).tag($0)} }.labelsHidden() } }
-    private func accuse() { let c=puzzle.culprit; guard selectedSuspect==c.suspect,selectedPlace==c.place,selectedWeapon==c.weapon else { elapsed += 60; progress.setElapsed(puzzle.id,elapsed); toast=PZToast(text:t("Algo no encaja todavía · +1 min", "Something does not fit yet · +1 min"),kind:.error);PZHaptics.error();return }; progress.markDone(puzzle.id);progress.setElapsed(puzzle.id,elapsed);progress.recordTime(TimeInterval(elapsed),kind:.murdle,puzzleID:puzzle.id);progress.noteDayIfComplete();result=PZResult(kind:.murdle,didWin:true,headline:puzzle.caseKind == .murder ? t("¡Caso cerrado!", "Case closed!") : t("¡Robo resuelto!", "Theft solved!"),detail:"\(c.suspect) · \(c.place) · \(c.weapon)",metrics:[(t("Nivel", "Level"),puzzle.difficulty.title(language: puzzle.language)),(t("Tiempo", "Time"),PuzzleTiming.clock(TimeInterval(elapsed)))],shareText:t("Kuizzy Elemental · \(puzzle.difficulty.title(language: puzzle.language)) · caso cerrado", "Kuizzy Elemental · \(puzzle.difficulty.title(language: puzzle.language)) · case closed")) }
-    private func loadMarks(){ marks=progress.fill(puzzle.id).reduce(into:[:]){$0[$1.key]=MurdleMark(rawValue:Int($1.value) ?? 0) ?? .unknown} }
-    private func saveMarks(){ progress.setFill(puzzle.id,marks.mapValues{String($0.rawValue)}) }
 }
 
 // MARK: - Murdoku
 
-/// A spatial deduction case built from the same people and narrative themes
-/// as Murdle. The solution is a pair of permutations: every suspect occupies
+/// A spatial deduction case. The solution is a pair of permutations: every suspect occupies
 /// one row and one column. Generated clues are filtered against all 14,400
 /// possible 5-person layouts until exactly one remains.
 struct MurdokuPuzzle: Identifiable, Sendable, Hashable {
@@ -321,8 +181,8 @@ struct MurdokuPuzzle: Identifiable, Sendable, Hashable {
 
     /// Lo que comparten todos los niveles: plano, sospechosos, víctima y muebles.
     struct Scene {
-        let theme: MurdlePuzzle.Theme
-        let suspects, rooms: [String]
+        let theme: MurdokuSetting
+        let rooms: [String]
         let roomMap: [[Int]]
         let victim: GridCell
         let solution: [GridCell]
@@ -331,11 +191,9 @@ struct MurdokuPuzzle: Identifiable, Sendable, Hashable {
 
     /// Ojo: el orden en que se consume `rng` decide los casos por semilla (el diario).
     static func makeScene(size: Int, rng: inout SeededGenerator) -> Scene {
-        let murderThemes = MurdlePuzzle.themes.filter { $0.kind == .murder }
-        let theme = murderThemes[rng.int(murderThemes.count)]
-        let suspects = Array(rng.shuffled(theme.suspects).prefix(size))
-        let pickedRooms = Array(rng.shuffled(theme.places).prefix(size))
-        let rooms = pickedRooms.map(\.name)
+        let theme = MurdokuSetting.all[rng.int(MurdokuSetting.all.count)]
+        _ = rng.shuffled(Array(0..<theme.shuffles))
+        let rooms = Array(rng.shuffled(theme.rooms).prefix(size))
         let roomMap = roomTemplates[rng.int(roomTemplates.count)]
 
         var solution: [GridCell] = []
@@ -343,7 +201,7 @@ struct MurdokuPuzzle: Identifiable, Sendable, Hashable {
         for _ in 0..<64 {
             let rows = rng.shuffled(Array(0..<size))
             let cols = rng.shuffled(Array(0..<size))
-            let proposal = suspects.indices.map { GridCell(row: rows[$0], col: cols[$0]) }
+            let proposal = (0..<size).map { GridCell(row: rows[$0], col: cols[$0]) }
             let occupied = Set(proposal)
             let singleRooms = rooms.indices.filter { room in
                 proposal.filter { roomMap[$0.row][$0.col] == room }.count == 1
@@ -402,7 +260,7 @@ struct MurdokuPuzzle: Identifiable, Sendable, Hashable {
                                        cell: cell))
             occupiedByFurniture.insert(cell)
         }
-        return Scene(theme: theme, suspects: suspects, rooms: rooms, roomMap: roomMap,
+        return Scene(theme: theme, rooms: rooms, roomMap: roomMap,
                      victim: victim, solution: solution, objects: objects)
     }
 
@@ -410,7 +268,7 @@ struct MurdokuPuzzle: Identifiable, Sendable, Hashable {
         let size = 5
         var rng = SeededGenerator(seed: seed ^ 0x4D55_5244_4F4B_55)
         let scene = makeScene(size: size, rng: &rng)
-        let theme = scene.theme, suspects = scene.suspects, rooms = scene.rooms, roomMap = scene.roomMap
+        let theme = scene.theme, suspects = 0..<size, rooms = scene.rooms, roomMap = scene.roomMap
         let victim = scene.victim, solution = scene.solution, objects = scene.objects
 
         let victimRoom = roomMap[victim.row][victim.col]

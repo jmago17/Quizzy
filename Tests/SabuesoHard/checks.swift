@@ -61,7 +61,7 @@ let catalog = MurdokuPuzzle.Item.all
 check(catalog.count == MurdokuPuzzle.Item.Kind.allCases.count && Set(catalog.map(\.kind)).count == catalog.count
       && Set(catalog.map(\.shortName)).count == catalog.count, "catálogo de objetos")
 for a in catalog { for b in catalog where a != b { check(!a.phrase.contains(b.phrase), "\(b.phrase) dentro de \(a.phrase)") } }
-let settings = MurdlePuzzle.themes.filter { $0.kind == .murder }.map(\.id)
+let settings = MurdokuSetting.all.map(\.id)
 for item in catalog { check(item.notIn.isSubset(of: settings), "ambientación desconocida en \(item.name)") }
 for theme in settings {
     var rng = SeededGenerator(seed: 7), out = Set<MurdokuPuzzle.Item>()

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Kuizzy completo: compila las reglas de lo gratis (`enum FreeTier` de Quizzy/Support/KuizzyPass.swift) para
-macOS con un `PuzzleKind` de sustituto y comprueba la alternancia de misterios, la lista del día y la
+macOS con un `PuzzleKind` de sustituto y comprueba la
 rotación de arcades. DEVELOPER_DIR por comando."""
 import os, subprocess, tempfile
 from pathlib import Path

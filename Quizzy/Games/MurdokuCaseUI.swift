@@ -2,7 +2,7 @@
 //
 //  MurdokuCaseUI.swift — Quizzy
 //  Tema y piezas sin estado de la pantalla de Murdoku (fase 2, rediseño).
-//  La mecánica sigue en `MurdokuGame` (MurdleGame.swift); aquí solo hay
+//  La mecánica sigue en `MurdokuGame` (MurdokuGame.swift); aquí solo hay
 //  colores, medidas y vistas que reciben valores.
 //
 

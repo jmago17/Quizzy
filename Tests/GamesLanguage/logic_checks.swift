@@ -1,39 +1,7 @@
-// Compiled with source-extracted MurdlePuzzle/MurdokuPuzzle models, Foundation,
+// Compiled with source-extracted MurdokuPuzzle models, Foundation,
 // GridCell, SeededGenerator, PuzzleLanguage, and AppLanguage by the test runner.
 func runLogicLanguageChecks() {
-    precondition(MurdlePuzzle.themes.count == 8)
-    for seed in UInt64(0)..<100 {
-        for difficulty in MurdlePuzzle.Difficulty.allCases {
-            let p = MurdlePuzzle.generate(seed: seed, difficulty: difficulty)
-            precondition(p.id == "murdle-\(seed)" && p.language == .spanish)
-            precondition(p.suspects.count == difficulty.rawValue)
-            precondition(Set(p.assignments.map(\.place)).count == p.suspects.count)
-            precondition(Set(p.assignments.map(\.weapon)).count == p.suspects.count)
-            // N-1 direct suspect/place facts and N-1 place/item facts uniquely
-            // determine both bijections by elimination, including the culprit.
-            let theme = MurdlePuzzle.themes.first { $0.label == p.themeLabel }!
-            var trueStatements = Set<String>()
-            for a in p.assignments {
-                let phrase = theme.places.first { $0.name == a.place }!.phrase
-                trueStatements.insert("\(a.suspect) estaba en \(phrase).")
-                trueStatements.insert("La persona de \(phrase) llevaba \(a.weapon.lowercased()).")
-                for place in theme.places where place.name != a.place {
-                    trueStatements.insert("\(a.suspect) no estuvo en \(place.phrase).")
-                }
-                for weapon in theme.weapons where weapon.name != a.weapon {
-                    trueStatements.insert("\(a.suspect) no llevaba \(weapon.name.lowercased()).")
-                }
-            }
-            precondition(p.clues.allSatisfy { trueStatements.contains($0) })
-            let facts = p.clues.filter { !$0.contains(" no ") }
-            precondition(facts.count == 2 * (p.suspects.count - 1))
-            for a in p.assignments where a.suspect != p.culprit.suspect {
-                precondition(facts.contains { $0.hasPrefix(a.suspect + " estaba en ") })
-                precondition(facts.contains { $0.hasSuffix(a.weapon.lowercased() + ".") })
-            }
-            precondition(!p.intro.contains("{victim}"))
-        }
-    }
+    precondition(MurdokuSetting.all.count == 5)
     func permutations(_ values: [Int]) -> [[Int]] {
         if values.isEmpty { return [[]] }
         return values.flatMap { n in permutations(values.filter { $0 != n }).map { [n] + $0 } }
@@ -80,5 +48,5 @@ func runLogicLanguageChecks() {
         precondition(solutions == 1)
         precondition(p.clues.allSatisfy { !p.clueText($0).isEmpty })
     }
-    print("PASS: 300 Murdle cases; 16 Murdoku cases with exhaustive unique-solution checks")
+    print("PASS: 16 Murdoku cases with exhaustive unique-solution checks")
 }

@@ -17,7 +17,8 @@ struct GamesLanguageChecks {
         }
         AppLanguage.setSelection("invalid", in: testDefaults)
         precondition(AppLanguage.selected(in: testDefaults) == "system")
-        precondition(PuzzleKind.allCases.count == 12)  // +Decoder, +Flechazo, +Sudoku; −Autodefinido (2026-12-16)
+        precondition(PuzzleKind.allCases.count == 11)  // −Autodefinido (2026-12-16), −Elemental (2026-12-22)
+        precondition(!PuzzleKind.allCases.contains(.murdle) && PuzzleKind(rawValue: "murdle") == .murdle)
         precondition(!PuzzleKind.allCases.contains(.crossword) && PuzzleKind(rawValue: "crossword") == .crossword)
         precondition(!PuzzleKind.allCases.contains(.trivia) && !PuzzleKind.allCases.contains(.numbers) && !PuzzleKind.allCases.contains(.ladder))
         catalogDefinitionChecks()
@@ -39,7 +40,7 @@ struct GamesLanguageChecks {
             await progressChecks()
             catalogProgressChecks()
         }
-        print("PASS mode: \(mode); language selection/persistence and catalog ES12/EN11 checked in every mode")
+        print("PASS mode: \(mode); language selection/persistence and catalog ES11/EN10 checked in every mode")
     }
 
     static func stage(_ message: String) {
@@ -48,16 +49,16 @@ struct GamesLanguageChecks {
 
     static func catalogDefinitionChecks() {
         let es = PuzzleKind.offered(in: .spanish), en = PuzzleKind.offered(in: .english)
-        precondition(es == PuzzleKind.allCases && es.count == 12)
-        precondition(en == es.filter { $0 != .quartiles } && en.count == 11)
+        precondition(es == PuzzleKind.allCases && es.count == 11)
+        precondition(en == es.filter { $0 != .quartiles } && en.count == 10)
         precondition(en.first == .wordsearch && !en.contains(.quartiles))
         precondition(PuzzleKind(rawValue: "quartiles") == .quartiles)
-        print("PASS offered catalog: ES12 / EN11; Quartiles and Autodefinido remain decodable")
+        print("PASS offered catalog: ES11 / EN10; Quartiles and Autodefinido remain decodable")
     }
 
     @MainActor static func catalogProgressChecks() {
         // Desde el 2026-12-20 el idioma elegido solo cambia la INTERFAZ: los juegos son siempre en español
-        // (`AppLanguage.puzzles`). Con la interfaz en inglés el día sigue siendo el español (12, con Trocitos).
+        // (`AppLanguage.puzzles`). Con la interfaz en inglés el día sigue siendo el español (11, con Trocitos).
         let progress = PuzzleProgress.shared
         let original = AppLanguage.selected(in: testDefaults)
         defer { AppLanguage.setSelection(original, in: testDefaults) }
@@ -77,26 +78,26 @@ struct GamesLanguageChecks {
             progress.markDone(id)
             progress.rememberTodaysPuzzleID(id, kind: kind)
         }
-        // Kuizzy completo (2026-11-30): sin pagar, un misterio está con candado y el día son 11; pagando, 12.
+        // Kuizzy completo (2026-11-30): los diarios son todos gratis (desde el 2026-12-22): 11 pagando o sin pagar.
         UserDefaults.standard.set(false, forKey: FreeTier.unlockedKey)
         precondition(progress.todaysKinds.count == 11 && progress.doneCount == 11 && progress.firstPending == nil)
         UserDefaults.standard.set(true, forKey: FreeTier.unlockedKey)
-        precondition(progress.doneCount == 12 && progress.firstPending == nil)
+        precondition(progress.doneCount == 11 && progress.firstPending == nil)
         progress.noteDayIfComplete()
         precondition(progress.streak >= 1)
         UserDefaults.standard.removeObject(forKey: FreeTier.unlockedKey)
         AppLanguage.setSelection("es", in: testDefaults)
         precondition(progress.found(esID) == ["EXISTING-SPANISH"])
         precondition(progress.fill(esID) == ["0,0": "S"] && progress.elapsed(esID) == 73)
-        print("PASS interface EN keeps Spanish games: 12-game day (11 unpaid), Quartiles offered, saved Spanish data preserved")
+        print("PASS interface EN keeps Spanish games: 11-game day, Quartiles offered, saved Spanish data preserved")
     }
 
     @MainActor static func localizedMetadataChecks() {
         let expected: [PuzzleKind: String] = [
-            // Nombres propios desde 2026-11-18/20 (marcas ajenas fuera): Trocitos/Snippets, Palabro, Elemental, Sabueso/Sleuth.
+            // Nombres propios desde 2026-11-18/20 (marcas ajenas fuera): Trocitos/Snippets, Palabro, Sabueso/Sleuth.
             .quartiles: "Snippets", .wordsearch: "Word Search", .crossword: "Crossword",
             .maze: "Maze", .wordle: "Palabro", .anygram: "Anygram", .fleet: "Fleet",
-            .murdle: "Elemental", .murdoku: "Sleuth", .minicross: "Crossword", .decoder: "Decoder", .arrows: "Fly Out", .sudoku: "Sudoku"
+            .murdoku: "Sleuth", .minicross: "Crossword", .decoder: "Decoder", .arrows: "Fly Out", .sudoku: "Sudoku"
         ]
         let original = AppLanguage.selected(in: testDefaults)
         defer { AppLanguage.setSelection(original, in: testDefaults) }
@@ -245,15 +246,15 @@ struct GamesLanguageChecks {
         precondition(progress.dailyBoard(puzzleID: enID, kind: kind) == nil)   // 2026-12-21: tablas .en archivadas
         precondition(progress.dailyBoard(puzzleID: "w-gen-12345", kind: kind) == nil)
         let boards = GameCenterBoards.all
-        precondition(boards.count == 24 && Set(boards).count == 24 && !boards.contains { $0.hasSuffix(".en") || $0.contains("hashtag") || $0.contains("daily.crossword") }, "\(boards.count) clasificaciones")
+        precondition(boards.count == 23 && Set(boards).count == 23 && !boards.contains("kuizzy.daily.murdle") && !boards.contains { $0.hasSuffix(".en") || $0.contains("hashtag") || $0.contains("daily.crossword") }, "\(boards.count) clasificaciones")
         // Flotilla (2026-12-20): sustituye a Hashtag; una tabla sin idioma, por disparos.
         precondition(!PuzzleKind.allCases.contains(.hashtag) && PuzzleKind(rawValue: "hashtag") == .hashtag)
         precondition(GameCenterBoards.daily(.fleet, language: .english) == "kuizzy.daily.fleet" && boards.contains("kuizzy.daily.fleet"))
         precondition(progress.dailyID(kind: .fleet, seed: seed, language: .spanish) == progress.dailyID(kind: .fleet, seed: seed, language: .english))
         precondition(boards.contains("kuizzy.arcade.leaks.phone") && boards.contains("kuizzy.arcade.aliens.phone"))
         precondition(GameCenterBoards.daily(.quartiles, language: .english) == nil)
-        // Sudoku, Elemental y Sabueso (2026-12-20): tabla por tiempo, sin idioma.
-        for k in [PuzzleKind.sudoku, .murdle, .murdoku] {
+        // Sudoku y Sabueso (2026-12-20): tabla por tiempo, sin idioma.
+        for k in [PuzzleKind.sudoku, .murdoku] {
             precondition(GameCenterBoards.daily(k, language: .spanish) == "kuizzy.daily.\(k.rawValue)" && boards.contains("kuizzy.daily.\(k.rawValue)"))
         }
         precondition(GameCenterBoards.daily(.maze, language: .english) == GameCenterBoards.daily(.maze, language: .spanish))

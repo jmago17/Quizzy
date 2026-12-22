@@ -18,11 +18,12 @@ enum PuzzleKind: String, CaseIterable, Identifiable, Sendable {
     // Legacy cases remain decodable, but are not offered or generated.
     // `.crossword` (Autodefinido) salió del catálogo el 2026-12-16: el crucigrama es `.minicross`,
     // que en español es una rejilla grande de 9×9 todos los días (desde el 2026-12-20).
+    // `.murdle` (Elemental) se retiró el 2026-12-22: su idea vive en Sabueso Medio y Difícil.
     case quartiles, wordsearch, crossword, maze, wordle, trivia, numbers, anygram, hashtag, murdle, murdoku, minicross, ladder, decoder, arrows, sudoku, fleet
 
     static let allCases: [PuzzleKind] = [
         .quartiles, .wordsearch, .maze, .wordle,
-        .anygram, .fleet, .murdle, .murdoku, .minicross, .decoder, .arrows, .sudoku
+        .anygram, .fleet, .murdoku, .minicross, .decoder, .arrows, .sudoku
     ]
     /// Availability is separate from decoding: saved games and identifiers remain valid.
     static func offered(in language: PuzzleLanguage) -> [PuzzleKind] {

@@ -44,7 +44,7 @@ sources += [core(n) for n in ['WordleModel.swift','MazeModel.swift','PuzzleGener
 # Kuizzy completo (2026-11-30): PuzzleStats cuenta los diarios de hoy con `FreeTier` (solo las reglas, sin StoreKit).
 _pass=(root/'Quizzy/Support/KuizzyPass.swift').read_text()
 sources.append(_pass[_pass.index('enum FreeTier'):_pass.index('/// Estado de la compra.')])
-for name, types in [('MurdleGame.swift',['struct MurdlePuzzle','struct MurdokuPuzzle'])]:
+for name, types in [('MurdokuGame.swift',['struct MurdokuSetting','struct MurdokuPuzzle'])]:
     text=(games/name).read_text()
     sources += [block(text,t) for t in types]
 sources += [core('MurdokuHard.swift'), core('MurdokuCast.swift'), core('MurdokuItems.swift')]

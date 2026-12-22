@@ -85,11 +85,8 @@ extension PuzzleProgress {
         return language == .english && kind != .maze && kind != .arrows && kind != .sudoku && kind != .fleet ? "en-" + base : base
     }
 
-    /// Los diarios que cuentan hoy: los ofrecidos menos el misterio con candado si no se ha pagado
-    /// (`FreeTier`, desde 2026-11-30). Contador, racha y «Siguiente» van sobre esta lista.
-    var todaysKinds: [PuzzleKind] {
-        FreeTier.todays(PuzzleKind.offered(in: AppLanguage.puzzles), day: PuzzleSeed.dayIndex(), unlocked: FreeTier.unlocked)
-    }
+    /// Los diarios que cuentan hoy. Contador, racha y «Siguiente» van sobre esta lista.
+    var todaysKinds: [PuzzleKind] { PuzzleKind.offered(in: AppLanguage.puzzles) }
 
     /// How many of today's puzzles are finished.
     var doneCount: Int {

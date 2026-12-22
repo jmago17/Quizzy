@@ -146,10 +146,9 @@ struct PuzzlesScreen: View {
                         if let item = puzzle(kind) {
                             Button { open(item, kind: kind) } label: {
                                 PZGameCard(kind: kind,
-                                           subtitle: isLocked(kind) ? lockedSubtitle : rowSubtitle(kind, item),
+                                           subtitle: rowSubtitle(kind, item),
                                            state: progress.state(kind),
-                                           generating: generating.contains(kind),
-                                           locked: isLocked(kind))
+                                           generating: generating.contains(kind))
                             }
                             .buttonStyle(.plain)
                             .contextMenu { cardMenu(kind, item) }
@@ -461,23 +460,8 @@ struct PuzzlesScreen: View {
         arcadeOpen = true
     }
 
-    private func isLocked(_ kind: PuzzleKind) -> Bool {
-        FreeTier.isLocked(kind, day: PuzzleSeed.dayIndex(), unlocked: pass.unlocked)
-    }
-
-    private var lockedSubtitle: String {
-        AppLanguage.text("Gratis mañana · hoy con Kuizzy completo", "Free tomorrow · today with Kuizzy Complete")
-    }
-
     private func open(_ item: AnyPuzzle, kind: PuzzleKind) {
         guard offered.contains(kind) else { return }
-        if isLocked(kind) {
-            let free = FreeTier.freeMystery(day: PuzzleSeed.dayIndex())
-            paywall = PaywallRequest(reason: AppLanguage.text(
-                "Hoy el misterio gratis es \(free.title). Con Kuizzy completo tienes \(kind.title) también, todos los días.",
-                "Today's free mystery is \(free.title). Kuizzy Complete gives you \(kind.title) too, every day."))
-            return
-        }
         // Match on the puzzle actually built for today when we have it: the
         // seed-derived id misses generators that retry with a new seed.
         let dailyID = progress.todaysPuzzleID(kind)
@@ -564,11 +548,8 @@ struct PuzzlesScreen: View {
         case .fleet:      return .b(FleetGenerator.generate(seed: seed))
         case .minicross:  return MiniCrosswordGenerator.daily(dayIndex: dayIndex ?? PuzzleSeed.dayIndex())
             .map(AnyPuzzle.x) ?? MiniCrosswordGenerator.generate(seed: seed).map(AnyPuzzle.x)
-        case .murdle:
-            let levels = MurdlePuzzle.Difficulty.allCases
-            return .u(MurdlePuzzle.generate(seed: seed, difficulty: levels[Int(seed % UInt64(levels.count))]))
         case .murdoku:    return .k(MurdokuPuzzle.generate(seed: seed))
-        case .trivia, .numbers, .ladder, .hashtag: return nil   // retirados: solo se conservan los case para decodificar datos antiguos
+        case .trivia, .numbers, .ladder, .hashtag, .murdle: return nil   // retirados: solo se conservan los case para decodificar datos antiguos
         case .decoder:    return .r(DecoderGame.make(seed: seed, spanish: language == .spanish))
         case .arrows:     return .f(ArrowsEndless.board(level: 1, seed: seed, watch: false))
         case .sudoku:
@@ -791,7 +772,6 @@ struct PuzzlesScreen: View {
             case .d(let p): WordleGame(puzzle: p)
             case .a(let p): AnygramGame(puzzle: p)
             case .b(let p): FleetGame(puzzle: p)
-            case .u(let p): MurdleGame(puzzle: p)
             case .k(let p): MurdokuGame(puzzle: p)
             case .x(let p): CrosswordGame(puzzle: p)
             case .r(let g): DecoderGameView(game: g)
@@ -825,7 +805,7 @@ struct PuzzlesScreen: View {
 
 enum AnyPuzzle: Identifiable, Sendable, Hashable {
     case q(QuartilePuzzle), w(WordSearchPuzzle), c(CrosswordPuzzle), m(MazePuzzle), d(WordlePuzzle)
-    case a(AnygramPuzzle), b(FleetPuzzle), u(MurdlePuzzle)
+    case a(AnygramPuzzle), b(FleetPuzzle)
     case k(MurdokuPuzzle)
     case x(CrosswordPuzzle)
     case r(DecoderGame)
@@ -840,7 +820,6 @@ enum AnyPuzzle: Identifiable, Sendable, Hashable {
         case .d(let p): return p.id
         case .a(let p): return p.id
         case .b(let p): return p.id
-        case .u(let p): return p.id
         case .k(let p): return p.id
         case .x(let p): return p.id
         case .r(let g): return g.id
@@ -857,7 +836,6 @@ enum AnyPuzzle: Identifiable, Sendable, Hashable {
         case .d:        return AppLanguage.text("6 intentos", "6 attempts")
         case .a(let p): return AppLanguage.text("\(p.answers.count) palabras cruzadas", "\(p.answers.count) crossing words")
         case .b:        return AppLanguage.text("7 × 7 · 5 rondas de 3 disparos", "7 × 7 · 5 rounds of 3 shots")
-        case .u(let p): return AppLanguage.text("\(p.suspects.count) sospechosos · \(p.difficulty.title)", "\(p.suspects.count) suspects · \(p.difficulty.title)")
         case .k(let p): return AppLanguage.text("\(p.size) × \(p.size) · \(p.suspects.count) sospechosos", "\(p.size) × \(p.size) · \(p.suspects.count) suspects") + " · \(p.level.title)"
         case .x(let p): return AppLanguage.text("\(p.entries.count) palabras cruzadas", "\(p.entries.count) crossing words")
         case .r:        return AppLanguage.text("4 casillas · 6 colores · 7 intentos", "4 slots · 6 colours · 7 attempts")
@@ -1064,8 +1042,6 @@ struct PZGameCard: View {
     let subtitle: String
     let state: PuzzleState
     let generating: Bool
-    /// Misterio que hoy no es el gratis (`FreeTier`): candado en vez de estado.
-    var locked = false
     @AppStorage(PZCardStyle.candyKey) private var candy = false
 
     var body: some View {
@@ -1086,12 +1062,7 @@ struct PZGameCard: View {
                     .lineLimit(1)
             }
             Spacer(minLength: PZSpace.sm)
-            if locked {
-                Image(systemName: "lock.fill")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(PZCardStyle.secondary(candy))
-                    .accessibilityHidden(true)
-            } else if generating {
+            if generating {
                 ProgressView().controlSize(.small).tint(candy ? .white : nil)
             } else {
                 PZStateBadge(kind: kind, state: state, onColor: candy)
@@ -1106,9 +1077,8 @@ struct PZGameCard: View {
         .frame(minHeight: 72)
         .pzGlassCard(PZ.color(kind), candy: candy, art: PZCardStyle.cardArt(kind.rawValue, hero: false))
         .accessibilityElement(children: .combine)
-        .accessibilityValue(locked ? AppLanguage.text("Bloqueado hoy", "Locked today") : state.label)
-        .accessibilityHint(locked ? AppLanguage.text("Ver Kuizzy completo", "See Kuizzy Complete") : state.hint)
-        .opacity(locked ? 0.72 : 1)
+        .accessibilityValue(state.label)
+        .accessibilityHint(state.hint)
     }
 }
 #endif

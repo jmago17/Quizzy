@@ -4,9 +4,9 @@
 //  Compartido por iPhone y reloj (la compra es del mismo registro de app, así que vale en los dos).
 //
 //  Gratis (decisión de Josu, 2026-11-30):
-//   - el diario de cada juego, salvo los dos misterios: Elemental y Sabueso se alternan (un día cada uno);
+//   - el diario de cada juego (hasta el 2026-12-22 Elemental y Sabueso se turnaban; retirado Elemental, sin candados);
 //   - un arcade al día (rota; en el iPhone, desde 2026-12-06, Escuadrón y Marcianitos se turnan).
-//  De pago: los dos misterios cada día, «Jugar otro» / «Generar otro», Decoder Infinito y todos los arcades.
+//  De pago: «Jugar otro» / «Generar otro», Decoder Infinito y todos los arcades.
 //
 //  `FreeTier` son reglas puras (con test en `Tests/FreeTier`); `KuizzyPass` habla con StoreKit 2 y guarda el
 //  resultado en UserDefaults para que las reglas (y `PuzzleProgress`, fuera del hilo principal) lo lean sin esperar.
@@ -27,20 +27,6 @@ enum FreeTier {
         }
         #endif
         return UserDefaults.standard.bool(forKey: unlockedKey)
-    }
-
-    /// El misterio gratis del día: Elemental los días pares, Sabueso los impares.
-    static func freeMystery(day: Int) -> PuzzleKind { day.isMultiple(of: 2) ? .murdle : .murdoku }
-
-    /// ¿Está con candado hoy este diario?
-    static func isLocked(_ kind: PuzzleKind, day: Int, unlocked: Bool) -> Bool {
-        guard !unlocked, kind == .murdle || kind == .murdoku else { return false }
-        return kind != freeMystery(day: day)
-    }
-
-    /// Los diarios que cuentan hoy (contador «x de n», racha, «Siguiente»).
-    static func todays(_ offered: [PuzzleKind], day: Int, unlocked: Bool) -> [PuzzleKind] {
-        offered.filter { !isLocked($0, day: day, unlocked: unlocked) }
     }
 
     /// Índice del arcade gratis de hoy entre `count` (el mismo para todos; rota cada día).
@@ -147,7 +133,7 @@ final class KuizzyPass: ObservableObject {
     static var perks: [(symbol: String, text: String)] {
         [("arrow.clockwise", AppLanguage.text("Jugar otro: partidas nuevas sin límite en todos los juegos",
                                               "Play another: unlimited new games in every puzzle")),
-         ("magnifyingglass", AppLanguage.text("Elemental y Sabueso todos los días", "Elemental and Sleuth every day")),
+         ("magnifyingglass", AppLanguage.text("Sabueso Medio y Difícil, con objetos", "Sleuth Medium and Hard, with items")),
          ("infinity", AppLanguage.text("Decoder Infinito", "Decoder Infinite")),
          ("gamecontroller", AppLanguage.text("Todos los arcades del reloj, cuando quieras", "Every watch arcade, any time"))]
     }

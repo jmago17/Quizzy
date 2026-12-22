@@ -14,8 +14,8 @@
 //    Flechazo: niveles superados en la partida del día, de mayor a menor. Flotilla (2026-12-20): disparos
 //    para hundir la flota del día, de menor a mayor (solo si se gana). Hashtag salió del catálogo ese día
 //    (su tabla, archivada el 2026-12-21, como la del Autodefinido).
-//    Sudoku, Elemental y Sabueso (2026-12-20): tiempo, sin idioma (los juegos
-//    ya son siempre en español). En los dos misterios un fallo al resolver suma 1 minuto, para que probar
+//    Sudoku y Sabueso (2026-12-20): tiempo, sin idioma (los juegos
+//    ya son siempre en español). En Sabueso un fallo al resolver suma 1 minuto, para que probar
 //    combinaciones a ciegas no gane la tabla. Fuera: el reloj (sus tableros son otros).
 //  - Arcades: récord de siempre, de mayor a menor. Los del reloj por su id; los del iPhone aparte (Escuadrón;
 //    Goteras y Marcianitos desde 2026-12-13).
@@ -42,7 +42,7 @@ enum GameCenterBoards {
         switch kind {
         case .arrows: return prefix + "daily.arrows"
         case .fleet: return prefix + "daily.fleet"
-        case .sudoku, .murdle, .murdoku: return prefix + "daily.\(kind.rawValue)"   // 2026-12-20, sin idioma
+        case .sudoku, .murdoku: return prefix + "daily.\(kind.rawValue)"   // 2026-12-20, sin idioma
         case .maze: return prefix + "daily.maze"
         default:
             // Las tablas `.en` están archivadas: un diario en inglés (datos viejos) no envía nada.
@@ -56,7 +56,7 @@ enum GameCenterBoards {
     /// Todas, para comprobar que coinciden con App Store Connect.
     static var all: [String] {
         var ids: [String] = []
-        for kind in timedDaily + [.arrows, .fleet, .sudoku, .murdle, .murdoku] {
+        for kind in timedDaily + [.arrows, .fleet, .sudoku, .murdoku] {
             if let id = daily(kind, language: .spanish), !ids.contains(id) { ids.append(id) }
         }
         return ids + (watchArcades + [phoneSquadron, phoneLeaks, phoneAliens]).map(arcade)

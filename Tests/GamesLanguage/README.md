@@ -13,8 +13,8 @@ UserDefaults suite and never launches a simulator, contacts StoreKit or modifies
 app data. Generated source and executable live in a temporary directory.
 
 The bounded default covers 21 English seeds; one Spanish seed for word search,
-Quartiles, crossword, Mini and Wordle; Maze connectivity; 600 bilingual
-Murdle cases; 32 Murdoku cases with an independent exhaustive solver; language
+Quartiles, crossword, Mini and Wordle; Maze connectivity;
+32 Murdoku cases with an independent exhaustive solver; language
 selection; English game names and the ES10/EN9 offering; progress/timing/history isolation; word-grid
 snapshot roundtrip; concurrent generation with explicit ES/EN inputs.
 

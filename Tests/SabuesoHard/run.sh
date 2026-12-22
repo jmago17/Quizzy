@@ -14,12 +14,12 @@ def block(t, s):
     while d: d += (t[i] == '{') - (t[i] == '}'); i += 1
     return t[a:i]
 def bare(t): return t.split('\n', 1)[1].rstrip().removesuffix('#endif')
-m = (R/'Games/MurdleGame.swift').read_text()
+m = (R/'Games/MurdokuGame.swift').read_text()
 Path(sys.argv[1], 'main.swift').write_text('\n'.join([
     (R/'Support/AppLanguage.swift').read_text(),
     block((R/'Games/PuzzleModels.swift').read_text(), 'struct GridCell'),
     block((R/'Games/PuzzleGenerator.swift').read_text(), 'struct SeededGenerator'),
-    block(m, 'struct MurdlePuzzle'), block(m, 'struct MurdokuPuzzle'),
+    block(m, 'struct MurdokuSetting'), block(m, 'struct MurdokuPuzzle'),
     bare((R/'Games/MurdokuHard.swift').read_text()), bare((R/'Games/MurdokuCast.swift').read_text()),
     bare((R/'Games/MurdokuItems.swift').read_text()),
     Path('Tests/SabuesoHard/checks.swift').read_text()]))
