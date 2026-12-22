@@ -1597,3 +1597,7 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     ayuda del toque pasa debajo del botón. Difícil sigue igual.
   - Verificado: partidas con toques en Medio y Difícil, `GamesLanguage`, `FreeTier`, capturas en iPhone, exterior del Duo e iPad (simulador).
     **Sin verificar:** iPhone y Duo reales, VoiceOver.
+- 2026-12-22 (9) — **Sabueso Difícil: también sin pase de pistas y con el mapa grande.** Pedido por Josu. Borrados `clueStepper`, `clueStep` y
+  el ojo: Medio y Difícil comparten pantalla y medidas. El mapa entero vuelve tocando la pista otra vez en la lista, o solo al mover
+  una ficha que no nombra, borrar o deshacer. Verificado: partidas con toques en los dos niveles, `GamesLanguage`, `FreeTier`, capturas en
+  iPhone y exterior del Duo (simulador). **Sin verificar:** iPhone y Duo reales, VoiceOver.

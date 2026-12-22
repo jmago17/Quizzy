@@ -762,15 +762,9 @@ struct MurdokuGame: View {
 
     /// Medio y Difícil.
     private var hasItems: Bool { puzzle.level != .easy }
-    /// La pista de una en una, solo en Difícil: en Medio su sitio es del mapa (pedido por Josu).
-    private var hasStepper: Bool { puzzle.level == .hard }
-    /// Alto de los controles hasta «Comprobar el caso». En Medio, medido: el mapa se queda todo lo demás.
+    /// Alto de los controles hasta «Comprobar el caso»; el mapa se queda todo lo demás.
     private var controlsReserve: CGFloat {
-        switch puzzle.level {
-        case .easy: MurdokuTheme.controlsReserve
-        case .medium: MurdokuTheme.controlsReserveItems
-        case .hard: MurdokuTheme.controlsReserve + MurdokuTheme.itemRowHeight + MurdokuTheme.controlGap
-        }
+        hasItems ? MurdokuTheme.controlsReserveItems : MurdokuTheme.controlsReserve
     }
 
     /// iPad: tablero y controles a la izquierda, pistas a la derecha.
@@ -800,18 +794,15 @@ struct MurdokuGame: View {
 
     private var controls: some View {
         VStack(spacing: MurdokuTheme.controlGap) {
-            if hasStepper { clueStepper }
             toolPicker
             suspectChips
             if hasItems { itemChips }
             checkButton
-            if !hasStepper {
-                Text(toolInstructions)
-                    .font(.footnote)
-                    .foregroundStyle(MurdokuTheme.textMuted)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            Text(toolInstructions)
+                .font(.footnote)
+                .foregroundStyle(MurdokuTheme.textMuted)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -908,68 +899,6 @@ struct MurdokuGame: View {
         .accessibilityLabel("\(puzzle.suspects[index]), \(suspectRole(index))")
         .accessibilityValue(isPlaced ? t("Colocado", "Placed") : t("Sin colocar", "Not placed"))
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
-    }
-
-    /// Difícil: las pistas de una en una junto al tablero, para no desplazarse con diez pistas.
-    /// Es la misma pista elegida que en la lista (`focusedClue`); sin ninguna, dice qué hace el toque.
-    private var clueStepper: some View {
-        HStack(spacing: 0) {
-            clueStep(-1, icon: "chevron.left", label: t("Pista anterior", "Previous clue"))
-            Group {
-                if let focusedClue {
-                    Button {
-                        spotlight.toggle()
-                        PZHaptics.tick()
-                    } label: {
-                        VStack(spacing: 1) {
-                            HStack(spacing: 5) {
-                                Text("\(focusedClue + 1) / \(puzzle.clues.count)").monospacedDigit()
-                                Image(systemName: spotlight ? "eye.fill" : "eye.slash")
-                                    .foregroundStyle(spotlight ? MurdokuTheme.accent : MurdokuTheme.textMuted)
-                            }
-                            .font(.caption2.weight(.semibold))
-                            .foregroundStyle(MurdokuTheme.textMuted)
-                            Text(clueAttributed(puzzle.clues[focusedClue], checked: checkedClues.contains(focusedClue), font: .subheadline))
-                                .strikethrough(checkedClues.contains(focusedClue))
-                        }
-                        .frame(maxWidth: .infinity, minHeight: MurdokuTheme.itemRowHeight)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("\(focusedClue + 1). \(puzzle.clueText(puzzle.clues[focusedClue]))")
-                    .accessibilityHint(t("Enseña en el mapa solo esta pista, o todo", "Shows only this clue on the map, or everything"))
-                    .accessibilityAddTraits(spotlight ? .isSelected : [])
-                } else {
-                    Text(toolInstructions).foregroundStyle(MurdokuTheme.textMuted)
-                }
-            }
-            .font(.subheadline)
-            .multilineTextAlignment(.center)
-            .lineLimit(2)
-            .minimumScaleFactor(0.75)
-            .frame(maxWidth: .infinity)
-            .accessibilityIdentifier("sabueso.pista")
-            clueStep(1, icon: "chevron.right", label: t("Pista siguiente", "Next clue"))
-        }
-        .frame(minHeight: MurdokuTheme.itemRowHeight + 8)
-        .background(MurdokuTheme.card, in: RoundedRectangle(cornerRadius: MurdokuTheme.chipRadius, style: .continuous))
-    }
-
-    /// Recorre las pistas en círculo.
-    private func clueStep(_ delta: Int, icon: String, label: String) -> some View {
-        Button {
-            let count = puzzle.clues.count
-            focusedClue = focusedClue.map { ($0 + delta + count) % count } ?? (delta > 0 ? 0 : count - 1)
-            PZHaptics.tick()
-        } label: {
-            Image(systemName: icon)
-                .font(.body.weight(.semibold))
-                .foregroundStyle(MurdokuTheme.accent)
-                .frame(width: MurdokuTheme.minTarget, height: MurdokuTheme.itemRowHeight)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
     }
 
     /// Con objetos se anota mucho: cambiar de ficha no saca de «Quizá». En Fácil, como siempre.
