@@ -1612,3 +1612,12 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     pausa y volver al dedo en iPhone vertical; tumbado e iPad girado. Tests `Aliens`, `Leaks`, `Squadron` (falló 1 de 2, la intermitente de
     «montaña»). **Sin verificar:** Duo real (la interior simulada sale en negro hoy), si las velocidades se sienten bien, y pulsar el tonel
     CON el pulgar en el joystick (dos dedos).
+- 2026-12-22 (11) — **Sabueso diario = Medio, con objetos.** Pedido por Josu («el de los objetos pasa a ser el por defecto; el fácil, déjalo como
+  modo fácil»). `MurdokuPuzzle.Level.daily`; id del diario `murdoku-m-<semilla>`. Es también lo que sale en «Renovar todos» si no se ha
+  elegido otro nivel. **Gratis: solo el Medio de cada día**; Fácil y Difícil, sueltos y de pago (así estaba lo que no es diario).
+  - Récord de la portada: serie `murdoku-medium` (`PuzzleKind.dailySample`). La serie vieja `murdoku` son tiempos de Fácil y ahí se queda.
+  - El día de actualizar, un Sabueso ya hecho sale otra vez pendiente (es otro caso).
+  - **Pendiente de decidir por Josu antes de la próxima versión de la tienda:** la tabla `kuizzy.daily.murdoku` mezclaría los tiempos de Fácil de
+    quien siga en 1.3.2 con los de Medio. Solución limpia: tabla nueva y archivar la vieja (hay que crearla en App Store Connect).
+  - Verificado: build; `GamesLanguage` (`all`, con el id y el récord del diario; `fingerprint`), `SabuesoHard` 400 por nivel, `FreeTier`; en el simulador, el diario sin
+    pagar y partidas enteras con toques en Medio y Difícil. **Sin verificar:** iPhone real y cuánto se tarda de verdad en un Medio (14 min es a ojo).

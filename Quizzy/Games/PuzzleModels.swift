@@ -95,6 +95,9 @@ enum PuzzleKind: String, CaseIterable, Identifiable, Sendable {
         case .fleet:      return "scope"
         }
     }
+    /// Serie de tiempos del diario cuando no es la del juego. Sabueso: la de Medio (igual que `MurdokuPuzzle.Level.daily.sample`;
+    /// aquí escrita porque el reloj no lleva ese modelo).
+    var dailySample: String { self == .murdoku ? "murdoku-medium" : rawValue }
     var difficulty: String {
         switch self {
         case .quartiles:  return AppLanguage.text("Difícil", "Hard")
@@ -107,7 +110,7 @@ enum PuzzleKind: String, CaseIterable, Identifiable, Sendable {
         case .anygram:    return AppLanguage.text("Medio", "Medium")
         case .hashtag:    return AppLanguage.text("Fácil", "Easy")
         case .murdle:     return AppLanguage.text("Variable", "Variable")
-        case .murdoku:    return AppLanguage.text("Fácil", "Easy")
+        case .murdoku:    return AppLanguage.text("Medio", "Medium")
         case .minicross:  return AppLanguage.text("Medio", "Medium")
         case .ladder:     return AppLanguage.text("Medio", "Medium")
         case .decoder:    return AppLanguage.text("Medio", "Medium")
@@ -345,7 +348,7 @@ final class PuzzleProgress: ObservableObject {
     }
 
     /// Stores a completed attempt once and keeps only the latest 30 samples.
-    /// `sample`: serie de tiempos propia (Sabueso Difícil), para no mezclarla con la media y el récord del juego.
+    /// `sample`: serie de tiempos propia (niveles de Sabueso), para no mezclar medias ni récords.
     func recordTime(_ seconds: TimeInterval, kind: PuzzleKind, puzzleID: String, sample: String? = nil) {
         guard seconds >= 5, completedTime(puzzleID) == nil else { return }
         var all = timingRaw

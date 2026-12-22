@@ -1776,7 +1776,7 @@ struct MurdokuGame: View {
                       ("person.2", hasItems ? t("\(puzzle.suspects.count) sospechosos y \(puzzle.items.count) objetos colocados", "\(puzzle.suspects.count) suspects and \(puzzle.items.count) items placed")
                                           : t("\(puzzle.suspects.count) sospechosos colocados", "\(puzzle.suspects.count) suspects placed")),
                       ("checklist", t("\(checkedClues.count) de \(puzzle.clues.count) pistas marcadas", "\(checkedClues.count) of \(puzzle.clues.count) clues checked"))],
-            shareText: t("Kuizzy Sabueso\(hasItems ? " \(puzzle.level.title)" : "") · \(puzzle.size)×\(puzzle.size) · caso resuelto en \(clock)", "Kuizzy Sleuth\(hasItems ? " \(puzzle.level.title)" : "") · \(puzzle.size)×\(puzzle.size) · case solved in \(clock)")
+            shareText: t("Kuizzy Sabueso \(puzzle.level.title) · \(puzzle.size)×\(puzzle.size) · caso resuelto en \(clock)", "Kuizzy Sleuth \(puzzle.level.title) · \(puzzle.size)×\(puzzle.size) · case solved in \(clock)")
         )
     }
 

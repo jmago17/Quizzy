@@ -268,6 +268,14 @@ struct GamesLanguageChecks {
         precondition(progress.dailyID(kind: .sudoku, seed: sudokuSeed, language: .spanish) == progress.dailyID(kind: .sudoku, seed: sudokuSeed, language: .english))
         precondition(progress.dailyID(kind: .sudoku, seed: sudokuSeed) == SudokuPuzzle.make(seed: sudokuSeed, level: SudokuPuzzle.dailyLevel(seed: sudokuSeed)).id)
         precondition(GameCenterBoards.daily(.sudoku, language: .spanish) == "kuizzy.daily.sudoku")
+        // Sabueso (2026-12-22): el diario es Medio, con objetos; mismo id que el generador y récord de su propia serie.
+        let sleuthSeed = PuzzleSeed.daily(kind: .murdoku), sleuth = MurdokuPuzzle.generate(seed: sleuthSeed, level: .daily)
+        precondition(sleuth.level == .medium && sleuth.items.count == 5 && progress.dailyID(kind: .murdoku, seed: sleuthSeed) == sleuth.id)
+        precondition(MurdokuPuzzle.Level.daily.sample == PuzzleKind.murdoku.dailySample)
+        progress.recordTime(50, kind: .murdoku, puzzleID: "murdoku-1", sample: MurdokuPuzzle.Level.easy.sample)
+        precondition(progress.best(.murdoku) == nil)
+        progress.recordTime(90, kind: .murdoku, puzzleID: "murdoku-m-1", sample: MurdokuPuzzle.Level.medium.sample)
+        precondition(progress.best(.murdoku) == 90)
         // Semillas del reloj (2026-12-06): distintas de las del iPhone, deterministas, y Palabro nunca coincide el mismo día.
         for k in PuzzleKind.allCases { precondition(PuzzleSeed.daily(kind: k, device: .watch) != PuzzleSeed.daily(kind: k, device: .phone)) }
         precondition(PuzzleSeed.daily(kind: .maze, device: .watch) == PuzzleSeed.daily(kind: .maze, device: .watch))

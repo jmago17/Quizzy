@@ -74,7 +74,7 @@ extension PuzzleProgress {
         case .anygram:    base = "any-\(seed)"
         case .hashtag:    base = "hash-\(seed)"
         case .murdle:     base = "murdle-\(seed)"
-        case .murdoku:    base = "murdoku-\(seed)"
+        case .murdoku:    base = "murdoku-m-\(seed)"   // Medio (2026-12-22); antes Fácil, "murdoku-<semilla>"
         case .minicross:  base = "minicross-d\(PuzzleSeed.dayIndex())"
         case .ladder:     base = "ladder-\(seed)"
         case .decoder:    base = DecoderGame.idPrefix + "\(seed)"
@@ -109,7 +109,7 @@ extension PuzzleProgress {
     /// Best (fastest) recorded time for a kind.
     func best(_ kind: PuzzleKind) -> TimeInterval? {
         let samples = defaults.dictionary(forKey: "newsraider.puzzleTimings") as? [String: [Double]] ?? [:]
-        return samples[Self.languageKey(kind.rawValue, language: AppLanguage.puzzles, kind: kind)]?.min()
+        return samples[Self.languageKey(kind.dailySample, language: AppLanguage.puzzles, kind: kind)]?.min()
     }
 
     /// Consecutive days where all offered puzzles were completed.

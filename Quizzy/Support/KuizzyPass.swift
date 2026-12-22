@@ -133,7 +133,7 @@ final class KuizzyPass: ObservableObject {
     static var perks: [(symbol: String, text: String)] {
         [("arrow.clockwise", AppLanguage.text("Jugar otro: partidas nuevas sin límite en todos los juegos",
                                               "Play another: unlimited new games in every puzzle")),
-         ("magnifyingglass", AppLanguage.text("Sabueso Medio y Difícil, con objetos", "Sleuth Medium and Hard, with items")),
+         ("magnifyingglass", AppLanguage.text("Sabueso Fácil y Difícil, además del Medio de cada día", "Sleuth Easy and Hard, besides the daily Medium")),
          ("infinity", AppLanguage.text("Decoder Infinito", "Decoder Infinite")),
          ("gamecontroller", AppLanguage.text("Todos los arcades del reloj, cuando quieras", "Every watch arcade, any time"))]
     }

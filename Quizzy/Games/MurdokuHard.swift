@@ -13,9 +13,11 @@
 import Foundation
 
 extension MurdokuPuzzle {
-    /// Fácil: solo personas (el de siempre, y el diario). Medio y Difícil: cada una lleva además un objeto.
+    /// Fácil: solo personas. Medio (el diario desde el 2026-12-22) y Difícil: cada una lleva además un objeto.
     enum Level: String, CaseIterable, Sendable {
         case easy, medium, hard
+        /// El de cada día y el que sale si no se elige otro.
+        static let daily = Level.medium
         var title: String {
             switch self {
             case .easy: AppLanguage.text("Fácil", "Easy")
@@ -23,11 +25,12 @@ extension MurdokuPuzzle {
             case .hard: AppLanguage.text("Difícil", "Hard")
             }
         }
-        /// Texto del menú: dice qué cambia, no solo el nivel.
+        /// Texto del menú: el que se sale de lo normal lo dice.
         var menuTitle: String {
-            self == .easy ? title : AppLanguage.text("\(title) · con objetos", "\(title) · with items")
+            self == .easy ? AppLanguage.text("\(title) · sin objetos", "\(title) · no items") : title
         }
-        /// Serie de tiempos propia, aparte de la del diario (que es Fácil).
+        /// Serie de tiempos propia. Fácil conserva la del juego (`nil`), donde están los tiempos de cuando era el diario;
+        /// el récord de la portada sale de la del nivel diario (`PuzzleKind.dailySample`).
         var sample: String? { self == .easy ? nil : "murdoku-\(rawValue)" }
     }
 

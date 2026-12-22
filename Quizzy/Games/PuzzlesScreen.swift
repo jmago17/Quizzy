@@ -102,7 +102,7 @@ struct PuzzlesScreen: View {
     @State private var arcadeGame = PhoneArcade.planes
     /// Nivel del próximo «Otro sudoku» (Fácil, Medio o Rápido).
     @State private var sudokuNext: SudokuLevel = .medium
-    @State private var murdokuNext: MurdokuPuzzle.Level = .easy
+    @State private var murdokuNext: MurdokuPuzzle.Level = .daily
     @AppStorage(Squadron.bestKey, store: PuzzleProgress.shared.defaults) private var squadronBest = 0
     @AppStorage(PhoneAliens.bestKey, store: PuzzleProgress.shared.defaults) private var aliensBest = 0
     @AppStorage(PhoneLeaks.bestKey, store: PuzzleProgress.shared.defaults) private var leaksBest = 0
@@ -548,7 +548,7 @@ struct PuzzlesScreen: View {
         case .fleet:      return .b(FleetGenerator.generate(seed: seed))
         case .minicross:  return MiniCrosswordGenerator.daily(dayIndex: dayIndex ?? PuzzleSeed.dayIndex())
             .map(AnyPuzzle.x) ?? MiniCrosswordGenerator.generate(seed: seed).map(AnyPuzzle.x)
-        case .murdoku:    return .k(MurdokuPuzzle.generate(seed: seed))
+        case .murdoku:    return .k(MurdokuPuzzle.generate(seed: seed, level: .daily))
         case .trivia, .numbers, .ladder, .hashtag, .murdle: return nil   // retirados: solo se conservan los case para decodificar datos antiguos
         case .decoder:    return .r(DecoderGame.make(seed: seed, spanish: language == .spanish))
         case .arrows:     return .f(ArrowsEndless.board(level: 1, seed: seed, watch: false))
@@ -659,7 +659,7 @@ struct PuzzlesScreen: View {
         }
     }
 
-    /// Sabueso fuera del diario: Fácil (el de siempre), Medio o Difícil (con objetos).
+    /// Sabueso fuera del diario: Fácil (sin objetos), Medio (como el diario) o Difícil.
     @ViewBuilder private var murdokuChoices: some View {
         ForEach(MurdokuPuzzle.Level.allCases, id: \.self) { level in
             Button(level.menuTitle) {
