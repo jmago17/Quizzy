@@ -39,6 +39,7 @@ func holds(_ p: MurdokuPuzzle, _ clue: MurdokuPuzzle.Clue, _ at: [GridCell]) -> 
         case .westOf(let a, let b): return pos(a).col < pos(b).col
         case .carried(let a, let i): return at[a] == at[5 + i]
         }
+    case .oneWithVictim: return (0..<5).filter { p.room(at: at[$0]) == p.victimRoom }.count == 1
     default: check(false, "pista no prevista: \(clue)"); return false
     }
 }
@@ -94,7 +95,7 @@ func checkZones(_ p: MurdokuPuzzle, _ truth: [GridCell]) {
         if tokens.count == 2 { check(p.zone(of: clue) { _ in nil } == nil, "zona sin nadie colocado") }
     }
 }
-for s in 0..<500 { let p = MurdokuPuzzle.generate(seed: UInt64(s) &* 7919); checkZones(p, p.solution) }
+for s in 0..<500 { let p = MurdokuPuzzle.generate(seed: UInt64(s) &* 7919); check(!p.clues.contains(.oneWithVictim), "Fácil no lleva la regla"); checkZones(p, p.solution) }
 
 let range = Int(CommandLine.arguments[1])!..<Int(CommandLine.arguments[2])!
 for level in [MurdokuPuzzle.Level.medium, .hard] {
@@ -112,6 +113,8 @@ for s in range {
     let truth = p.solution + p.itemSolution
     check(p.clues.allSatisfy { holds(p, $0, truth) }, "\(seed): pista falsa")
     checkZones(p, truth)
+    check(p.clues.last == .oneWithVictim && p.clues.filter { $0 == .oneWithVictim }.count == 1, "\(seed): falta la regla de la víctima, la última")
+    check(p.zone(of: .oneWithVictim) { _ in nil }?.contains(p.solution[p.killerIndex]) == true, "\(seed): zona de la víctima")
     for clue in p.clues { let t = p.clueText(clue); check(!t.contains(" de el ") && !t.contains(" a el ") && t.hasSuffix("."), "texto: \(t)") }
 
     // Fuerza bruta.
@@ -130,7 +133,7 @@ for s in range {
     if placements > 1 { looseWithoutItems += 1 }
     let own = Set(p.clues.compactMap(\.ownToken))
     if (0..<5).filter({ !own.contains(.person($0)) }) == [p.killerIndex] { soloKiller += 1 }
-    compared += p.clues.filter { $0.ownToken == nil && !$0.isLink }.count; linked += p.clues.filter(\.isLink).count
+    compared += p.clues.filter { $0.tokens.count == 2 && !$0.isLink }.count; linked += p.clues.filter(\.isLink).count
     counts[p.clues.count, default: 0] += 1; itemClues += items.count
     if s < 2 { print("\(level) \(seed): \(p.killer) con \(p.killerItem!.phrase) en \(p.rooms[p.victimRoom])\n  " + p.clues.map(p.clueText).joined(separator: "\n  ")) }
 }

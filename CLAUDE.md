@@ -1576,3 +1576,16 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   (se le ofreció a Josu y pidió solo el mapa).
   - Verificado: `SabuesoHard` compara cada zona con el comprobador independiente (500 de Fácil, 400 de Medio y 400 de Difícil),
     `GamesLanguage`, build, partida entera con toques en Medio y Difícil, capturas. **Sin verificar:** iPhone real, VoiceOver.
+- 2026-12-22 (7) — **Sabueso: la regla de la víctima, como última pista; mapa sin ruido.** Josu resolvió un Medio porque «la víctima no podía
+  estar sola», pero le cabían dos soluciones. No era un caso roto: medido en 150 por nivel, todos tienen solución única CON la regla «una
+  sola persona con la víctima»; sin ella habría varias en el 49 % de los Medio y el 62 % de los Difícil (Fácil, 0 %). Solo se decía en el
+  expediente y en las reglas.
+  - `Clue.oneWithVictim` = «Con la víctima había una sola persona: el asesino.», siempre la ÚLTIMA en Medio y Difícil (Josu la quiso última,
+    no primera). Va detrás de las demás, así que los casos por semilla y las pistas ya marcadas no cambian. **Descartado por Josu:** que
+    el generador de Medio haga que no se necesite.
+  - Mapa («hay mucho ruido»): fuera las × automáticas de fila y columna (la casilla se apaga; la × es solo la del jugador); fuera el «?» de
+    los «quizá» (mini retratos más grandes); las fichas ya no quedan tapadas por el nombre de la estancia (`labelledCells`).
+  - Con una pista tocada (`spotlight`) el mapa enseña solo las personas y objetos que nombra; el resto, en sombra. El ojo junto a «5 / 10»
+    (o tocar la pista) enseña todo otra vez; también vuelve solo al mover una ficha que la pista no nombra, al borrar y al deshacer.
+  - Verificado: `SabuesoHard` 400 por nivel, `GamesLanguage` (`all`, `fingerprint`), `FreeTier`, huella del Fácil idéntica, partidas con toques en
+    Medio y Difícil (con el ojo y la última pista), capturas en iPhone e iPad. **Sin verificar:** iPhone real, exterior del Duo, VoiceOver.

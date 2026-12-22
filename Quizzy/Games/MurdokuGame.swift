@@ -97,6 +97,8 @@ struct MurdokuPuzzle: Identifiable, Sendable, Hashable {
         case cornerOfRoom(person: Int, room: Int)
         /// Solo con objetos: pistas que hablan de quien llevaba un objeto (`MurdokuHard.swift`).
         case item(ItemClue)
+        /// Regla del juego, no dato del caso: siempre la última en Medio y Difícil, donde la mitad de los casos la necesita.
+        case oneWithVictim
     }
 
     let id: String
@@ -156,6 +158,8 @@ struct MurdokuPuzzle: Identifiable, Sendable, Hashable {
             return "\(suspects[person]) estaba en una esquina de la estancia \(rooms[room])."
         case .item(let clue):
             return itemClueText(clue)
+        case .oneWithVictim:
+            return "Con la víctima había una sola persona: el asesino."
         }
     }
 
@@ -418,7 +422,7 @@ struct MurdokuPuzzle: Identifiable, Sendable, Hashable {
         case .cornerOfRoom(let person, let room):
             return roomMap[positions[person].row][positions[person].col] == room
                 && isRoomCorner(positions[person], room: room, roomMap: roomMap)
-        case .item:
+        case .item, .oneWithVictim:
             return true   // el Fácil no lleva objetos; los otros tienen su propio solucionador
         }
     }
@@ -677,7 +681,9 @@ struct MurdokuGame: View {
     /// Se guardan con el resto de anotaciones, clave "k<índice>".
     @State private var checkedClues: Set<Int> = []
     /// Pista tocada: sombrea en el tablero dónde se cumple y recuadra de qué habla. No se guarda.
-    @State private var focusedClue: Int?
+    @State private var focusedClue: Int? { didSet { spotlight = focusedClue != nil } }
+    /// Con una pista tocada el mapa solo enseña lo que esa pista nombra. Se apaga al tocar el tablero con otra ficha.
+    @State private var spotlight = false
     @State private var toast: PZToast?
     private let tick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
@@ -904,15 +910,28 @@ struct MurdokuGame: View {
             clueStep(-1, icon: "chevron.left", label: t("Pista anterior", "Previous clue"))
             Group {
                 if let focusedClue {
-                    VStack(spacing: 1) {
-                    Text("\(focusedClue + 1) / \(puzzle.clues.count)")
-                        .font(.caption2.weight(.semibold)).monospacedDigit()
-                        .foregroundStyle(MurdokuTheme.textMuted)
-                        .accessibilityHidden(true)
-                    Text(clueAttributed(puzzle.clues[focusedClue], checked: checkedClues.contains(focusedClue), font: .subheadline))
-                        .strikethrough(checkedClues.contains(focusedClue))
-                        .accessibilityLabel("\(focusedClue + 1). \(puzzle.clueText(puzzle.clues[focusedClue]))")
+                    Button {
+                        spotlight.toggle()
+                        PZHaptics.tick()
+                    } label: {
+                        VStack(spacing: 1) {
+                            HStack(spacing: 5) {
+                                Text("\(focusedClue + 1) / \(puzzle.clues.count)").monospacedDigit()
+                                Image(systemName: spotlight ? "eye.fill" : "eye.slash")
+                                    .foregroundStyle(spotlight ? MurdokuTheme.accent : MurdokuTheme.textMuted)
+                            }
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(MurdokuTheme.textMuted)
+                            Text(clueAttributed(puzzle.clues[focusedClue], checked: checkedClues.contains(focusedClue), font: .subheadline))
+                                .strikethrough(checkedClues.contains(focusedClue))
+                        }
+                        .frame(maxWidth: .infinity, minHeight: MurdokuTheme.itemRowHeight)
+                        .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("\(focusedClue + 1). \(puzzle.clueText(puzzle.clues[focusedClue]))")
+                    .accessibilityHint(t("Enseña en el mapa solo esta pista, o todo", "Shows only this clue on the map, or everything"))
+                    .accessibilityAddTraits(spotlight ? .isSelected : [])
                 } else {
                     Text(toolInstructions).foregroundStyle(MurdokuTheme.textMuted)
                 }
@@ -1071,7 +1090,7 @@ struct MurdokuGame: View {
             .accessibilityLabel(t("Pista \(index + 1)", "Clue \(index + 1)"))
             .accessibilityValue(isChecked ? t("Marcada", "Checked") : t("Sin marcar", "Unchecked"))
             Button {
-                focusedClue = isFocused ? nil : index
+                if isFocused && !spotlight { spotlight = true } else { focusedClue = isFocused ? nil : index }
                 PZHaptics.tick()
             } label: {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -1142,6 +1161,8 @@ struct MurdokuGame: View {
              .westOfObject(_, let object), .eastOfObject(_, let object), .onObject(_, let object),
              .item(.besideObject(_, let object)), .item(.onObject(_, let object)):
             cells.insert(puzzle.objects[object].cell)
+        case .oneWithVictim:
+            cells.insert(puzzle.victim)
         case .northOf, .westOf, .item(.northOf), .item(.westOf), .item(.carried):
             break
         }
@@ -1156,6 +1177,18 @@ struct MurdokuGame: View {
             case .item(let item): itemCells[item]
             }
         }
+    }
+
+    /// Lo que nombra la pista tocada, o nil si el mapa se ve entero.
+    private var litTokens: Set<MurdokuPuzzle.Token>? {
+        guard spotlight, let focusedClue else { return nil }
+        let clue = puzzle.clues[focusedClue]
+        return clue == .oneWithVictim ? Set(puzzle.suspects.indices.map { .person($0) }) : Set(clue.tokens)
+    }
+
+    /// Al mover una ficha que la pista no nombra se vuelve al mapa entero: si no, no se vería lo que se acaba de poner.
+    private func touched(_ token: MurdokuPuzzle.Token) {
+        if let litTokens, !litTokens.contains(token) { spotlight = false }
     }
 
     private func suspectRole(_ index: Int) -> String {
@@ -1193,8 +1226,9 @@ struct MurdokuGame: View {
 
     private func board(side: CGFloat) -> some View {
         let cellSide = side / CGFloat(puzzle.size)
-        let focus = focusedClue.map { focusCells(puzzle.clues[$0]) } ?? []
-        let zone = focusedClue.flatMap { clueZone(puzzle.clues[$0]) }
+        let shown = spotlight ? focusedClue.map { puzzle.clues[$0] } : nil
+        let focus = shown.map(focusCells) ?? [], zone = shown.flatMap(clueZone), lit = litTokens
+        let labelled = labelledCells(cellSide: cellSide)
         let shape = RoundedRectangle(cornerRadius: MurdokuTheme.boardRadius, style: .continuous)
         return ZStack(alignment: .topLeading) {
             MurdokuTheme.boardGap
@@ -1203,7 +1237,8 @@ struct MurdokuGame: View {
                     HStack(spacing: 0) {
                         ForEach(0..<puzzle.size, id: \.self) { col in
                             let cell = GridCell(row: row, col: col)
-                            boardCell(cell, side: cellSide, isFocused: focus.contains(cell), inZone: zone?.contains(cell))
+                            boardCell(cell, side: cellSide, isFocused: focus.contains(cell), inZone: zone?.contains(cell),
+                                      lit: lit, underLabel: labelled.contains(cell))
                         }
                     }
                 }
@@ -1215,7 +1250,7 @@ struct MurdokuGame: View {
             ForEach(Array(puzzle.rooms.enumerated()), id: \.offset) { room, name in
                 let anchor = roomLabelAnchor(room)
                 Text(name.uppercased())
-                    .font(.system(size: max(9, min(15, cellSide * 0.135)), weight: .bold))
+                    .font(.system(size: roomLabelSize(cellSide), weight: .bold))
                     .tracking(0.8)
                     .foregroundStyle(MurdokuTheme.roomLabelText)
                     .lineLimit(1)
@@ -1224,12 +1259,14 @@ struct MurdokuGame: View {
                     .padding(.vertical, 2)
                     .background(MurdokuTheme.roomLabelFill, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
                     .frame(maxWidth: max(0, CGFloat(anchor.run) * cellSide - 10), alignment: .leading)
-                    .offset(x: CGFloat(anchor.cell.col) * cellSide + 6, y: CGFloat(anchor.cell.row) * cellSide + 6)
+                    .offset(x: CGFloat(anchor.cell.col) * cellSide + 4, y: CGFloat(anchor.cell.row) * cellSide + 4)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }
         }
         .frame(width: side, height: side)
+        .animation(.easeOut(duration: 0.18), value: focusedClue)
+        .animation(.easeOut(duration: 0.18), value: spotlight)
         .clipShape(shape)
         .overlay { shape.strokeBorder(MurdokuTheme.boardBorder, lineWidth: MurdokuTheme.boardBorderWidth) }
         // Volumen (2026-11-16): el tablero "flota" sobre el fondo; una sola sombra para todo el tablero.
@@ -1272,7 +1309,23 @@ struct MurdokuGame: View {
         return best
     }
 
-    private func boardCell(_ cell: GridCell, side: CGFloat, isFocused: Bool, inZone: Bool?) -> some View {
+    private func roomLabelSize(_ cellSide: CGFloat) -> CGFloat { max(9, min(15, cellSide * 0.135)) }
+
+    /// Casillas que pisa el nombre de una estancia: ahí las fichas van algo más pequeñas y pegadas abajo.
+    private func labelledCells(cellSide: CGFloat) -> Set<GridCell> {
+        guard cellSide > 0 else { return [] }   // primer pase de maquetación
+        var cells = Set<GridCell>()
+        for (room, name) in puzzle.rooms.enumerated() {
+            let anchor = roomLabelAnchor(room)
+            let width = CGFloat(name.count) * (roomLabelSize(cellSide) * 0.68 + 0.8) + 14
+            let count = min(anchor.run, max(1, Int((width / cellSide - 0.15).rounded(.up))))
+            for step in 0..<count { cells.insert(GridCell(row: anchor.cell.row, col: anchor.cell.col + step)) }
+        }
+        return cells
+    }
+
+    private func boardCell(_ cell: GridCell, side: CGFloat, isFocused: Bool, inZone: Bool?,
+                           lit: Set<MurdokuPuzzle.Token>?, underLabel: Bool) -> some View {
         let room = puzzle.room(at: cell)
         let manualExcluded = excluded.contains(excludedKey(cell))
         let occupant = confirmedOccupant(at: cell)
@@ -1287,7 +1340,13 @@ struct MurdokuGame: View {
         let autoExcluded = isEmpty && rowColTaken(by: cell)
         let isConflict = isEmpty && cell == conflictCell
         let blocked = isVictim || (object?.kind.blocksPerson ?? false)
-        let showCross = isEmpty && (isConflict || manualExcluded || (autoExcluded && !blocked))
+        // Donde ya no cabe nadie la casilla se apaga, sin × (llenaban medio tablero de ruido). La × es solo la del jugador.
+        let ruledOut = autoExcluded && !blocked
+        let showCross = isEmpty && (isConflict || (manualExcluded && inZone != false))
+        let litOccupant = occupant.map { lit?.contains(.person($0)) ?? true } ?? false
+        let litItem = item.map { lit?.contains(.item($0)) ?? true } ?? false
+        let notedLit = noted.filter { lit?.contains(.person($0)) ?? true }
+        let notedItemsLit = notedItems.filter { lit?.contains(.item($0)) ?? true }
         let inner = RoundedRectangle(cornerRadius: MurdokuTheme.cellRadius, style: .continuous)
         return ZStack {
             roomColor(room)
@@ -1296,9 +1355,14 @@ struct MurdokuGame: View {
                 MurdokuTheme.furnitureLift
                 FurnitureIcon(kind: object.kind, tint: MurdokuTheme.furnitureTint)
                     .padding(side * 0.2)
-                    .opacity(isEmpty && !showCross && noted.isEmpty && notedItems.isEmpty ? 1 : 0.35)
+                    .offset(y: underLabel ? side * 0.1 : 0)
+                    .opacity(isEmpty && !showCross && notedLit.isEmpty && notedItemsLit.isEmpty ? 1 : 0.35)
             }
-            if let inZone { inZone ? Color.white.opacity(0.20) : Color.black.opacity(0.50) }
+            if let inZone {
+                if inZone { Color.white.opacity(ruledOut ? 0.07 : 0.25) } else if !(isVictim && isFocused) { Color.black.opacity(0.50) }
+            } else if ruledOut {
+                Color.black.opacity(0.34)
+            }
             if isFocused {
                 if inZone == nil { Color.white.opacity(0.10) }
                 inner.strokeBorder(MurdokuTheme.focusLine, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
@@ -1312,48 +1376,48 @@ struct MurdokuGame: View {
                     .foregroundStyle(isConflict ? MurdokuTheme.text : MurdokuTheme.mark)
                     .opacity(manualExcluded || isConflict ? 1 : 0.30)
             }
-            if !noted.isEmpty || !notedItems.isEmpty {
-                if !showCross && item == nil {
-                    // Con dos filas de notas (sospechosos y objetos) el «?» se encoge para no taparse.
-                    let twoRows = !noted.isEmpty && !notedItems.isEmpty
-                    Text("?")
-                        .font(.system(size: side * (twoRows ? 0.36 : 0.52), weight: .heavy, design: .rounded))
-                        .foregroundStyle(MurdokuTheme.mark)
-                        .offset(y: -side * (twoRows ? 0.15 : 0.07))
-                }
-                // Quién podría estar aquí: mini retratos, no solo color.
+            if !notedLit.isEmpty || !notedItemsLit.isEmpty {
+                // Quién podría estar aquí: mini retratos, no solo color. Cuantos menos, más grandes.
+                let limit = hasItems ? 0.31 : 0.36
                 VStack(spacing: 2) {
-                    if !notedItems.isEmpty {
+                    if !notedItemsLit.isEmpty {
                         HStack(spacing: 1) {
-                            ForEach(notedItems, id: \.self) { index in
-                                MurdokuItemTile(kind: puzzle.items[index].kind, size: side * 0.18)
-                                    .opacity(index == selectedItem ? 1 : 0.7)
+                            ForEach(notedItemsLit, id: \.self) { index in
+                                MurdokuItemTile(kind: puzzle.items[index].kind, size: side * min(limit, 0.88 / CGFloat(notedItemsLit.count)))
+                                    .opacity(index == selectedItem || lit != nil ? 1 : 0.7)
                             }
                         }
                     }
-                    if !noted.isEmpty {
-                        HStack(spacing: hasItems ? 1 : 2) {
-                            ForEach(noted, id: \.self) { person in
-                                MurdokuAvatarTile(index: puzzle.cast[person], color: suspectColor(person), size: side * (hasItems ? 0.18 : 0.19))
-                                    .opacity(person == selected && selectedItem == nil ? 1 : 0.6)
+                    if !notedLit.isEmpty {
+                        HStack(spacing: 1) {
+                            ForEach(notedLit, id: \.self) { person in
+                                MurdokuAvatarTile(index: puzzle.cast[person], color: suspectColor(person), size: side * min(limit, 0.88 / CGFloat(notedLit.count)))
+                                    .opacity((person == selected && selectedItem == nil) || lit != nil ? 1 : 0.7)
                             }
                         }
                     }
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-                .padding(.bottom, side * 0.05)
+                .opacity(showCross || ruledOut ? 0.4 : 1)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: underLabel ? .bottom : .center)
+                .padding(.bottom, underLabel ? side * 0.04 : 0)
             }
-            if let occupant {
-                MurdokuAvatarTile(index: puzzle.cast[occupant], color: suspectColor(occupant), size: side * 0.76)
-                    .shadow(color: .black.opacity(0.35), radius: 4, y: 2)
+            if let occupant, litOccupant || !litItem {
+                MurdokuAvatarTile(index: puzzle.cast[occupant], color: suspectColor(occupant), size: side * (underLabel ? 0.62 : 0.76))
+                    .shadow(color: .black.opacity(litOccupant ? 0.35 : 0), radius: 4, y: 2)
+                    .compositingGroup()
+                    .opacity(litOccupant ? 1 : 0.2)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: underLabel ? .bottom : .center)
+                    .padding(.bottom, underLabel ? side * 0.04 : 0)
             }
-            if let item {
-                // Con el sospechoso puesto, el objeto va en la esquina; solo, ocupa la casilla.
-                MurdokuItemTile(kind: puzzle.items[item].kind, size: side * (occupant == nil ? 0.52 : 0.38))
-                    .shadow(color: .black.opacity(0.35), radius: 3, y: 1)
-                    .offset(y: occupant == nil && noted.isEmpty ? side * 0.06 : 0)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: occupant == nil ? .center : .bottomTrailing)
-                    .padding(occupant == nil ? 0 : side * 0.04)
+            if let item, litItem || (occupant == nil && notedLit.isEmpty) {
+                // Con el sospechoso a la vista, el objeto va en la esquina; solo, ocupa la casilla.
+                let corner = litOccupant
+                MurdokuItemTile(kind: puzzle.items[item].kind, size: side * (corner ? 0.38 : 0.52))
+                    .shadow(color: .black.opacity(litItem ? 0.35 : 0), radius: 3, y: 1)
+                    .opacity(litItem ? 1 : 0.2)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity,
+                           alignment: corner ? .bottomTrailing : underLabel || !notedLit.isEmpty ? .bottom : .center)
+                    .padding(corner || underLabel ? side * 0.04 : 0)
             }
         }
         .overlay {
@@ -1550,6 +1614,7 @@ struct MurdokuGame: View {
     }
 
     private func placeItem(_ item: Int, at cell: GridCell) {
+        touched(.item(placedItem(at: cell) ?? item))
         conflictCell = nil
         // Tocar una casilla que ya tiene objeto lo quita, como con los sospechosos.
         if let there = placedItem(at: cell) {
@@ -1567,6 +1632,7 @@ struct MurdokuGame: View {
     }
 
     private func toggleItemCandidate(_ item: Int, at cell: GridCell) {
+        touched(.item(item))
         conflictCell = nil
         let key = itemCandidateKey(item, cell)
         if !candidates.contains(key) {
@@ -1593,6 +1659,7 @@ struct MurdokuGame: View {
     /// Clears a cell entirely: the global "nobody here" mark, every
     /// suspect's "maybe here" note, and whoever's confirmed there.
     private func eraseCell(_ cell: GridCell) {
+        spotlight = false
         pushUndo()
         conflictCell = nil
         excluded.remove(excludedKey(cell))
@@ -1609,6 +1676,7 @@ struct MurdokuGame: View {
     }
 
     private func toggleCandidate(_ cell: GridCell) {
+        touched(.person(selected))
         conflictCell = nil
         let key = candidateKey(person: selected, cell: cell)
         // Un «quizá» solo cabe donde se podría colocar al sospechoso: mismas reglas que
@@ -1637,6 +1705,7 @@ struct MurdokuGame: View {
     }
 
     private func attemptConfirm(_ cell: GridCell) {
+        touched(.person(confirmedOccupant(at: cell) ?? selected))
         conflictCell = nil
         let blockingFurniture = puzzle.objects.first { $0.cell == cell }?.kind.blocksPerson ?? false
         guard cell != puzzle.victim, !blockingFurniture else {
@@ -1697,6 +1766,7 @@ struct MurdokuGame: View {
             PZHaptics.error()
             return
         }
+        spotlight = false
         excluded = last.excluded
         confirmed = last.confirmed
         candidates = last.candidates
@@ -1776,7 +1846,7 @@ struct MurdokuGame: View {
 
     #if DEBUG
     /// Ayuda de verificación, solo Debug y solo en memoria (no guarda nada):
-    /// NR_MURDOKU_DEMO=marks|clue|solved|closed prepara un estado para las
+    /// NR_MURDOKU_DEMO=marks|clue|rule|n<pista>|solved|closed prepara un estado para las
     /// capturas.
     private func applyDebugDemo() {
         guard let demo = ProcessInfo.processInfo.environment["NR_MURDOKU_DEMO"], !demo.isEmpty else { return }
@@ -1804,6 +1874,8 @@ struct MurdokuGame: View {
                 for cell in free.prefix(2) { for item in loose.prefix(2) { candidates.insert(itemCandidateKey(item, cell)) } }
                 selectedItem = loose.first
             }
+            if demo == "rule" { focusedClue = puzzle.clues.count - 1 }
+            if demo.hasPrefix("n"), let n = Int(demo.dropFirst()) { focusedClue = min(max(n, 1), puzzle.clues.count) - 1 }
             if demo == "clue" {
                 checkedClues = Set(puzzle.clues.indices.prefix(3))
                 // Mejor una «al sur de la mesa»: enseña la zona sombreada.

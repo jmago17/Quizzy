@@ -213,7 +213,7 @@ extension MurdokuPuzzle {
                                    title: scene.theme.titles[rng.int(scene.theme.titles.count)],
                                    intro: scene.theme.intro.replacingOccurrences(of: "{victim}", with: report),
                                    cast: MurdokuCharacter.pick(seed: seed), rooms: scene.rooms, roomMap: scene.roomMap,
-                                   victim: scene.victim, objects: scene.objects, clues: rng.shuffled(clues),
+                                   victim: scene.victim, objects: scene.objects, clues: rng.shuffled(clues) + [.oneWithVictim],
                                    solution: scene.solution, items: items, itemSolution: itemCells)
         return (puzzle, flaws)
     }
@@ -243,6 +243,7 @@ extension MurdokuPuzzle {
         switch clue {
         case .inRoom(_, let r), .aloneInRoom(_, let r), .item(.inRoom(_, let r)): return free { room(at: $0) == r }
         case .notInRoom(_, let r): return free { room(at: $0) != r }
+        case .oneWithVictim: return free { room(at: $0) == victimRoom }
         case .cornerOfRoom(_, let r), .item(.cornerOfRoom(_, let r)):
             return free { room(at: $0) == r && Self.isRoomCorner($0, room: r, roomMap: roomMap) }
         case .besideObject(_, let o), .item(.besideObject(_, let o)): return free { Self.beside($0, target(o), roomMap) }
@@ -269,6 +270,7 @@ extension MurdokuPuzzle.Clue {
              .onObject(let p, _), .cornerOfRoom(let p, _): [.person(p)]
         case .northOf(let a, let b), .westOf(let a, let b): [.person(a), .person(b)]
         case .item(let clue): clue.tokens
+        case .oneWithVictim: []
         }
     }
     /// De quién es la pista si lo relaciona con el plano (y no con otro sospechoso u objeto).
@@ -404,6 +406,7 @@ struct MurdokuDeduction {
         case .southOfObject(let p, let o): return .cells(p, Self.mask(scene) { $0.row > cell(o).row })
         case .westOfObject(let p, let o): return .cells(p, Self.mask(scene) { $0.col < cell(o).col })
         case .eastOfObject(let p, let o): return .cells(p, Self.mask(scene) { $0.col > cell(o).col })
+        case .oneWithVictim: return .cells(0, ~0)   // ya va siempre en `propagate`
         case .northOf(let a, let b): return .north(a, b)
         case .westOf(let a, let b): return .west(a, b)
         case .item(.inRoom(let i, let r)): return room(5 + i, r)
