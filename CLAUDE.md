@@ -1589,3 +1589,11 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     (o tocar la pista) enseña todo otra vez; también vuelve solo al mover una ficha que la pista no nombra, al borrar y al deshacer.
   - Verificado: `SabuesoHard` 400 por nivel, `GamesLanguage` (`all`, `fingerprint`), `FreeTier`, huella del Fácil idéntica, partidas con toques en
     Medio y Difícil (con el ojo y la última pista), capturas en iPhone e iPad. **Sin verificar:** iPhone real, exterior del Duo, VoiceOver.
+- 2026-12-22 (8) — **Sabueso Medio: fuera la pista de una en una sobre los controles; mapa más grande.** Pedido por Josu («en Medio, quita
+  la pista de arriba, y haz más grande el mapa»). `hasStepper` = solo Difícil; `controlsReserveItems` = 290 (antes 368).
+  - Lado del mapa: iPhone 18 Pro 310 → 370 pt (todo el ancho), exterior del Duo +31 %. «Comprobar el caso» sigue a la vista sin desplazar.
+    En iPad no cambia: allí manda el ancho de la columna.
+  - Las pistas de Medio, en la lista de debajo (tocar una filtra el mapa igual, pero hay que volver a subir para verlo, como en Fácil). La
+    ayuda del toque pasa debajo del botón. Difícil sigue igual.
+  - Verificado: partidas con toques en Medio y Difícil, `GamesLanguage`, `FreeTier`, capturas en iPhone, exterior del Duo e iPad (simulador).
+    **Sin verificar:** iPhone y Duo reales, VoiceOver.

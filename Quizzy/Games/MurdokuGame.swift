@@ -762,8 +762,15 @@ struct MurdokuGame: View {
 
     /// Medio y Difícil.
     private var hasItems: Bool { puzzle.level != .easy }
+    /// La pista de una en una, solo en Difícil: en Medio su sitio es del mapa (pedido por Josu).
+    private var hasStepper: Bool { puzzle.level == .hard }
+    /// Alto de los controles hasta «Comprobar el caso». En Medio, medido: el mapa se queda todo lo demás.
     private var controlsReserve: CGFloat {
-        MurdokuTheme.controlsReserve + (hasItems ? MurdokuTheme.itemRowHeight + MurdokuTheme.controlGap : 0)
+        switch puzzle.level {
+        case .easy: MurdokuTheme.controlsReserve
+        case .medium: MurdokuTheme.controlsReserveItems
+        case .hard: MurdokuTheme.controlsReserve + MurdokuTheme.itemRowHeight + MurdokuTheme.controlGap
+        }
     }
 
     /// iPad: tablero y controles a la izquierda, pistas a la derecha.
@@ -793,12 +800,12 @@ struct MurdokuGame: View {
 
     private var controls: some View {
         VStack(spacing: MurdokuTheme.controlGap) {
-            if hasItems { clueStepper }
+            if hasStepper { clueStepper }
             toolPicker
             suspectChips
             if hasItems { itemChips }
             checkButton
-            if !hasItems {
+            if !hasStepper {
                 Text(toolInstructions)
                     .font(.footnote)
                     .foregroundStyle(MurdokuTheme.textMuted)
@@ -903,7 +910,7 @@ struct MurdokuGame: View {
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }
 
-    /// Con objetos: las pistas de una en una junto al tablero, para no desplazarse con diez pistas.
+    /// Difícil: las pistas de una en una junto al tablero, para no desplazarse con diez pistas.
     /// Es la misma pista elegida que en la lista (`focusedClue`); sin ninguna, dice qué hace el toque.
     private var clueStepper: some View {
         HStack(spacing: 0) {

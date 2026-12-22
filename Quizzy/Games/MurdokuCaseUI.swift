@@ -69,6 +69,8 @@ enum MurdokuTheme {
     /// Alto que se reserva bajo el tablero (segmentado, fichas, botón, ayuda)
     /// para que en horizontal quepa todo sin desplazarse.
     static let controlsReserve: CGFloat = 300
+    /// Medio: separación, segmentado, sospechosos, objetos, botón y margen de abajo.
+    static let controlsReserveItems: CGFloat = 290
     /// Con objetos: su fila y la separación.
     static let itemRowHeight: CGFloat = 56
     static let boardMaxSide: CGFloat = 560
