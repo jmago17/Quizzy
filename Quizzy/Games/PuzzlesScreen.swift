@@ -102,6 +102,7 @@ struct PuzzlesScreen: View {
     @State private var arcadeGame = PhoneArcade.planes
     /// Nivel del próximo «Otro sudoku» (Fácil, Medio o Rápido).
     @State private var sudokuNext: SudokuLevel = .medium
+    @State private var murdokuNext: MurdokuPuzzle.Level = .medium
     @AppStorage(Squadron.bestKey, store: PuzzleProgress.shared.defaults) private var squadronBest = 0
     @AppStorage(PhoneAliens.bestKey, store: PuzzleProgress.shared.defaults) private var aliensBest = 0
     @AppStorage(PhoneLeaks.bestKey, store: PuzzleProgress.shared.defaults) private var leaksBest = 0
@@ -233,7 +234,14 @@ struct PuzzlesScreen: View {
             // Sin pasar por el menú: la ruta pasa directamente a la partida nueva cuando está lista.
             // Sudoku: otro del mismo nivel (si era el diario difícil, uno medio: difícil no se ofrece suelto).
             if kind == .sudoku, case .s(let p)? = route { sudokuNext = SudokuGame.choices.contains(p.level) ? p.level : .medium }
+            // Sabueso: otro del mismo nivel.
+            if kind == .murdoku, case .k(let p)? = route { murdokuNext = p.level }
             newPuzzle(kind, openWhenReady: true)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .pzNewMurdoku)) { note in
+            guard let raw = note.object as? String, let level = MurdokuPuzzle.Level(rawValue: raw), offered.contains(.murdoku) else { return }
+            murdokuNext = level
+            newPuzzle(.murdoku, openWhenReady: true)
         }
         .onReceive(NotificationCenter.default.publisher(for: .pzNewSudoku)) { note in
             guard let raw = note.object as? String, let level = SudokuLevel(rawValue: raw), offered.contains(.sudoku) else { return }
@@ -273,6 +281,10 @@ struct PuzzlesScreen: View {
             if let raw = ProcessInfo.processInfo.environment["NR_SUDOKU_LEVEL"], let level = SudokuLevel(rawValue: raw) {
                 route = .s(SudokuPuzzle.make(seed: 20261206, level: level))
             }
+            // NR_MURDOKU_LEVEL=hard (con NR_GAME=murdoku): abre un Sabueso Difícil fijo en vez del diario.
+            if ProcessInfo.processInfo.environment["NR_MURDOKU_LEVEL"] == "hard" {
+                route = .k(MurdokuPuzzle.generateHard(seed: 20261222))
+            }
             // NR_CROSS_BIG=1 abre un crucigrama grande de 9×9 (el de los domingos), para capturas.
             if ProcessInfo.processInfo.environment["NR_CROSS_BIG"] == "1",
                let p = MiniCrosswordGenerator.generate(seed: 20261215) {
@@ -306,6 +318,8 @@ struct PuzzlesScreen: View {
             ForEach(offered) { kind in
                 if kind == .sudoku {
                     Menu(AppLanguage.text("Nuevo Sudoku", "New Sudoku"), systemImage: kind.symbol) { sudokuChoices }
+                } else if kind == .murdoku {
+                    Menu(AppLanguage.text("Nuevo \(kind.title)", "New \(kind.title)"), systemImage: kind.symbol) { murdokuChoices }
                 } else {
                     Button(AppLanguage.text("Nuevo \(kind.title)", "New \(kind.title)"), systemImage: kind.symbol) { newPuzzle(kind) }
                 }
@@ -647,6 +661,8 @@ struct PuzzlesScreen: View {
         }
         if kind == .sudoku {
             Menu(AppLanguage.text("Generar otro", "Generate another"), systemImage: "sparkles") { sudokuChoices }
+        } else if kind == .murdoku {
+            Menu(AppLanguage.text("Generar otro", "Generate another"), systemImage: "sparkles") { murdokuChoices }
         } else {
             Button(AppLanguage.text("Generar otro", "Generate another"), systemImage: "sparkles") { newPuzzle(kind) }
         }
@@ -658,6 +674,16 @@ struct PuzzlesScreen: View {
             Button(level == .quick ? AppLanguage.text("Rápido · 6 × 6", "Quick · 6 × 6") : level.title) {
                 sudokuNext = level
                 newPuzzle(.sudoku)
+            }
+        }
+    }
+
+    /// Sabueso fuera del diario: Medio (el de siempre) o Difícil (con objetos).
+    @ViewBuilder private var murdokuChoices: some View {
+        ForEach(MurdokuPuzzle.Level.allCases, id: \.self) { level in
+            Button(level.menuTitle) {
+                murdokuNext = level
+                newPuzzle(.murdoku)
             }
         }
     }
@@ -680,7 +706,7 @@ struct PuzzlesScreen: View {
             let recentWords: Set<String> = kind == .wordle
                 ? Set(progress.recentWordleAnswers(language: language)) : Set<String>()
             let defaults = progress.defaults
-            let sudokuLevel = sudokuNext
+            let sudokuLevel = sudokuNext, murdokuLevel = murdokuNext
             let game: AnyPuzzle? = await Task.detached(priority: .userInitiated) {
                 switch kind {
                 case .wordle:
@@ -689,6 +715,8 @@ struct PuzzlesScreen: View {
                     // Si hay uno ya preparado, instantáneo; si no, se genera (unos segundos en español).
                     if let ready = AnygramPrefetch.take(language: language, defaults: defaults) { return .a(ready) }
                     return Self.make(kind, seed: seed, language: language)
+                case .murdoku:
+                    return .k(MurdokuPuzzle.generate(seed: seed, level: murdokuLevel))
                 default:
                     return Self.make(kind, seed: seed, language: language, sudoku: sudokuLevel)
                 }
@@ -830,7 +858,7 @@ enum AnyPuzzle: Identifiable, Sendable, Hashable {
         case .a(let p): return AppLanguage.text("\(p.answers.count) palabras cruzadas", "\(p.answers.count) crossing words")
         case .b:        return AppLanguage.text("7 × 7 · 5 rondas de 3 disparos", "7 × 7 · 5 rounds of 3 shots")
         case .u(let p): return AppLanguage.text("\(p.suspects.count) sospechosos · \(p.difficulty.title)", "\(p.suspects.count) suspects · \(p.difficulty.title)")
-        case .k(let p): return AppLanguage.text("\(p.size) × \(p.size) · \(p.suspects.count) sospechosos", "\(p.size) × \(p.size) · \(p.suspects.count) suspects")
+        case .k(let p): return AppLanguage.text("\(p.size) × \(p.size) · \(p.suspects.count) sospechosos", "\(p.size) × \(p.size) · \(p.suspects.count) suspects") + (p.level == .hard ? " · \(p.level.title)" : "")
         case .x(let p): return AppLanguage.text("\(p.entries.count) palabras cruzadas", "\(p.entries.count) crossing words")
         case .r:        return AppLanguage.text("4 casillas · 6 colores · 7 intentos", "4 slots · 6 colours · 7 attempts")
         case .f:        return AppLanguage.text("Sin fin · 3 vidas", "Endless · 3 lives")

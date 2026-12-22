@@ -44,6 +44,7 @@ func runLogicLanguageChecks() {
         case .inRoom(let a, let r): return p.room(at: cells[a]) == r
         case .notInRoom(let a, let r): return p.room(at: cells[a]) != r
         case .aloneInRoom(let a, let r): return p.room(at: cells[a]) == r && cells.filter { p.room(at: $0) == r }.count == 1
+        case .item: preconditionFailure("el Medio no lleva objetos")   // el Difícil: Tests/SabuesoHard
         case .northOf(let a, let b): return cells[a].row < cells[b].row
         case .westOf(let a, let b): return cells[a].col < cells[b].col
         case .besideObject(let a, let b):

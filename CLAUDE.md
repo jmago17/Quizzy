@@ -1503,3 +1503,25 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     `Trocitos`, `Sudoku`, `Arrows`, `Decoder`, `ReviewPrompt`, `Fleet`. **Sin verificar:** nada en pantalla (no hay cambio visual
     esperado con los juegos en español); una partida guardada antigua con id `en-` (no se abre desde la app desde el 2026-12-20).
   - «Internal TestFlight Build» lanzado con `main` en `0855e47` → build **181** (1.3.3; solo interno, el público no).
+- 2026-12-22 (2) — **Sabueso Difícil, con objetos** (mezcla de Sabueso y Elemental; pedido de Josu: «hazla en Difícil y luego
+  retiramos Elemental»). **PENDIENTE: retirar Elemental cuando Josu haya probado el Difícil** (toca reparto gratuito por días de
+  `FreeTier.freeMystery`, tabla `kuizzy.daily.murdle`, catálogo, textos de tienda y tests de catálogo). No se ha tocado nada de eso.
+  - Por qué: medido en 400 casos, en Elemental el culpable y el arma son SIEMPRE los únicos que no salen en las pistas (se resuelve
+    leyendo, sin cuadrícula). En Sabueso Medio el asesino es el único sin pista propia en el 82 %.
+  - Juego: además de los 5 sospechosos hay 5 objetos (uno por clase: dibujos y palabras distintos) que se colocan o anotan como
+    «Quizá» igual que una persona. El objeto es un dato de la CASILLA (se puede poner sin saber quién está). Un objeto puesto
+    cuenta como «aquí hay alguien» para fila y columna. Se guardan en `fill` con `o<objeto>` e `i<objeto>-f-c`.
+  - Generador en `MurdokuHard.swift` (sin SwiftUI). `MurdokuDeduction` tacha casillas y nunca supone: un caso solo vale si llega al
+    final así → solución única y sin tantear. Se quita toda pista que sobra; quedan 7–10. Exige que sin las pistas de
+    objetos no se pueda situar a la gente, y que ni el asesino ni su arma se delaten por ser los únicos sin pista.
+  - Dónde: solo fuera del diario (de pago, como los demás «otro»): menú + de la portada, «Generar otro», menú … del juego y
+    «Siguiente caso» (mismo nivel). **El diario sigue en Medio y no cambia**: `makeScene` se sacó de `generate` sin tocar el orden
+    de `rng`; huella idéntica en 1.500 semillas. Ids `murdoku-h-<semilla>`. Tiempos en serie propia (`murdoku-hard`):
+    no entran en la media ni el récord del Medio. La media inicial de 20 min es a ojo, sin medir.
+  - En Difícil, barra de pistas bajo el tablero (con 10 pistas la lista queda lejos) en vez del texto de ayuda. Descartado: arrastrar
+    objetos y una matriz persona/objeto (era lo que hacía farragoso a Elemental).
+  - Capturas: `NR_GAME=murdoku NR_MURDOKU_LEVEL=hard` (+ `NR_MURDOKU_DEMO`). Partida automática fuera del repo: `sabueso_ui.sh`.
+  - Verificado: build; `Tests/SabuesoHard/run.sh 1200` (fuerza bruta independiente: 1 solución, pistas ciertas, determinista);
+    `GamesLanguage` (`all`, `fingerprint`), `FreeTier`, `Sudoku`, `ReviewPrompt`; caso completo con toques en el iPhone 18 Pro (rechazos,
+    deshacer, cerrar y reabrir, resolver, siguiente, cambiar a Medio); captura en iPad. **Sin verificar:** si la dificultad
+    gusta (nadie ha jugado uno entero pensando), iPhone real, VoiceOver, letra grande y la pantalla exterior del Duo.
