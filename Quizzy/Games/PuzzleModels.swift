@@ -344,11 +344,12 @@ final class PuzzleProgress: ObservableObject {
     }
 
     /// Stores a completed attempt once and keeps only the latest 30 samples.
-    func recordTime(_ seconds: TimeInterval, kind: PuzzleKind, puzzleID: String) {
+    /// `sample`: serie de tiempos propia (Sabueso Difícil), para no mezclarla con la media y el récord del juego.
+    func recordTime(_ seconds: TimeInterval, kind: PuzzleKind, puzzleID: String, sample: String? = nil) {
         guard seconds >= 5, completedTime(puzzleID) == nil else { return }
         var all = timingRaw
         let language = PuzzleLanguage.from(puzzleID: puzzleID)
-        let sampleKey = Self.languageKey(kind.rawValue, language: language, kind: kind)
+        let sampleKey = Self.languageKey(sample ?? kind.rawValue, language: language, kind: kind)
         var samples = all[sampleKey] ?? []
         samples.append(seconds)
         all[sampleKey] = Array(samples.suffix(30))
@@ -373,8 +374,8 @@ final class PuzzleProgress: ObservableObject {
         timingRaw["completed:\(puzzleID)"]?.first
     }
 
-    func personalAverage(_ kind: PuzzleKind) -> TimeInterval? {
-        let samples = timingRaw[Self.languageKey(kind.rawValue, language: AppLanguage.puzzles, kind: kind)] ?? []
+    func personalAverage(_ kind: PuzzleKind, sample: String? = nil) -> TimeInterval? {
+        let samples = timingRaw[Self.languageKey(sample ?? kind.rawValue, language: AppLanguage.puzzles, kind: kind)] ?? []
         guard samples.count >= 3 else { return nil }
         return samples.reduce(0, +) / Double(samples.count)
     }

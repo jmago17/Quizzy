@@ -47,6 +47,7 @@ sources.append(_pass[_pass.index('enum FreeTier'):_pass.index('/// Estado de la 
 for name, types in [('MurdleGame.swift',['struct MurdlePuzzle','struct MurdokuPuzzle'])]:
     text=(games/name).read_text()
     sources += [block(text,t) for t in types]
+sources.append(core('MurdokuHard.swift'))
 sources.append((Path(__file__).parent/'main.swift').read_text())
 for name in ['logic_checks.swift','word_checks.swift','spanish_wide.swift']:
     p=Path(__file__).parent/name

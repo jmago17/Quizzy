@@ -8,6 +8,11 @@
 
 import SwiftUI
 
+extension Notification.Name {
+    /// «Otro caso» con nivel (`object` = `MurdokuPuzzle.Level.rawValue`).
+    static let pzNewMurdoku = Notification.Name("kuizzy.murdoku.new")
+}
+
 /// Único sitio para ajustar colores y medidas de Murdoku. La pantalla usa
 /// siempre esta paleta oscura, sea cual sea la apariencia del sistema.
 enum MurdokuTheme {
@@ -43,6 +48,8 @@ enum MurdokuTheme {
     static let furnitureLift = Color.white.opacity(0.13)
     static let focusLine = hex("C9DBF5")
     static let avatarPaper = hex("F4EEE2")
+    /// Objetos del Difícil: un solo color (marfil), para no confundirlos con los de los sospechosos.
+    static let item = hex("E9D9B0")
     static let rooms = ["3F5A4C", "3F5068", "4B4265", "5C5040", "5E4150"].map(hex)
     static let suspects = ["F2B95C", "5FD0B0", "8DB7F5", "B3A1F7", "F2798B"].map(hex)
 
@@ -57,6 +64,8 @@ enum MurdokuTheme {
     /// Alto que se reserva bajo el tablero (segmentado, fichas, botón, ayuda)
     /// para que en horizontal quepa todo sin desplazarse.
     static let controlsReserve: CGFloat = 300
+    /// Difícil: la fila de objetos y su separación.
+    static let itemRowHeight: CGFloat = 56
     static let boardMaxSide: CGFloat = 560
     static let boardRadius: CGFloat = 14
     static let boardBorderWidth: CGFloat = 3
@@ -101,6 +110,72 @@ struct MurdokuAvatarTile: View {
             .background(MurdokuTheme.avatarPaper)
             .clipShape(shape)
             .overlay { shape.strokeBorder(color, lineWidth: max(1.5, size * 0.065)) }
+            .accessibilityHidden(true)
+    }
+}
+
+/// Dibujo de cada clase de objeto (Difícil), en el mismo trazo que los muebles.
+struct MurdokuItemIcon: View {
+    let kind: MurdlePuzzle.WeaponKind
+    var tint: Color = MurdokuTheme.onAccent
+
+    var body: some View {
+        GeometryReader { geo in
+            path(w: geo.size.width, h: geo.size.height)
+                .stroke(tint, style: StrokeStyle(lineWidth: max(1, geo.size.width * 0.09), lineCap: .round, lineJoin: .round))
+        }
+        .aspectRatio(1, contentMode: .fit)
+        .accessibilityHidden(true)
+    }
+
+    private func path(w: CGFloat, h: CGFloat) -> Path {
+        func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: w * x, y: h * y) }
+        var p = Path()
+        switch kind {
+        case .firearm:   // pistola: cañón, culata y gatillo
+            p.addLines([pt(0.08, 0.26), pt(0.92, 0.26), pt(0.92, 0.46), pt(0.46, 0.46), pt(0.36, 0.84), pt(0.12, 0.84), pt(0.20, 0.46), pt(0.08, 0.46)])
+            p.closeSubpath()
+            p.move(to: pt(0.62, 0.46)); p.addQuadCurve(to: pt(0.42, 0.64), control: pt(0.62, 0.64))
+        case .blade:     // hoja en diagonal, guarda y mango
+            p.addLines([pt(0.88, 0.10), pt(0.80, 0.44), pt(0.46, 0.70), pt(0.32, 0.56), pt(0.62, 0.22)])
+            p.closeSubpath()
+            p.move(to: pt(0.24, 0.50)); p.addLine(to: pt(0.52, 0.78))
+            p.move(to: pt(0.36, 0.66)); p.addLine(to: pt(0.12, 0.90))
+        case .poison:    // frasco con tapón y nivel
+            p.addRect(CGRect(x: w * 0.38, y: h * 0.08, width: w * 0.24, height: h * 0.12))
+            p.move(to: pt(0.42, 0.20)); p.addLine(to: pt(0.42, 0.38))
+            p.addQuadCurve(to: pt(0.20, 0.68), control: pt(0.20, 0.44))
+            p.addQuadCurve(to: pt(0.36, 0.92), control: pt(0.20, 0.92))
+            p.addLine(to: pt(0.64, 0.92))
+            p.addQuadCurve(to: pt(0.80, 0.68), control: pt(0.80, 0.92))
+            p.addQuadCurve(to: pt(0.58, 0.38), control: pt(0.80, 0.44))
+            p.addLine(to: pt(0.58, 0.20))
+            p.move(to: pt(0.22, 0.64)); p.addLine(to: pt(0.78, 0.64))
+        case .ligature:  // cuerda: lazo con dos cabos
+            p.addEllipse(in: CGRect(x: w * 0.20, y: h * 0.08, width: w * 0.60, height: h * 0.50))
+            p.move(to: pt(0.42, 0.57)); p.addQuadCurve(to: pt(0.72, 0.92), control: pt(0.46, 0.80))
+            p.move(to: pt(0.58, 0.57)); p.addQuadCurve(to: pt(0.28, 0.92), control: pt(0.54, 0.80))
+        case .blunt:     // maza: cabeza y mango
+            p.addRoundedRect(in: CGRect(x: w * 0.16, y: h * 0.12, width: w * 0.68, height: h * 0.30),
+                             cornerSize: CGSize(width: w * 0.08, height: w * 0.08))
+            p.move(to: pt(0.50, 0.42)); p.addLine(to: pt(0.50, 0.90))
+        }
+        return p
+    }
+}
+
+/// Ficha de objeto en el tablero: marfil, con el dibujo oscuro.
+struct MurdokuItemTile: View {
+    let kind: MurdlePuzzle.WeaponKind
+    let size: CGFloat
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: size * 0.26, style: .continuous)
+        MurdokuItemIcon(kind: kind)
+            .padding(size * 0.17)
+            .frame(width: size, height: size)
+            .background(MurdokuTheme.item, in: shape)
+            .overlay { shape.strokeBorder(MurdokuTheme.onAccent.opacity(0.55), lineWidth: max(1, size * 0.04)) }
             .accessibilityHidden(true)
     }
 }

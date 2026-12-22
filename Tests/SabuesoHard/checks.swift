@@ -1,0 +1,78 @@
+// Comprobador independiente: evalúa las pistas sobre posiciones reales (no usa `MurdokuDeduction`)
+// y recorre las 14.400 colocaciones de personas y, para cada una posible, los 120 repartos de objetos.
+func check(_ ok: Bool, _ what: String) { if !ok { print("FAIL \(what)"); exit(1) } }
+func perms(_ v: [Int]) -> [[Int]] {
+    v.isEmpty ? [[]] : v.flatMap { n in perms(v.filter { $0 != n }).map { [n] + $0 } }
+}
+let orders = perms(Array(0..<5))
+
+/// `at[0..<5]` sospechosos, `at[5..<10]` objetos.
+func holds(_ p: MurdokuPuzzle, _ clue: MurdokuPuzzle.Clue, _ at: [GridCell]) -> Bool {
+    func corner(_ c: GridCell, _ r: Int) -> Bool {
+        func out(_ y: Int, _ x: Int) -> Bool { y < 0 || x < 0 || y > 4 || x > 4 || p.roomMap[y][x] != r }
+        return p.room(at: c) == r && (out(c.row - 1, c.col) || out(c.row + 1, c.col)) && (out(c.row, c.col - 1) || out(c.row, c.col + 1))
+    }
+    func next(_ c: GridCell, _ o: Int) -> Bool {
+        let t = p.objects[o].cell
+        return p.room(at: c) == p.room(at: t) && abs(c.row - t.row) + abs(c.col - t.col) == 1
+    }
+    func pos(_ t: MurdokuPuzzle.Token) -> GridCell { switch t { case .person(let i): at[i]; case .item(let i): at[5 + i] } }
+    switch clue {
+    case .inRoom(let a, let r): return p.room(at: at[a]) == r
+    case .notInRoom(let a, let r): return p.room(at: at[a]) != r
+    case .cornerOfRoom(let a, let r): return corner(at[a], r)
+    case .besideObject(let a, let o): return next(at[a], o)
+    case .onObject(let a, let o): return at[a] == p.objects[o].cell
+    case .northOf(let a, let b): return at[a].row < at[b].row
+    case .westOf(let a, let b): return at[a].col < at[b].col
+    case .item(let c):
+        switch c {
+        case .inRoom(let i, let r): return p.room(at: at[5 + i]) == r
+        case .cornerOfRoom(let i, let r): return corner(at[5 + i], r)
+        case .besideObject(let i, let o): return next(at[5 + i], o)
+        case .onObject(let i, let o): return at[5 + i] == p.objects[o].cell
+        case .northOf(let a, let b): return pos(a).row < pos(b).row
+        case .westOf(let a, let b): return pos(a).col < pos(b).col
+        }
+    default: check(false, "pista no prevista en Difícil: \(clue)"); return false
+    }
+}
+
+let range = Int(CommandLine.arguments[1])!..<Int(CommandLine.arguments[2])!
+var counts: [Int: Int] = [:], itemClues = 0, soloKiller = 0, looseWithoutItems = 0, slow = 0.0, total = 0.0
+for s in range {
+    let seed = UInt64(s) &* 0x9E37_79B9 &+ UInt64(s)
+    let t0 = Date()
+    let p = MurdokuPuzzle.generateHard(seed: seed)
+    let dt = Date().timeIntervalSince(t0); slow = max(slow, dt); total += dt
+    check(p.level == .hard && p.id == "murdoku-h-\(seed)" && p.items.count == 5, "\(seed): no salió un caso Difícil")
+    check(Set(p.items.map(\.kind)).count == 5 && Set(p.items.map(\.shortName)).count == 5, "\(seed): objetos repetidos")
+    check(Set(p.itemSolution) == Set(p.solution), "\(seed): cada persona un objeto")
+    check(p.killerItem != nil, "\(seed): arma del crimen")
+    let again = MurdokuPuzzle.generateHard(seed: seed)
+    check(again.clues == p.clues && again.solution == p.solution && again.items == p.items, "\(seed): no es determinista")
+    let truth = p.solution + p.itemSolution
+    check(p.clues.allSatisfy { holds(p, $0, truth) }, "\(seed): pista falsa")
+    for clue in p.clues { let t = p.clueText(clue); check(!t.contains(" de el ") && !t.contains(" a el ") && t.hasSuffix("."), "texto: \(t)") }
+
+    // Fuerza bruta.
+    let blocked = Set(p.objects.filter { $0.kind.blocksPerson }.map(\.cell) + [p.victim])
+    let people = p.clues.filter { if case .item = $0 { false } else { true } }
+    let items = p.clues.filter { if case .item = $0 { true } else { false } }
+    var solutions = 0, placements = 0
+    for r in orders { for c in orders {
+        let who = (0..<5).map { GridCell(row: r[$0], col: c[$0]) }
+        guard !who.contains(where: blocked.contains), who.filter({ p.room(at: $0) == p.victimRoom }).count == 1,
+              people.allSatisfy({ holds(p, $0, who) }) else { continue }
+        placements += 1
+        for h in orders where items.allSatisfy({ holds(p, $0, who + h.map { who[$0] }) }) { solutions += 1 }
+    } }
+    check(solutions == 1, "\(seed): \(solutions) soluciones")
+    if placements > 1 { looseWithoutItems += 1 }
+    let own = Set(p.clues.compactMap(\.ownToken))
+    if (0..<5).filter({ !own.contains(.person($0)) }) == [p.killerIndex] { soloKiller += 1 }
+    counts[p.clues.count, default: 0] += 1; itemClues += items.count
+    if s < 2 { print("Caso \(seed): \(p.killer) con \(p.killerItem!.phrase) en \(p.rooms[p.victimRoom])\n  " + p.clues.map(p.clueText).joined(separator: "\n  ")) }
+}
+let n = range.count
+print("casos \(range): pistas \(counts.sorted { $0.key < $1.key }.map { "\($0.key):\($0.value)" }.joined(separator: " ")); de objeto \(Double(itemClues) / Double(n)); necesitan los objetos \(looseWithoutItems)/\(n); asesino delatado \(soloKiller)/\(n); generar media \(Int(total / Double(n) * 1000)) ms, máx \(Int(slow * 1000)) ms")
