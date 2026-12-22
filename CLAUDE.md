@@ -1569,3 +1569,10 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   - Verificado: build con el reloj embebido; `GamesLanguage` (`all`, `fingerprint`), `SabuesoHard` 400 por nivel, `FreeTier`, `ReviewPrompt`,
     `Sudoku`; partida entera con toques en Medio y Difícil; capturas de la portada sin pagar («0 de 11») y de Sabueso en iPad. **Sin
     verificar:** iPhone, iPad y Duo reales; una racha o partida guardada de Elemental tras actualizar (solo se comprueba que el tipo se decodifica).
+- 2026-12-22 (6) — **Sabueso: tocar una pista sombrea dónde se cumple.** Josu leyó «al sur de la mesa» como «en su misma columna»; es cualquier
+  fila por debajo. `MurdokuPuzzle.zone(of:placed:)`: casillas donde puede estar quien nombra la pista SOLO por esa pista (sin víctima ni
+  muebles que bloquean); las de fuera se oscurecen y el mueble o la estancia siguen recuadrados. No usa las demás pistas ni las ×. Las que
+  comparan a dos necesitan a uno (y solo uno) colocado; si no, no se sombrea nada. En los tres niveles. El texto de las pistas no cambia
+  (se le ofreció a Josu y pidió solo el mapa).
+  - Verificado: `SabuesoHard` compara cada zona con el comprobador independiente (500 de Fácil, 400 de Medio y 400 de Difícil),
+    `GamesLanguage`, build, partida entera con toques en Medio y Difícil, capturas. **Sin verificar:** iPhone real, VoiceOver.

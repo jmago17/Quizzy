@@ -223,6 +223,43 @@ extension MurdokuPuzzle {
     }
 }
 
+extension MurdokuPuzzle {
+    /// Casillas donde puede estar quien nombra la pista SOLO por lo que dice esa pista (y porque ahí cabe alguien):
+    /// «al sur de la mesa» son todas las filas de debajo. Las que comparan a dos necesitan a uno de los dos
+    /// colocado: la zona es la del otro. `nil` si aún no se puede señalar nada.
+    func zone(of clue: Clue, placed: (Token) -> GridCell?) -> Set<GridCell>? {
+        func target(_ object: Int) -> GridCell { objects[object].cell }
+        func compare(_ a: Token, _ b: Token, _ before: (GridCell, GridCell) -> Bool) -> Set<GridCell>? {
+            switch (placed(a), placed(b)) {
+            case (nil, let b?): free { before($0, b) }
+            case (let a?, nil): free { before(a, $0) }
+            default: nil
+            }
+        }
+        func free(_ test: (GridCell) -> Bool) -> Set<GridCell> {
+            let blocked = objects.filter(\.kind.blocksPerson).map(\.cell) + [victim]
+            return Set(Self.allCells(size: size).filter { !blocked.contains($0) && test($0) })
+        }
+        switch clue {
+        case .inRoom(_, let r), .aloneInRoom(_, let r), .item(.inRoom(_, let r)): return free { room(at: $0) == r }
+        case .notInRoom(_, let r): return free { room(at: $0) != r }
+        case .cornerOfRoom(_, let r), .item(.cornerOfRoom(_, let r)):
+            return free { room(at: $0) == r && Self.isRoomCorner($0, room: r, roomMap: roomMap) }
+        case .besideObject(_, let o), .item(.besideObject(_, let o)): return free { Self.beside($0, target(o), roomMap) }
+        case .onObject(_, let o), .item(.onObject(_, let o)): return free { $0 == target(o) }
+        case .northOfObject(_, let o): return free { $0.row < target(o).row }
+        case .southOfObject(_, let o): return free { $0.row > target(o).row }
+        case .westOfObject(_, let o): return free { $0.col < target(o).col }
+        case .eastOfObject(_, let o): return free { $0.col > target(o).col }
+        case .northOf(let a, let b): return compare(.person(a), .person(b)) { $0.row < $1.row }
+        case .westOf(let a, let b): return compare(.person(a), .person(b)) { $0.col < $1.col }
+        case .item(.northOf(let a, let b)): return compare(a, b) { $0.row < $1.row }
+        case .item(.westOf(let a, let b)): return compare(a, b) { $0.col < $1.col }
+        case .item(.carried(let p, let i)): return compare(.person(p), .item(i)) { $0 == $1 }
+        }
+    }
+}
+
 extension MurdokuPuzzle.Clue {
     /// A quién nombra la pista.
     var tokens: [MurdokuPuzzle.Token] {

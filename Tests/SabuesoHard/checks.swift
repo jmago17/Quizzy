@@ -74,6 +74,28 @@ for theme in settings {
     check(out == Set(catalog.filter { !$0.notIn.contains(theme) }), "\(theme): no salen todos")
 }
 
+/// La zona que se sombrea al tocar una pista = las casillas libres que la cumplen según `holds`, moviendo a quien nombra
+/// (en las que comparan a dos, a cada uno con el otro en su sitio).
+func checkZones(_ p: MurdokuPuzzle, _ truth: [GridCell]) {
+    let blocked = Set(p.objects.filter { $0.kind.blocksPerson }.map(\.cell) + [p.victim])
+    func at(_ t: MurdokuPuzzle.Token) -> Int { switch t { case .person(let i): i; case .item(let i): 5 + i } }
+    for clue in p.clues {
+        let tokens = clue.tokens
+        for moving in tokens {
+            var expected = Set<GridCell>()
+            for row in 0..<5 { for col in 0..<5 {
+                let cell = GridCell(row: row, col: col); var pos = truth; pos[at(moving)] = cell
+                if case .aloneInRoom(_, let r) = clue { if !blocked.contains(cell), p.room(at: cell) == r { expected.insert(cell) } }
+                else if !blocked.contains(cell), holds(p, clue, pos) { expected.insert(cell) }
+            } }
+            let zone = p.zone(of: clue) { $0 == moving ? nil : truth[at($0)] }
+            check(zone == expected && expected.contains(truth[at(moving)]), "zona de «\(p.clueText(clue))»")
+        }
+        if tokens.count == 2 { check(p.zone(of: clue) { _ in nil } == nil, "zona sin nadie colocado") }
+    }
+}
+for s in 0..<500 { let p = MurdokuPuzzle.generate(seed: UInt64(s) &* 7919); checkZones(p, p.solution) }
+
 let range = Int(CommandLine.arguments[1])!..<Int(CommandLine.arguments[2])!
 for level in [MurdokuPuzzle.Level.medium, .hard] {
 var counts: [Int: Int] = [:], itemClues = 0, soloKiller = 0, looseWithoutItems = 0, compared = 0, linked = 0, rounds = 0, slow = 0.0, total = 0.0
@@ -89,6 +111,7 @@ for s in range {
     check(again.clues == p.clues && again.solution == p.solution && again.items == p.items, "\(seed): no es determinista")
     let truth = p.solution + p.itemSolution
     check(p.clues.allSatisfy { holds(p, $0, truth) }, "\(seed): pista falsa")
+    checkZones(p, truth)
     for clue in p.clues { let t = p.clueText(clue); check(!t.contains(" de el ") && !t.contains(" a el ") && t.hasSuffix("."), "texto: \(t)") }
 
     // Fuerza bruta.

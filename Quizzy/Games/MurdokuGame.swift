@@ -676,7 +676,7 @@ struct MurdokuGame: View {
     /// Pistas que el jugador ha marcado como usadas (casilla + tachado).
     /// Se guardan con el resto de anotaciones, clave "k<índice>".
     @State private var checkedClues: Set<Int> = []
-    /// Pista tocada: resalta en el tablero de qué habla. No se guarda.
+    /// Pista tocada: sombrea en el tablero dónde se cumple y recuadra de qué habla. No se guarda.
     @State private var focusedClue: Int?
     @State private var toast: PZToast?
     private let tick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
@@ -1038,7 +1038,7 @@ struct MurdokuGame: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 6)
                 }
-                Text(t("Toca una pista para ver de qué habla en el mapa.", "Tap a clue to see what it refers to on the map."))
+                Text(t("Toca una pista para sombrear en el mapa dónde se cumple.", "Tap a clue to shade where it holds on the map."))
                     .font(.footnote)
                     .foregroundStyle(MurdokuTheme.textMuted)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1089,7 +1089,7 @@ struct MurdokuGame: View {
                 .contentShape(Rectangle())
             }
             .accessibilityLabel("\(index + 1). \(puzzle.clueText(clue))")
-            .accessibilityHint(t("Resalta en el mapa de qué habla", "Highlights what it refers to on the map"))
+            .accessibilityHint(t("Sombrea en el mapa dónde se cumple", "Shades where it holds on the map"))
             .accessibilityAddTraits(isFocused ? .isSelected : [])
         }
         .buttonStyle(.plain)
@@ -1148,6 +1148,16 @@ struct MurdokuGame: View {
         return cells
     }
 
+    /// Casillas donde se cumple la pista (`MurdokuPuzzle.zone`), con lo que ya está colocado.
+    private func clueZone(_ clue: MurdokuPuzzle.Clue) -> Set<GridCell>? {
+        puzzle.zone(of: clue) { token in
+            switch token {
+            case .person(let person): confirmed[person]
+            case .item(let item): itemCells[item]
+            }
+        }
+    }
+
     private func suspectRole(_ index: Int) -> String {
         let role = puzzle.character(index).role
         return t(role.es, role.en)
@@ -1184,6 +1194,7 @@ struct MurdokuGame: View {
     private func board(side: CGFloat) -> some View {
         let cellSide = side / CGFloat(puzzle.size)
         let focus = focusedClue.map { focusCells(puzzle.clues[$0]) } ?? []
+        let zone = focusedClue.flatMap { clueZone(puzzle.clues[$0]) }
         let shape = RoundedRectangle(cornerRadius: MurdokuTheme.boardRadius, style: .continuous)
         return ZStack(alignment: .topLeading) {
             MurdokuTheme.boardGap
@@ -1192,7 +1203,7 @@ struct MurdokuGame: View {
                     HStack(spacing: 0) {
                         ForEach(0..<puzzle.size, id: \.self) { col in
                             let cell = GridCell(row: row, col: col)
-                            boardCell(cell, side: cellSide, isFocused: focus.contains(cell))
+                            boardCell(cell, side: cellSide, isFocused: focus.contains(cell), inZone: zone?.contains(cell))
                         }
                     }
                 }
@@ -1261,7 +1272,7 @@ struct MurdokuGame: View {
         return best
     }
 
-    private func boardCell(_ cell: GridCell, side: CGFloat, isFocused: Bool) -> some View {
+    private func boardCell(_ cell: GridCell, side: CGFloat, isFocused: Bool, inZone: Bool?) -> some View {
         let room = puzzle.room(at: cell)
         let manualExcluded = excluded.contains(excludedKey(cell))
         let occupant = confirmedOccupant(at: cell)
@@ -1287,8 +1298,9 @@ struct MurdokuGame: View {
                     .padding(side * 0.2)
                     .opacity(isEmpty && !showCross && noted.isEmpty && notedItems.isEmpty ? 1 : 0.35)
             }
+            if let inZone { inZone ? Color.white.opacity(0.20) : Color.black.opacity(0.50) }
             if isFocused {
-                Color.white.opacity(0.10)
+                if inZone == nil { Color.white.opacity(0.10) }
                 inner.strokeBorder(MurdokuTheme.focusLine, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
             }
             if isConflict {
@@ -1362,7 +1374,8 @@ struct MurdokuGame: View {
                                                object: object, isVictim: isVictim,
                                                manualExcluded: manualExcluded, noted: noted,
                                                autoExcluded: autoExcluded, isConflict: isConflict,
-                                               item: item, notedItems: notedItems))
+                                               item: item, notedItems: notedItems)
+                            + (inZone == true ? t(", cumple la pista elegida", ", fits the selected clue") : ""))
         .accessibilityHint(Text(toolInstructions))
         // Long-press is hard to discover/perform under VoiceOver, so the
         // Place tool's "colocar" action is also reachable as a named
@@ -1793,7 +1806,10 @@ struct MurdokuGame: View {
             }
             if demo == "clue" {
                 checkedClues = Set(puzzle.clues.indices.prefix(3))
-                focusedClue = min(3, puzzle.clues.count - 1)
+                // Mejor una «al sur de la mesa»: enseña la zona sombreada.
+                focusedClue = puzzle.clues.firstIndex {
+                    switch $0 { case .northOfObject, .southOfObject, .westOfObject, .eastOfObject: true; default: false }
+                } ?? min(3, puzzle.clues.count - 1)
             }
         }
         if demo == "closed" {
