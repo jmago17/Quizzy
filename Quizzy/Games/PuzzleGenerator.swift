@@ -239,17 +239,21 @@ enum ProceduralPuzzleGenerator {
     }
 
     // MARK: Word search
-    static func wordSearch(seed: UInt64, size: Int = 14, count: Int = 10) -> WordSearchPuzzle? {
+    static func wordSearch(seed: UInt64, size: Int = WordSearchPuzzle.standardSize, count: Int = WordSearchPuzzle.standardCount) -> WordSearchPuzzle? {
         var rng = SeededGenerator(seed: seed)
         // Curated frequent words keep the hidden words recognisable even as
         // the grid grows — a bigger haystack should not also hide obscure
         // needles.
-        let candidates = PuzzleLexicon.answerWords.filter { (4...min(9, size)).contains($0.count) && isGoodSeed($0) }
+        let candidates = PuzzleLexicon.answerWords.filter { (4...min(8, size)).contains($0.count) && isGoodSeed($0) }
         var grid = Array(repeating: Array<String?>(repeating: nil, count: size), count: size)
         var placed: [PlacedWord] = []
-        let dirs = [(0,1),(1,0),(1,1),(1,-1),(0,-1),(-1,0),(-1,-1),(-1,1)]
+        // Solo en el sentido de lectura: a la derecha, hacia abajo y en diagonal hacia abajo. Nada del revés (2026-12-22).
+        let dirs = [(0,1),(1,0),(1,1)]
+        var used = [0, 0, 0]
 
         for word in rng.shuffled(candidates).prefix(1200) where placed.count < count {
+            // Una palabra dentro de otra (CASA en CASADO) se marcaría sin querer.
+            guard !placed.contains(where: { $0.word.contains(word) || word.contains($0.word) }) else { continue }
             var spots: [(Int,Int,Int,Int)] = []
             for r in 0..<size { for c in 0..<size { for (dr,dc) in dirs {
                 var ok = true
@@ -261,6 +265,14 @@ enum ProceduralPuzzleGenerator {
                 if ok { spots.append((r,c,dr,dc)) }
             } } }
             guard !spots.isEmpty else { continue }
+            // Se reparte entre las tres direcciones: sorteando solo entre los huecos, la primera palabra horizontal
+            // cerraba el paso a las verticales y salían sopas con las ocho en horizontal.
+            let free = dirs.indices.filter { i in spots.contains { $0.2 == dirs[i].0 && $0.3 == dirs[i].1 } }
+            let least = free.map { used[$0] }.min()!
+            let ties = free.filter { used[$0] == least }
+            let pick = ties[rng.int(ties.count)]
+            used[pick] += 1
+            spots = spots.filter { $0.2 == dirs[pick].0 && $0.3 == dirs[pick].1 }
             let (r,c,dr,dc)=spots[rng.int(spots.count)]
             var cells: [[Int]]=[]
             for (i,ch) in word.enumerated() {

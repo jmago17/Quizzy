@@ -30,6 +30,13 @@ enum PuzzleKind: String, CaseIterable, Identifiable, Sendable {
         allCases.filter { language != .english || $0 != .quartiles }
     }
 
+    /// Flechazo y Laberinto viven en Arcade desde el 2026-12-22 (iPhone y reloj): no cuentan para el día ni la racha
+    /// y siguen la regla de lo gratis de los arcades. Se siguen generando con la semilla del día: la primera partida
+    /// es la misma para todos y es la que va a su clasificación diaria.
+    var isArcade: Bool { self == .arrows || self == .maze }
+    /// Los que cuentan para completar el día.
+    static func dailies(in language: PuzzleLanguage) -> [PuzzleKind] { offered(in: language).filter { !$0.isArcade } }
+
     var id: String { rawValue }
 
     var title: String {
@@ -169,6 +176,8 @@ struct QuartilePuzzle: Codable, Identifiable, Sendable {
 // MARK: - Word search
 
 struct WordSearchPuzzle: Codable, Identifiable, Sendable {
+    /// 10×10 con 8 palabras desde el 2026-12-22 (antes 14×14 con 10: «tiene muchas letras»).
+    static let standardSize = 10, standardCount = 8
     let id: String
     let size: Int
     let grid: [[String]]

@@ -86,7 +86,7 @@ extension PuzzleProgress {
     }
 
     /// Los diarios que cuentan hoy. Contador, racha y «Siguiente» van sobre esta lista.
-    var todaysKinds: [PuzzleKind] { PuzzleKind.offered(in: AppLanguage.puzzles) }
+    var todaysKinds: [PuzzleKind] { PuzzleKind.dailies(in: AppLanguage.puzzles) }
 
     /// How many of today's puzzles are finished.
     var doneCount: Int {

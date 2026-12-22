@@ -9,7 +9,7 @@ struct Checks {
 
     static func main() {
         // 1. Arcade del día: dentro de rango, rota por todos en `count` días seguidos (también días negativos).
-        for count in [1, 9, 10] {
+        for count in [1, 5, 9, 12] {
             var seen = Set<Int>()
             for day in 100..<(100 + count) {
                 let i = FreeTier.freeArcadeIndex(day: day, count: count)

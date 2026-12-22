@@ -41,11 +41,14 @@ protocol ArcadeWorld: AnyObject {
     /// arrastre ya no mueve la Corona ni hay `tap()`.
     static var usesPress: Bool { get }
     func press(_ down: Bool)
+    /// Lo mismo con el sitio (Eco: qué tecla). Por defecto llama a `press(_:)`.
+    func press(_ down: Bool, at point: CGPoint)
 }
 
 extension ArcadeWorld {
     func tap() {}
     func press(_ down: Bool) {}
+    func press(_ down: Bool, at point: CGPoint) { press(down) }
     static var crownWraps: Bool { false }
     static var crownHaptics: Bool { true }
     static var crownSteps: Int? { nil }
@@ -57,6 +60,8 @@ struct ArcadeInfo {
     let title: String
     let hint: String
     let color: Color
+    /// Icono de la pista de inicio: la Corona, salvo en los juegos de tocar.
+    var symbol = "digitalcrown.horizontal.arrow.clockwise"
     var bestKey: String { "watch.\(id).best" }
 }
 
@@ -278,7 +283,7 @@ struct WatchArcadeStage<World: ArcadeWorld>: View {
             .gesture(DragGesture(minimumDistance: World.usesPress ? 0 : 4)
                 .onChanged { v in
                     if World.usesPress {
-                        if !pressed { pressed = true; if phase == .playing { world.press(true) } }
+                        if !pressed { pressed = true; if phase == .playing { world.press(true, at: v.startLocation) } }
                         return
                     }
                     let start = dragStart ?? crown
@@ -286,11 +291,11 @@ struct WatchArcadeStage<World: ArcadeWorld>: View {
                     let raw = start + Double(v.translation.width / max(1, geo.size.width))
                     crown = World.crownWraps ? raw - raw.rounded(.down) : min(1, max(0, raw))
                 }
-                .onEnded { _ in
+                .onEnded { v in
                     dragStart = nil
                     guard World.usesPress else { return }
                     pressed = false
-                    if phase == .ready { begin() } else if phase == .playing { world.press(false) }
+                    if phase == .ready { begin() } else if phase == .playing { world.press(false, at: v.location) }
                 })
             .onTapGesture {
                 guard !World.usesPress else { return }
@@ -333,7 +338,7 @@ struct WatchArcadeStage<World: ArcadeWorld>: View {
             EmptyView()
         case .ready:
             VStack(spacing: 2) {
-                Label(info.hint, systemImage: "digitalcrown.horizontal.arrow.clockwise")
+                Label(info.hint, systemImage: info.symbol)
                     .font(.system(size: 13, weight: .bold, design: .rounded))
                 Text(AppLanguage.text("Toca para empezar", "Tap to start"))
                     .font(.caption2).foregroundStyle(WTheme.inkSecondary)
@@ -392,7 +397,8 @@ struct WatchArcadeStage<World: ArcadeWorld>: View {
             if score < world.score { score = world.score }
             record = score > best
             if record { best = score; WHaptics.success() } else { WHaptics.error() }
-            GameCenter.submit(score, board: GameCenterBoards.arcade(info.id))
+            // Sin tabla creada en App Store Connect (Eco, de momento) no se envía nada.
+            GameCenter.submit(score, board: GameCenterBoards.watchArcades.contains(info.id) ? GameCenterBoards.arcade(info.id) : nil)
         }
         if world.score != score { score = world.score }
     }

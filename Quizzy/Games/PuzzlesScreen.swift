@@ -108,8 +108,10 @@ struct PuzzlesScreen: View {
     @AppStorage(PhoneLeaks.bestKey, store: PuzzleProgress.shared.defaults) private var leaksBest = 0
 
     private var offered: [PuzzleKind] { PuzzleKind.offered(in: AppLanguage.puzzles) }
-    private var featured: PuzzleKind { progress.firstPending ?? offered.first ?? .wordsearch }
-    private var others: [PuzzleKind] { offered.filter { $0 != featured } }
+    /// Sin Flechazo ni Laberinto, que están en Arcade.
+    private var dailies: [PuzzleKind] { offered.filter { !$0.isArcade } }
+    private var featured: PuzzleKind { progress.firstPending ?? dailies.first ?? .wordsearch }
+    private var others: [PuzzleKind] { dailies.filter { $0 != featured } }
 
     var body: some View {
         PZBarAxisReader { screen(columnBar: $0) }
@@ -167,6 +169,9 @@ struct PuzzlesScreen: View {
                                          subtitle: arcadeSubtitle(game), locked: arcadeLocked(game))
                         }
                         .buttonStyle(.plain)
+                        .contextMenu {
+                            if !arcadeLocked(game), let kind = game.puzzleKind, let item = puzzle(kind) { cardMenu(kind, item) }
+                        }
                     }
                 }
 
@@ -195,6 +200,7 @@ struct PuzzlesScreen: View {
             case .planes: SquadronGame()
             case .aliens: AliensGame()
             case .leaks: LeaksGame()
+            case .arrows, .maze: EmptyView()   // van por `route`, como los demás puzzles
             }
         }
         .pzGameTitle(AppLanguage.text("Juegos", "Games"), onlyInColumn: false)
@@ -314,7 +320,7 @@ struct PuzzlesScreen: View {
 
     private var generateMenu: some View {
         Menu {
-            ForEach(offered) { kind in
+            ForEach(dailies) { kind in
                 if kind == .sudoku {
                     Menu(AppLanguage.text("Nuevo Sudoku", "New Sudoku"), systemImage: kind.symbol) { sudokuChoices }
                 } else if kind == .murdoku {
@@ -325,7 +331,7 @@ struct PuzzlesScreen: View {
             }
             Divider()
             Button(AppLanguage.text("Renovar todos", "Generate all again"), systemImage: "arrow.clockwise") {
-                if pass.unlocked { offered.forEach { newPuzzle($0) } } else { newPuzzle(featured) }
+                if pass.unlocked { dailies.forEach { newPuzzle($0) } } else { newPuzzle(featured) }
             }
             #if DEBUG
             Divider()
@@ -440,20 +446,50 @@ struct PuzzlesScreen: View {
     private var arcadeOrder: [PhoneArcade] {
         pass.unlocked ? PhoneArcade.allCases : [freeArcade] + PhoneArcade.allCases.filter { $0 != freeArcade }
     }
+    private var arcadeLockReason: String {
+        AppLanguage.text("Hoy el arcade gratis es \(freeArcade.title). Con Kuizzy completo, todos cuando quieras.",
+                         "Today's free arcade is \(freeArcade.title). Kuizzy Complete unlocks them all.")
+    }
     private func arcadeLocked(_ game: PhoneArcade) -> Bool { !pass.unlocked && game != freeArcade }
 
     private func arcadeSubtitle(_ game: PhoneArcade) -> String {
         if arcadeLocked(game) { return AppLanguage.text("Con Kuizzy completo", "With Kuizzy Complete") }
         if !pass.unlocked { return AppLanguage.text("Gratis hoy", "Free today") }
-        let best = switch game { case .planes: squadronBest; case .aliens: aliensBest; case .leaks: leaksBest }
+        if let kind = game.puzzleKind, let item = puzzle(kind) {
+            if !progress.isDone(item.id), let note = startedNote(kind, item) { return note }
+            if kind == .maze {
+                return progress.best(.maze).map { AppLanguage.text("Récord: \(PuzzleTiming.clock($0))", "Best: \(PuzzleTiming.clock($0))") } ?? game.blurb
+            }
+        }
+        let best = switch game {
+        case .planes: squadronBest
+        case .aliens: aliensBest
+        case .leaks: leaksBest
+        case .arrows: ArrowsRecord.best(watch: false)
+        case .maze: 0
+        }
         return best > 0 ? AppLanguage.text("Récord: \(best)", "Best: \(best)") : game.blurb
+    }
+
+    /// Partida a medias de Flechazo o Laberinto.
+    private func startedNote(_ kind: PuzzleKind, _ item: AnyPuzzle) -> String? {
+        if kind == .arrows {
+            guard let level = ArrowsSession.level(fromSaved: progress.found(item.id)) else { return nil }
+            return AppLanguage.text("En curso · nivel \(level)", "In progress · level \(level)")
+        }
+        let spent = progress.elapsed(item.id)
+        return spent > 5 ? AppLanguage.text("En curso · \(PuzzleTiming.clock(TimeInterval(spent)))", "In progress · \(PuzzleTiming.clock(TimeInterval(spent)))") : nil
     }
 
     private func openArcade(_ game: PhoneArcade) {
         guard !arcadeLocked(game) else {
-            paywall = PaywallRequest(reason: AppLanguage.text(
-                "Hoy el arcade gratis es \(freeArcade.title). Con Kuizzy completo, todos cuando quieras.",
-                "Today's free arcade is \(freeArcade.title). Kuizzy Complete unlocks them all."))
+            paywall = PaywallRequest(reason: arcadeLockReason)
+            return
+        }
+        if let kind = game.puzzleKind {
+            // Como un arcade: si la partida ya acabó, otra; si está a medias, se sigue.
+            guard let item = puzzle(kind) else { return }
+            if progress.isDone(item.id) { newPuzzle(kind, openWhenReady: true) } else { route = item }
             return
         }
         arcadeGame = game
@@ -476,8 +512,7 @@ struct PuzzlesScreen: View {
             didWin: true,
             headline: AppLanguage.text("Juego de hoy completado", "Today's game completed"),
             detail: AppLanguage.text("Ya has terminado el \(kind.title) diario. Puedes jugar otro distinto.", "You have finished today's \(kind.title). You can play another puzzle."),
-            metrics: kind == .arrows ? [(AppLanguage.text("Récord", "Best"), AppLanguage.text("\(ArrowsRecord.best(watch: false)) niveles", "\(ArrowsRecord.best(watch: false)) levels"))]
-                : best.map { [(AppLanguage.text("Récord", "Best time"), PuzzleTiming.clock($0))] } ?? [],
+            metrics: best.map { [(AppLanguage.text("Récord", "Best time"), PuzzleTiming.clock($0))] } ?? [],
             shareText: AppLanguage.text("NewsRaider \(kind.title) · juego diario completado", "NewsRaider \(kind.title) · daily puzzle completed")
         )
     }
@@ -492,13 +527,6 @@ struct PuzzlesScreen: View {
             if session.won { return AppLanguage.text("Hecho · \(session.shots.count) disparos", "Done · \(session.shots.count) shots") }
             if session.lost { return AppLanguage.text("Hecho · se escapó la flota", "Done · the fleet got away") }
             return AppLanguage.text("En curso · ronda \(session.rounds.count + 1) de 5", "In progress · round \(session.rounds.count + 1) of 5")
-        case .done where kind == .arrows:
-            let best = ArrowsRecord.best(watch: false)
-            return best > 0 ? AppLanguage.text("Hecho · récord \(best) niveles", "Done · best \(best) levels") : AppLanguage.text("Hecho", "Done")
-        case .started where kind == .arrows:
-            let id = progress.dailyID(kind: kind, seed: PuzzleSeed.daily(kind: kind))
-            let level = ArrowsSession.level(fromSaved: progress.found(id)) ?? 1
-            return AppLanguage.text("En curso · nivel \(level)", "In progress · level \(level)")
         case .done:
             if let best = progress.best(kind) {
                 return AppLanguage.text("Hecho · récord \(PuzzleTiming.clock(best))", "Done · best \(PuzzleTiming.clock(best))")
@@ -566,6 +594,8 @@ struct PuzzlesScreen: View {
         for kind in available where generated[kind] == nil {
             if let saved = PuzzleSnapshotStore.load(kind: kind, language: language, day: day,
                                                     defaults: progress.defaults) {
+                // Sopa guardada con el tamaño viejo y sin empezar: se cambia por la nueva hoy mismo.
+                if case .wordSearch(let p) = saved, p.size != WordSearchPuzzle.standardSize, progress.state(kind) == .fresh { continue }
                 let puzzle: AnyPuzzle
                 switch saved {
                 case .quartiles(let p): puzzle = .q(p)
@@ -671,7 +701,12 @@ struct PuzzlesScreen: View {
 
     private func newPuzzle(_ kind: PuzzleKind, openWhenReady: Bool = false) {
         // Partidas fuera del diario: de pago (2026-11-30).
-        guard pass.unlocked else {
+        // El arcade gratis de hoy se juega sin límite, como los demás arcades.
+        guard pass.unlocked || (kind.isArcade && freeArcade.puzzleKind == kind) else {
+            if kind.isArcade {
+                paywall = PaywallRequest(reason: arcadeLockReason)
+                return
+            }
             paywall = PaywallRequest(reason: AppLanguage.text(
                 "El \(kind.title) de hoy es gratis. Para jugar otro, y todos los que quieras, desbloquea Kuizzy completo.",
                 "Today's \(kind.title) is free. To play another, as many as you like, unlock Kuizzy Complete."))
@@ -1019,20 +1054,23 @@ struct PZArcadeCard: View {
     }
 }
 
-/// Arcades del iPhone (no son `PuzzleKind`). El orden fija cuál es el gratis cada día.
+/// Arcades del iPhone. El orden fija cuál es el gratis cada día. Flechazo y Laberinto (2026-12-22) son además `PuzzleKind`.
 enum PhoneArcade: String, CaseIterable, Hashable {
-    case planes, aliens, leaks
+    case planes, aliens, leaks, arrows, maze
+    var puzzleKind: PuzzleKind? {
+        switch self { case .arrows: .arrows; case .maze: .maze; default: nil }
+    }
     var title: String {
-        switch self { case .planes: Squadron.title; case .aliens: PhoneAliens.title; case .leaks: PhoneLeaks.title }
+        switch self { case .planes: Squadron.title; case .aliens: PhoneAliens.title; case .leaks: PhoneLeaks.title; case .arrows: PuzzleKind.arrows.title; case .maze: PuzzleKind.maze.title }
     }
     var color: Color {
-        switch self { case .planes: Squadron.color; case .aliens: PhoneAliens.color; case .leaks: PhoneLeaks.color }
+        switch self { case .planes: Squadron.color; case .aliens: PhoneAliens.color; case .leaks: PhoneLeaks.color; case .arrows: PZ.arrows; case .maze: PZ.maze }
     }
     var symbol: String {
-        switch self { case .planes: "airplane"; case .aliens: PZPixelAlien.symbol; case .leaks: "drop.fill" }
+        switch self { case .planes: "airplane"; case .aliens: PZPixelAlien.symbol; case .leaks: "drop.fill"; case .arrows: PuzzleKind.arrows.symbol; case .maze: PuzzleKind.maze.symbol }
     }
     var blurb: String {
-        switch self { case .planes: Squadron.blurb; case .aliens: PhoneAliens.blurb; case .leaks: PhoneLeaks.blurb }
+        switch self { case .planes: Squadron.blurb; case .aliens: PhoneAliens.blurb; case .leaks: PhoneLeaks.blurb; case .arrows: PuzzleKind.arrows.blurb; case .maze: PuzzleKind.maze.blurb }
     }
 }
 

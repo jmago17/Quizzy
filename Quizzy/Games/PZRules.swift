@@ -17,7 +17,7 @@ extension PuzzleKind {
                     AppLanguage.text("Para ganar hay que encontrar las 5 joyas y llegar a 100 puntos.", "To win, find all 5 gems and reach 100 points.")]
         case .wordsearch:
             return [AppLanguage.text("Arrastra el dedo sobre la rejilla para unir letras contiguas.", "Drag across the grid to connect adjacent letters."),
-                    AppLanguage.text("Las palabras pueden ir en horizontal, vertical o diagonal, y también al revés.", "Words can run horizontally, vertically or diagonally, in either direction."),
+                    AppLanguage.text("Las palabras van hacia la derecha, hacia abajo o en diagonal hacia abajo. Nunca del revés.", "Words run to the right, downwards or diagonally downwards. Never backwards."),
                     AppLanguage.text("Al acertar, la palabra queda marcada en la lista inferior.", "Found words are marked in the list below."),
                     AppLanguage.text("Encuentra todas las palabras para completar la sopa.", "Find every word to complete the word search.")]
         case .crossword:

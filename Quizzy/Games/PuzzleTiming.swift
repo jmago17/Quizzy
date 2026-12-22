@@ -14,8 +14,8 @@ enum PuzzleTiming {
             // Five quartiles plus optional shorter words.
             return 7 * 60
         case .wordsearch:
-            // About 24 seconds per word, adjusted slightly for board size.
-            return Double(itemCount) * 24 + Double(max(0, boardSize - 10)) * 18
+            // Unos 15 s por palabra en la rejilla de 10×10 (a ojo); más si es mayor.
+            return Double(itemCount) * 15 + Double(max(0, boardSize - 10)) * 18
         case .crossword:
             // Natural clues: around 32 seconds per answer.
             return Double(itemCount) * 32

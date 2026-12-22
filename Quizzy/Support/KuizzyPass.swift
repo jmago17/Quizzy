@@ -135,7 +135,7 @@ final class KuizzyPass: ObservableObject {
                                               "Play another: unlimited new games in every puzzle")),
          ("magnifyingglass", AppLanguage.text("Sabueso Fácil y Difícil, además del Medio de cada día", "Sleuth Easy and Hard, besides the daily Medium")),
          ("infinity", AppLanguage.text("Decoder Infinito", "Decoder Infinite")),
-         ("gamecontroller", AppLanguage.text("Todos los arcades del reloj, cuando quieras", "Every watch arcade, any time"))]
+         ("gamecontroller", AppLanguage.text("Todos los arcades del iPhone y del reloj, cuando quieras", "Every iPhone and watch arcade, any time"))]
     }
 
     /// Precio de la tienda, o nada si aún no ha respondido (sin producto no se inventa un precio).

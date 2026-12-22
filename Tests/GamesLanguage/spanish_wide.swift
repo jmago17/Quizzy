@@ -20,8 +20,15 @@ func spanishWideChecks() {
         for word in w.words {
             check(answerSet.contains(word.word), "Sopa: \(word.word) no está en answer_words")
             check(word.cells.map { w.grid[$0[0]][$0[1]] }.joined() == word.word)
+            // Nunca del revés ni hacia arriba, y ninguna dentro de otra (2026-12-22).
+            check(zip(word.cells, word.cells.dropFirst()).allSatisfy { $1[0] >= $0[0] && $1[1] >= $0[1] }, "Sopa: \(word.word) va del revés")
+            check(!w.words.contains { $0.word != word.word && $0.word.contains(word.word) }, "Sopa: \(word.word) está dentro de otra")
         }
         check(w.grid.joined().allSatisfy { onlySpanishLetters($0) })
+        // Las tres direcciones, repartidas: ninguna se lleva más de la mitad.
+        let ways = Dictionary(grouping: w.words) { [$0.cells[1][0] - $0.cells[0][0], $0.cells[1][1] - $0.cells[0][1]] }.mapValues(\.count)
+        print("SOPA \(seed) → \(ways[[0, 1]] ?? 0) ↓ \(ways[[1, 0]] ?? 0) ↘ \(ways[[1, 1]] ?? 0)")
+        check(ways.count == 3 && ways.values.max()! <= 4, "Sopa \(seed): direcciones mal repartidas")
 
         let q = ProceduralPuzzleGenerator.quartiles(seed: seed)!
         for t in q.targets { check(answerSet.contains(t), "Quartiles: \(t) no está en answer_words") }

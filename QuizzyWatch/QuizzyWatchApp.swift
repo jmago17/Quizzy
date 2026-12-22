@@ -1,7 +1,6 @@
 //
 //  QuizzyWatchApp.swift — Quizzy Watch
-//  Portada del reloj: Palabro, Anygram, Laberinto y Decoder, más los juegos de acción que solo
-//  existen aquí (`WatchArcade`: Brinco, Marcianitos y Escuadrón).
+//  Portada del reloj: Palabro, Anygram, Laberinto y Decoder, y los arcades (`WatchArcade`).
 //  Trocitos se quitó del reloj el 2026-11-20 (20 fichas no caben: no era viable).
 //  Desde 2026-12-06 los diarios del reloj tienen SEMILLA PROPIA (`PuzzleSeed.daily` con `device: .watch`,
 //  que es lo que sale por defecto compilando para watchOS): el reto del reloj no repite el del iPhone.
@@ -21,9 +20,15 @@ struct QuizzyWatchApp: App {
     }
 }
 
-/// Juegos que solo existen en el reloj (no son `PuzzleKind`: el iPhone no los conoce).
+/// Arcades del reloj. Todos son solo de aquí salvo Flechazo y Laberinto (2026-12-22), que además son `PuzzleKind`.
 enum WatchArcade: String, Hashable, CaseIterable {
-    case jump, aliens, planes, bubbles, leaks, ink, safe, drift, turret
+    case jump, aliens, planes, bubbles, leaks, ink, safe, drift, turret, echo, arrows, maze
+
+    var puzzleKind: PuzzleKind? {
+        switch self { case .arrows: return .arrows; case .maze: return .maze; default: return nil }
+    }
+    /// El arcade gratis de hoy (rota cada día, el mismo para todos).
+    static var freeToday: WatchArcade { allCases[FreeTier.freeArcadeIndex(day: PuzzleSeed.dayIndex(), count: allCases.count)] }
 
     var title: String {
         switch self {
@@ -36,6 +41,9 @@ enum WatchArcade: String, Hashable, CaseIterable {
         case .safe: return WatchSafe.info.title
         case .drift: return WatchDrift.info.title
         case .turret: return WatchTurret.info.title
+        case .echo: return WatchEcho.info.title
+        case .arrows: return PuzzleKind.arrows.title
+        case .maze: return PuzzleKind.maze.title
         }
     }
     var color: Color {
@@ -49,19 +57,9 @@ enum WatchArcade: String, Hashable, CaseIterable {
         case .safe: return WatchSafe.info.color
         case .drift: return WatchDrift.info.color
         case .turret: return WatchTurret.info.color
-        }
-    }
-    var bestKey: String {
-        switch self {
-        case .jump: return WatchJump.bestKey
-        case .aliens: return WatchAliens.info.bestKey
-        case .planes: return WatchPlanes.info.bestKey
-        case .bubbles: return WatchBubbles.info.bestKey
-        case .leaks: return WatchLeaks.info.bestKey
-        case .ink: return WatchInk.info.bestKey
-        case .safe: return WatchSafe.info.bestKey
-        case .drift: return WatchDrift.info.bestKey
-        case .turret: return WatchTurret.info.bestKey
+        case .echo: return WatchEcho.info.color
+        case .arrows: return WTheme.color(.arrows)
+        case .maze: return WTheme.color(.maze)
         }
     }
     var blurb: String {
@@ -75,6 +73,9 @@ enum WatchArcade: String, Hashable, CaseIterable {
         case .safe: return AppLanguage.text("Abre cajas a tacto", "Crack safes by feel")
         case .drift: return AppLanguage.text("Conduce con la Corona", "Steer with the Crown")
         case .turret: return AppLanguage.text("Apunta el cañón con la Corona", "Aim the cannon with the Crown")
+        case .echo: return AppLanguage.text("Repite la secuencia", "Repeat the sequence")
+        case .arrows: return PuzzleKind.arrows.blurb
+        case .maze: return PuzzleKind.maze.blurb
         }
     }
     /// Fondo de la pantalla del juego. En Escuadrón y Brinco es un color liso de mar, para que la
@@ -90,7 +91,8 @@ enum WatchArcade: String, Hashable, CaseIterable {
         case .safe: return AnyShapeStyle(WatchSafe.steelTop)
         case .bubbles: return AnyShapeStyle(WatchBubbles.skyTop)
         case .turret: return AnyShapeStyle(WatchTurret.skyTop)
-        case .aliens: return AnyShapeStyle(color.gradient.opacity(0.35))
+        case .echo: return AnyShapeStyle(WatchEcho.backdrop)
+        case .aliens, .arrows, .maze: return AnyShapeStyle(color.gradient.opacity(0.35))
         }
     }
     /// Icono de la portada: el protagonista de cada juego, dibujado.
@@ -106,6 +108,9 @@ enum WatchArcade: String, Hashable, CaseIterable {
         case .safe: WatchSafe.drawDial(in: &ctx, center: c, radius: size.height * 0.46, pos: 0, detail: false)
         case .drift: WatchDrift.drawCar(in: &ctx, at: c, size: size.height * 0.92, angle: 0.3, body: Color(hex: 0xF0766B))
         case .turret: WatchTurret.drawTurret(in: &ctx, base: CGPoint(x: c.x, y: size.height - 3), scale: size.height / 34, angle: 0.5)
+        case .echo: WatchEcho.drawIcon(in: &ctx, size: size)
+        case .arrows, .maze:
+            ctx.draw(Text(Image(systemName: puzzleKind!.symbol)).font(.system(size: 16, weight: .semibold)).foregroundColor(color), at: c)
         }
     }
 }
@@ -140,6 +145,8 @@ final class WatchHub: ObservableObject {
     private(set) var language = AppLanguage.puzzles
     private var loadedDay: Int?
 
+    /// Los de arriba de la lista; Flechazo y Laberinto van con los arcades.
+    var dailies: [PuzzleKind] { offered.filter { !$0.isArcade } }
     var offered: [PuzzleKind] { Self.kinds.filter { PuzzleKind.offered(in: language).contains($0) } }
 
     /// Carga (o recarga si cambió el día/idioma) los diarios. Lo lento (Anygram) va en segundo plano.
@@ -272,11 +279,12 @@ struct WatchHomeView: View {
     @AppStorage(WatchSafe.info.bestKey, store: PuzzleProgress.shared.defaults) private var safeBest = 0
     @AppStorage(WatchDrift.info.bestKey, store: PuzzleProgress.shared.defaults) private var driftBest = 0
     @AppStorage(WatchTurret.info.bestKey, store: PuzzleProgress.shared.defaults) private var turretBest = 0
+    @AppStorage(WatchEcho.info.bestKey, store: PuzzleProgress.shared.defaults) private var echoBest = 0
 
     var body: some View {
         NavigationStack(path: $path) {
             List {
-                ForEach(hub.offered) { kind in
+                ForEach(hub.dailies) { kind in
                     NavigationLink(value: kind) { row(kind) }
                         .listRowBackground(WTheme.surface.clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous)))
                 }
@@ -312,6 +320,9 @@ struct WatchHomeView: View {
                     case .safe: WatchSafeView()
                     case .drift: WatchDriftView()
                     case .turret: WatchTurretView()
+                    case .echo: WatchEchoView()
+                    case .arrows: WatchGameScreen(kind: .arrows)
+                    case .maze: WatchGameScreen(kind: .maze)
                     }
                 }
                 .containerBackground(game.backdrop, for: .navigation)
@@ -320,7 +331,7 @@ struct WatchHomeView: View {
         .onAppear {
             hub.refreshIfNeeded()
             #if DEBUG
-            // Capturas en simulador sin tocar: QW_GAME=wordle|anygram|maze|decoder|arrows|jump|aliens|planes|bubbles|leaks|ink|safe|drift|turret abre ese juego.
+            // Capturas en simulador sin tocar: QW_GAME=wordle|anygram|maze|decoder|arrows|jump|aliens|planes|bubbles|leaks|ink|safe|drift|turret|echo abre ese juego.
             if path.isEmpty, let raw = ProcessInfo.processInfo.environment["QW_GAME"] {
                 if let game = WatchArcade(rawValue: raw) { path.append(game) }
                 else if let kind = PuzzleKind(rawValue: raw), hub.offered.contains(kind) { path.append(kind) }
@@ -351,9 +362,7 @@ struct WatchHomeView: View {
     }
 
     /// El arcade gratis de hoy (rota cada día, el mismo para todos).
-    private var freeArcade: WatchArcade {
-        WatchArcade.allCases[FreeTier.freeArcadeIndex(day: PuzzleSeed.dayIndex(), count: WatchArcade.allCases.count)]
-    }
+    private var freeArcade: WatchArcade { .freeToday }
 
     /// Sin pagar, el gratis de hoy va primero.
     private var arcades: [WatchArcade] {
@@ -374,6 +383,9 @@ struct WatchHomeView: View {
         case .safe: best = safeBest
         case .drift: best = driftBest
         case .turret: best = turretBest
+        case .echo: best = echoBest
+        case .arrows: best = ArrowsRecord.best(watch: true)
+        case .maze: best = 0   // va por tiempo: `arcadeSubtitle`
         }
         return HStack(spacing: 8) {
             Canvas { ctx, size in game.drawIcon(in: &ctx, size: size) }
@@ -395,6 +407,7 @@ struct WatchHomeView: View {
 
     private func arcadeSubtitle(_ game: WatchArcade, best: Int) -> String {
         if !pass.unlocked, game == freeArcade { return AppLanguage.text("Gratis hoy", "Free today") }
+        if game == .maze, let time = progress.best(.maze) { return AppLanguage.text("Récord: \(wTime(Int(time)))", "Best: \(wTime(Int(time)))") }
         return best > 0 ? AppLanguage.text("Récord: \(best)", "Best: \(best)") : game.blurb
     }
 
@@ -431,7 +444,8 @@ struct WatchGameScreen: View {
     @ViewBuilder private func content(_ puzzle: WatchPuzzle) -> some View {
         // «Jugar otro» es de pago (2026-11-30): sin pagar, sale la pantalla de venta.
         let another = {
-            if KuizzyPass.shared.unlocked { hub.playAnother(kind) }
+            // Flechazo y Laberinto, sin límite el día que son el arcade gratis.
+            if KuizzyPass.shared.unlocked || WatchArcade.freeToday.puzzleKind == kind { hub.playAnother(kind) }
             else {
                 passRequest = WatchPassRequest(reason: AppLanguage.text(
                     "El \(kind.title) de hoy es gratis. Para jugar otro, Kuizzy completo.",

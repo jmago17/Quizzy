@@ -32,7 +32,7 @@ assert "if offered.contains(.quartiles)" in block(screen, "@ViewBuilder private 
 for event in [".pzNewSameGame", ".pzOpenNextGame"]:
     section = screen.split("publisher(for: " + event + ")", 1)[1].split(".onReceive", 1)[0].split(".task(id:", 1)[0]
     assert "offered.contains(kind)" in section, event
-assert "progress.firstPending ?? offered.first ?? .wordsearch" in screen
+assert "progress.firstPending ?? dailies.first ?? .wordsearch" in screen
 print("PASS source guards: generation, restoration, route notifications, direct opening and completed-day fallback use offered catalog", flush=True)
 sources=['import Foundation\nimport Combine\nlet testSuiteName = "kaffa-games-test-\\(UUID().uuidString)"\nnonisolated(unsafe) let testDefaults = UserDefaults(suiteName: testSuiteName)!']
 sources.append((root/'Quizzy/Support/AppLanguage.swift').read_text().replace('.standard','testDefaults'))

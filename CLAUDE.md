@@ -1621,3 +1621,19 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     quien siga en 1.3.2 con los de Medio. Solución limpia: tabla nueva y archivar la vieja (hay que crearla en App Store Connect).
   - Verificado: build; `GamesLanguage` (`all`, con el id y el récord del diario; `fingerprint`), `SabuesoHard` 400 por nivel, `FreeTier`; en el simulador, el diario sin
     pagar y partidas enteras con toques en Medio y Difícil. **Sin verificar:** iPhone real y cuánto se tarda de verdad en un Medio (14 min es a ojo).
+- 2026-12-22 (12) — **Eco en el reloj; Flechazo y Laberinto pasan a Arcade; Sopa más pequeña.** Pedidos por Josu.
+  - **Eco** (EN Echo; `WatchEchoView.swift`, `WatchArcade.echo`): repetir la secuencia de colores. Cuatro teclas con color, símbolo, nota
+    (sintetizada, sesión `.ambient`) y háptica propios; crece de una en una y acelera; un fallo u 8 s sin tocar acaban la partida.
+    Puntuación = rondas. Nombre propio porque «Simon» es marca. Motor `EchoWorld` sin WatchKit: `Tests/Echo/run.py`.
+  - **Flechazo y Laberinto** (`PuzzleKind.isArcade`): tarjetas en la sección Arcade del iPhone y del reloj. Fuera del contador del día, la racha y
+    «Siguiente»: el día son 9. Siguen la regla de los arcades (uno gratis al día, rotando entre 5 en iPhone y 12 en reloj; el resto con Kuizzy
+    completo). **Esto último es decisión mía:** antes sus diarios eran gratis todos los días. La primera partida del día sigue siendo la de la
+    semilla del día, así que sus tablas diarias de Game Center valen.
+  - **Sopa:** 10×10 con 8 palabras de 4 a 8 letras (antes 14×14 con 10), solo →, ↓ y ↘, nunca del revés ni una dentro de otra. La de hoy ya
+    guardada, si no se ha empezado, se cambia por la nueva. **Fallo visto en captura y corregido:** sorteando entre los huecos libres salían las
+    ocho en horizontal (la primera cerraba el paso a las verticales). Ahora se elige la dirección menos usada; en 40 semillas, máximo 4 en una.
+  - Verificado: builds; `Echo`, `FreeTier`, `Arrows`, `TiltMaze`, `Leaks`, `Aliens`, `Squadron`, `Jump`, `Drift`, `GamesLanguage` (3 modos); en simulador
+    con toques, una Sopa entera, la portada y el modo sin pagar; capturas de Eco en 42 y 49 mm. **Sin verificar:** reloj real (si las cuatro
+    hápticas se distinguen, si el sonido se pisa con el de las hápticas del sistema, ritmo y dificultad), iPhone real, VoiceOver.
+  - **Pendiente de decidir por Josu:** Eco no tiene tabla en Game Center (no se envía); la diaria de la Sopa mezclaría tiempos de 14×14 y 10×10
+    con quien siga en 1.3.2, igual que la de Sabueso. **Para la ficha de la tienda:** ya son 9 diarios, y Flechazo y Laberinto son arcades.

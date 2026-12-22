@@ -58,7 +58,7 @@ struct GamesLanguageChecks {
 
     @MainActor static func catalogProgressChecks() {
         // Desde el 2026-12-20 el idioma elegido solo cambia la INTERFAZ: los juegos son siempre en español
-        // (`AppLanguage.puzzles`). Con la interfaz en inglés el día sigue siendo el español (11, con Trocitos).
+        // (`AppLanguage.puzzles`). Con la interfaz en inglés el día sigue siendo el español (9 y con Trocitos).
         let progress = PuzzleProgress.shared
         let original = AppLanguage.selected(in: testDefaults)
         defer { AppLanguage.setSelection(original, in: testDefaults) }
@@ -78,18 +78,19 @@ struct GamesLanguageChecks {
             progress.markDone(id)
             progress.rememberTodaysPuzzleID(id, kind: kind)
         }
-        // Kuizzy completo (2026-11-30): los diarios son todos gratis (desde el 2026-12-22): 11 pagando o sin pagar.
+        // Kuizzy completo (2026-11-30): los diarios son todos gratis (desde el 2026-12-22): 9 pagando o sin pagar.
+        // Flechazo y Laberinto están en Arcade: siguen en el catálogo pero no cuentan para el día.
         UserDefaults.standard.set(false, forKey: FreeTier.unlockedKey)
-        precondition(progress.todaysKinds.count == 11 && progress.doneCount == 11 && progress.firstPending == nil)
+        precondition(progress.todaysKinds.count == 9 && progress.doneCount == 9 && progress.firstPending == nil)
         UserDefaults.standard.set(true, forKey: FreeTier.unlockedKey)
-        precondition(progress.doneCount == 11 && progress.firstPending == nil)
+        precondition(progress.doneCount == 9 && progress.firstPending == nil)
         progress.noteDayIfComplete()
         precondition(progress.streak >= 1)
         UserDefaults.standard.removeObject(forKey: FreeTier.unlockedKey)
         AppLanguage.setSelection("es", in: testDefaults)
         precondition(progress.found(esID) == ["EXISTING-SPANISH"])
         precondition(progress.fill(esID) == ["0,0": "S"] && progress.elapsed(esID) == 73)
-        print("PASS interface EN keeps Spanish games: 11-game day, Quartiles offered, saved Spanish data preserved")
+        print("PASS interface EN keeps Spanish games: 9-game day, Quartiles offered, saved Spanish data preserved")
     }
 
     @MainActor static func localizedMetadataChecks() {
@@ -119,7 +120,7 @@ struct GamesLanguageChecks {
             stage("Spanish wordsearch seed \(seed)")
             let w = ProceduralPuzzleGenerator.wordSearch(seed: seed)!
             precondition(w.grid.count == w.size && w.grid.allSatisfy { $0.count == w.size })
-            precondition(w.words.count == 10)
+            precondition(w.size == 10 && w.words.count == 8)
             for word in w.words {
                 precondition(word.cells.count == word.word.count)
                 precondition(word.cells.map { w.grid[$0[0]][$0[1]] }.joined() == word.word)
