@@ -531,8 +531,9 @@ extension View {
     ///
     /// `onlyInColumn`: sin título en la barra horizontal (la pantalla ya lo escribe en su
     /// contenido); solo se muestra cuando puede ir en la columna. Ver `PZBarAxisReader`.
-    func pzGameTitle(_ title: String, onlyInColumn: Bool = false) -> some View {
-        modifier(PZGameTitle(title: title, onlyInColumn: onlyInColumn))
+    /// `columnTitle`: rótulo corto para la columna; si no cabe, el sistema lo esconde en un «…».
+    func pzGameTitle(_ title: String, onlyInColumn: Bool = false, columnTitle: String? = nil) -> some View {
+        modifier(PZGameTitle(title: title, onlyInColumn: onlyInColumn, columnTitle: columnTitle))
     }
 }
 
@@ -561,10 +562,11 @@ private struct PZBarAxisProbe<Content: View>: View {
 private struct PZGameTitle: ViewModifier {
     let title: String
     let onlyInColumn: Bool
+    let columnTitle: String?
 
     func body(content: Content) -> some View {
         if #available(iOS 27.1, *) {
-            content.modifier(PZAxisAwareGameTitle(title: title, onlyInColumn: onlyInColumn))
+            content.modifier(PZAxisAwareGameTitle(title: title, onlyInColumn: onlyInColumn, columnTitle: columnTitle ?? title))
         } else {
             content.navigationTitle(onlyInColumn ? "" : title).navigationBarTitleDisplayMode(.inline)
         }
@@ -576,6 +578,7 @@ private struct PZAxisAwareGameTitle: ViewModifier {
     @Environment(\.toolbarVerticalEdge) private var verticalEdge
     let title: String
     let onlyInColumn: Bool
+    let columnTitle: String
 
     /// El título va en la columna: hay barra vertical y hay algo que escribir.
     private var inColumn: Bool { verticalEdge != nil && !title.isEmpty }
@@ -594,7 +597,7 @@ private struct PZAxisAwareGameTitle: ViewModifier {
                     ToolbarItem(placement: .bottomBar) {
                         PZQuarterTurn {
                             // 2026-12-13 (Josu: «aumenta el tamaño del título»): 17 → 22 pt, negrita.
-                            Text(title)
+                            Text(columnTitle)
                                 .font(.system(size: 22, weight: .bold))
                                 .foregroundStyle(PZColor.ink)
                                 .lineLimit(1)

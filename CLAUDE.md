@@ -1537,3 +1537,21 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     0/20. **Pendiente, sin medir:** otros juegos con reloj y menú en la barra (Sudoku) pueden tener lo mismo.
   - Verificado: build, `SabuesoHard` (con comprobación del reparto), `GamesLanguage` (`all`, `fingerprint`), `FreeTier`, partida completa con
     toques, hoja con los 20 retratos. **Sin verificar:** iPhone real.
+- 2026-12-22 (4) — **Sabueso: tres niveles, 24 objetos dibujados y casilla de la víctima.** Josu, tras probar el Difícil: «que esto escale
+  hacia abajo, y se quede un único juego… hace falta un modo más fácil», «la víctima se marca con una v pequeña», «dibuja también
+  los objetos… candelabro… y que haya más».
+  - **Niveles** (`MurdokuPuzzle.Level`): **Fácil** = el de siempre sin objetos (antes «Medio») y sigue siendo el diario, idéntico (huella
+    igual en 1.000 semillas); **Medio** (nuevo, ids `murdoku-m-…`) = con objetos pero con pistas que hablan del plano, ~2
+    comparaciones y a veces «Félix llevaba el cinturón»; **Difícil** = igual que antes (~8 comparaciones). Medido en 120 casos,
+    vueltas de razonamiento hasta cerrar: Fácil 2–4, Medio 3–6, Difícil 3–10. Medio tarda ~0,1 s en generarse (máx. 0,5 s en el Mac).
+    Serie de tiempos por nivel (`murdoku-medium`, estimación inicial 14 min, sin medir). `NR_MURDOKU_LEVEL=easy|medium|hard`.
+  - **Objetos** (`MurdokuItems.swift` datos, `MurdokuItemArt.swift` dibujos en `Canvas`): 24, cada uno con el suyo (antes un trazo por clase:
+    el candelabro era un martillo). `family` evita dos parecidos en un caso; `notIn`, los que no pegan con la ambientación. El margen
+    va dentro del lienzo porque `Canvas` recorta. Los casos Difíciles por semilla cambian (otros objetos).
+  - **Víctima:** casilla entera rayada, borde coral y silueta (`MurdokuVictimMark`), también en la leyenda y en las reglas.
+  - **Segundo «…» en la exterior del Duo real:** era el título del caso, que con la isla abierta no cabía en la columna y el sistema lo
+    metía en un menú. Ahora ahí pone «Sabueso» (`columnTitle` de `pzGameTitle`) y el título del caso va en el expediente.
+  - Texto viejo mal: «estaba sentado en al sofá» → «estaba justo en el sofá».
+  - Verificado: build, `SabuesoHard` (400 de Medio y 400 de Difícil por fuerza bruta), `GamesLanguage`, `FreeTier`, `ReviewPrompt`; partida entera
+    con toques en Medio y en Difícil (iPhone 18 Pro); capturas en iPhone y en la exterior del Duo (simulador). **Sin verificar:**
+    el segundo «…» en el Duo real (el simulador no tiene isla), si Medio gusta jugándolo, iPad con los dibujos nuevos.

@@ -25,6 +25,10 @@ func holds(_ p: MurdokuPuzzle, _ clue: MurdokuPuzzle.Clue, _ at: [GridCell]) -> 
     case .onObject(let a, let o): return at[a] == p.objects[o].cell
     case .northOf(let a, let b): return at[a].row < at[b].row
     case .westOf(let a, let b): return at[a].col < at[b].col
+    case .northOfObject(let a, let o): return at[a].row < p.objects[o].cell.row
+    case .southOfObject(let a, let o): return at[a].row > p.objects[o].cell.row
+    case .westOfObject(let a, let o): return at[a].col < p.objects[o].cell.col
+    case .eastOfObject(let a, let o): return at[a].col > p.objects[o].cell.col
     case .item(let c):
         switch c {
         case .inRoom(let i, let r): return p.room(at: at[5 + i]) == r
@@ -33,8 +37,9 @@ func holds(_ p: MurdokuPuzzle, _ clue: MurdokuPuzzle.Clue, _ at: [GridCell]) -> 
         case .onObject(let i, let o): return at[5 + i] == p.objects[o].cell
         case .northOf(let a, let b): return pos(a).row < pos(b).row
         case .westOf(let a, let b): return pos(a).col < pos(b).col
+        case .carried(let a, let i): return at[a] == at[5 + i]
         }
-    default: check(false, "pista no prevista en Difícil: \(clue)"); return false
+    default: check(false, "pista no prevista: \(clue)"); return false
     }
 }
 
@@ -50,18 +55,37 @@ for s in 0..<4000 {
 }
 check(seen.count == 20 && seen.values.allSatisfy { (800...1200).contains($0) }, "reparto desigual: \(seen)")
 
+// Catálogo de objetos: sin repetir, ninguna frase dentro de otra (las pistas la buscan en el texto),
+// y en cada ambientación hay de sobra y salen todos los que tocan.
+let catalog = MurdokuPuzzle.Item.all
+check(catalog.count == MurdokuPuzzle.Item.Kind.allCases.count && Set(catalog.map(\.kind)).count == catalog.count
+      && Set(catalog.map(\.shortName)).count == catalog.count, "catálogo de objetos")
+for a in catalog { for b in catalog where a != b { check(!a.phrase.contains(b.phrase), "\(b.phrase) dentro de \(a.phrase)") } }
+let settings = MurdlePuzzle.themes.filter { $0.kind == .murder }.map(\.id)
+for item in catalog { check(item.notIn.isSubset(of: settings), "ambientación desconocida en \(item.name)") }
+for theme in settings {
+    var rng = SeededGenerator(seed: 7), out = Set<MurdokuPuzzle.Item>()
+    for _ in 0..<600 {
+        let five = MurdokuPuzzle.Item.pick(theme: theme, count: 5, rng: &rng)
+        let families = five.map(\.family).filter { $0 != .other }
+        check(five.count == 5 && Set(five).count == 5 && Set(families).count == families.count, "\(theme): objetos que se confunden")
+        out.formUnion(five)
+    }
+    check(out == Set(catalog.filter { !$0.notIn.contains(theme) }), "\(theme): no salen todos")
+}
+
 let range = Int(CommandLine.arguments[1])!..<Int(CommandLine.arguments[2])!
-var counts: [Int: Int] = [:], itemClues = 0, soloKiller = 0, looseWithoutItems = 0, slow = 0.0, total = 0.0
+for level in [MurdokuPuzzle.Level.medium, .hard] {
+var counts: [Int: Int] = [:], itemClues = 0, soloKiller = 0, looseWithoutItems = 0, compared = 0, linked = 0, rounds = 0, slow = 0.0, total = 0.0
 for s in range {
     let seed = UInt64(s) &* 0x9E37_79B9 &+ UInt64(s)
     let t0 = Date()
-    let p = MurdokuPuzzle.generateHard(seed: seed)
+    let p = MurdokuPuzzle.generate(seed: seed, level: level)
     let dt = Date().timeIntervalSince(t0); slow = max(slow, dt); total += dt
-    check(p.level == .hard && p.id == "murdoku-h-\(seed)" && p.items.count == 5, "\(seed): no salió un caso Difícil")
-    check(Set(p.items.map(\.kind)).count == 5 && Set(p.items.map(\.shortName)).count == 5, "\(seed): objetos repetidos")
+    check(p.level == level && p.id == "murdoku-\(level == .hard ? "h" : "m")-\(seed)" && p.items.count == 5, "\(seed): no salió un caso \(level)")
     check(Set(p.itemSolution) == Set(p.solution), "\(seed): cada persona un objeto")
     check(p.killerItem != nil, "\(seed): arma del crimen")
-    let again = MurdokuPuzzle.generateHard(seed: seed)
+    let again = MurdokuPuzzle.generate(seed: seed, level: level)
     check(again.clues == p.clues && again.solution == p.solution && again.items == p.items, "\(seed): no es determinista")
     let truth = p.solution + p.itemSolution
     check(p.clues.allSatisfy { holds(p, $0, truth) }, "\(seed): pista falsa")
@@ -83,8 +107,10 @@ for s in range {
     if placements > 1 { looseWithoutItems += 1 }
     let own = Set(p.clues.compactMap(\.ownToken))
     if (0..<5).filter({ !own.contains(.person($0)) }) == [p.killerIndex] { soloKiller += 1 }
+    compared += p.clues.filter { $0.ownToken == nil && !$0.isLink }.count; linked += p.clues.filter(\.isLink).count
     counts[p.clues.count, default: 0] += 1; itemClues += items.count
-    if s < 2 { print("Caso \(seed): \(p.killer) con \(p.killerItem!.phrase) en \(p.rooms[p.victimRoom])\n  " + p.clues.map(p.clueText).joined(separator: "\n  ")) }
+    if s < 2 { print("\(level) \(seed): \(p.killer) con \(p.killerItem!.phrase) en \(p.rooms[p.victimRoom])\n  " + p.clues.map(p.clueText).joined(separator: "\n  ")) }
 }
 let n = range.count
-print("casos \(range): pistas \(counts.sorted { $0.key < $1.key }.map { "\($0.key):\($0.value)" }.joined(separator: " ")); de objeto \(Double(itemClues) / Double(n)); necesitan los objetos \(looseWithoutItems)/\(n); asesino delatado \(soloKiller)/\(n); generar media \(Int(total / Double(n) * 1000)) ms, máx \(Int(slow * 1000)) ms")
+print("\(level) \(range): pistas \(counts.sorted { $0.key < $1.key }.map { "\($0.key):\($0.value)" }.joined(separator: " ")); de objeto \(Double(itemClues) / Double(n)); comparaciones \(Double(compared) / Double(n)); «llevaba» \(Double(linked) / Double(n)); necesitan los objetos \(looseWithoutItems)/\(n); asesino delatado \(soloKiller)/\(n); generar media \(Int(total / Double(n) * 1000)) ms, máx \(Int(slow * 1000)) ms")
+}

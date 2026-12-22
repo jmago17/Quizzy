@@ -48,10 +48,15 @@ enum MurdokuTheme {
     static let furnitureLift = Color.white.opacity(0.13)
     static let focusLine = hex("C9DBF5")
     static let avatarPaper = hex("F4EEE2")
-    /// Objetos del Difícil: un solo color (marfil), para no confundirlos con los de los sospechosos.
+    /// Objetos (Medio y Difícil): un solo color (marfil), para no confundirlos con los de los sospechosos.
     static let item = hex("E9D9B0")
     static let rooms = ["3F5A4C", "3F5068", "4B4265", "5C5040", "5E4150"].map(hex)
     static let suspects = ["F2B95C", "5FD0B0", "8DB7F5", "B3A1F7", "F2798B"].map(hex)
+
+    /// Color de la insignia de cada nivel.
+    static func badge(_ level: MurdokuPuzzle.Level) -> Color {
+        switch level { case .easy: badge; case .medium: suspects[0]; case .hard: coral }
+    }
 
     // Medidas
     static let twoColumnMinWidth: CGFloat = 900
@@ -64,7 +69,7 @@ enum MurdokuTheme {
     /// Alto que se reserva bajo el tablero (segmentado, fichas, botón, ayuda)
     /// para que en horizontal quepa todo sin desplazarse.
     static let controlsReserve: CGFloat = 300
-    /// Difícil: la fila de objetos y su separación.
+    /// Con objetos: su fila y la separación.
     static let itemRowHeight: CGFloat = 56
     static let boardMaxSide: CGFloat = 560
     static let boardRadius: CGFloat = 14
@@ -114,69 +119,57 @@ struct MurdokuAvatarTile: View {
     }
 }
 
-/// Dibujo de cada clase de objeto (Difícil), en el mismo trazo que los muebles.
-struct MurdokuItemIcon: View {
-    let kind: MurdlePuzzle.WeaponKind
-    var tint: Color = MurdokuTheme.onAccent
-
-    var body: some View {
-        GeometryReader { geo in
-            path(w: geo.size.width, h: geo.size.height)
-                .stroke(tint, style: StrokeStyle(lineWidth: max(1, geo.size.width * 0.09), lineCap: .round, lineJoin: .round))
-        }
-        .aspectRatio(1, contentMode: .fit)
-        .accessibilityHidden(true)
-    }
-
-    private func path(w: CGFloat, h: CGFloat) -> Path {
-        func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: w * x, y: h * y) }
-        var p = Path()
-        switch kind {
-        case .firearm:   // pistola: cañón, culata y gatillo
-            p.addLines([pt(0.08, 0.26), pt(0.92, 0.26), pt(0.92, 0.46), pt(0.46, 0.46), pt(0.36, 0.84), pt(0.12, 0.84), pt(0.20, 0.46), pt(0.08, 0.46)])
-            p.closeSubpath()
-            p.move(to: pt(0.62, 0.46)); p.addQuadCurve(to: pt(0.42, 0.64), control: pt(0.62, 0.64))
-        case .blade:     // hoja en diagonal, guarda y mango
-            p.addLines([pt(0.88, 0.10), pt(0.80, 0.44), pt(0.46, 0.70), pt(0.32, 0.56), pt(0.62, 0.22)])
-            p.closeSubpath()
-            p.move(to: pt(0.24, 0.50)); p.addLine(to: pt(0.52, 0.78))
-            p.move(to: pt(0.36, 0.66)); p.addLine(to: pt(0.12, 0.90))
-        case .poison:    // frasco con tapón y nivel
-            p.addRect(CGRect(x: w * 0.38, y: h * 0.08, width: w * 0.24, height: h * 0.12))
-            p.move(to: pt(0.42, 0.20)); p.addLine(to: pt(0.42, 0.38))
-            p.addQuadCurve(to: pt(0.20, 0.68), control: pt(0.20, 0.44))
-            p.addQuadCurve(to: pt(0.36, 0.92), control: pt(0.20, 0.92))
-            p.addLine(to: pt(0.64, 0.92))
-            p.addQuadCurve(to: pt(0.80, 0.68), control: pt(0.80, 0.92))
-            p.addQuadCurve(to: pt(0.58, 0.38), control: pt(0.80, 0.44))
-            p.addLine(to: pt(0.58, 0.20))
-            p.move(to: pt(0.22, 0.64)); p.addLine(to: pt(0.78, 0.64))
-        case .ligature:  // cuerda: lazo con dos cabos
-            p.addEllipse(in: CGRect(x: w * 0.20, y: h * 0.08, width: w * 0.60, height: h * 0.50))
-            p.move(to: pt(0.42, 0.57)); p.addQuadCurve(to: pt(0.72, 0.92), control: pt(0.46, 0.80))
-            p.move(to: pt(0.58, 0.57)); p.addQuadCurve(to: pt(0.28, 0.92), control: pt(0.54, 0.80))
-        case .blunt:     // maza: cabeza y mango
-            p.addRoundedRect(in: CGRect(x: w * 0.16, y: h * 0.12, width: w * 0.68, height: h * 0.30),
-                             cornerSize: CGSize(width: w * 0.08, height: w * 0.08))
-            p.move(to: pt(0.50, 0.42)); p.addLine(to: pt(0.50, 0.90))
-        }
-        return p
-    }
-}
-
-/// Ficha de objeto en el tablero: marfil, con el dibujo oscuro.
+/// Ficha de objeto: el dibujo (`MurdokuItemArt`) sobre marfil. La misma en la fila, el tablero,
+/// las notas y la hoja final.
 struct MurdokuItemTile: View {
-    let kind: MurdlePuzzle.WeaponKind
+    let kind: MurdokuPuzzle.Item.Kind
     let size: CGFloat
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: size * 0.26, style: .continuous)
-        MurdokuItemIcon(kind: kind)
-            .padding(size * 0.17)
+        MurdokuItemArt(kind: kind)
             .frame(width: size, height: size)
             .background(MurdokuTheme.item, in: shape)
             .overlay { shape.strokeBorder(MurdokuTheme.onAccent.opacity(0.55), lineWidth: max(1, size * 0.04)) }
             .accessibilityHidden(true)
+    }
+}
+
+/// La casilla de la víctima: rayada, oscurecida y con la silueta de tiza, para que se vea a la
+/// primera que ahí no cabe nadie (antes era una «V» pequeña en una casilla que parecía libre).
+struct MurdokuVictimMark: View {
+    var body: some View {
+        Canvas { context, size in
+            let s = size.width / 44
+            context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(.black.opacity(0.4)))
+            var stripes = Path()
+            for x in stride(from: -44.0, through: 44, by: 8) {
+                stripes.move(to: CGPoint(x: x * s, y: 44 * s)); stripes.addLine(to: CGPoint(x: (x + 44) * s, y: 0))
+            }
+            context.stroke(stripes, with: .color(MurdokuTheme.coral.opacity(0.26)), lineWidth: 2.2 * s)
+            context.stroke(Path(CGRect(origin: .zero, size: size).insetBy(dx: s, dy: s)), with: .color(MurdokuTheme.coral), lineWidth: 2 * s)
+            // Silueta: cuerpo y miembros en un solo trazo grueso, vaciado por dentro.
+            func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: x * s, y: y * s) }
+            var body = Path()
+            body.addLines([p(9, 14), p(16, 20), p(28, 19), p(35, 27)])
+            body.addLines([p(13, 38), p(17, 32), p(22, 27), p(28, 32), p(33, 36)])
+            var torso = Path(); torso.addLines([p(22, 20), p(22, 27)])
+            let head = Path(ellipseIn: CGRect(x: 18.2 * s, y: 6 * s, width: 9 * s, height: 9.6 * s))
+            context.drawLayer { layer in
+                func trace(_ width: CGFloat, _ shading: GraphicsContext.Shading) {
+                    layer.stroke(body, with: shading, style: StrokeStyle(lineWidth: width * s, lineCap: .round, lineJoin: .round))
+                    layer.stroke(torso, with: shading, style: StrokeStyle(lineWidth: (width + 4) * s, lineCap: .round))
+                }
+                trace(8.6, .color(MurdokuTheme.text))
+                layer.fill(head, with: .color(MurdokuTheme.text))
+                layer.blendMode = .destinationOut
+                trace(5, .color(.black))
+                layer.fill(head.applying(CGAffineTransform(translationX: 22.7 * s, y: 10.8 * s).scaledBy(x: 0.62, y: 0.62)
+                    .translatedBy(x: -22.7 * s, y: -10.8 * s)), with: .color(.black))
+            }
+        }
+        .aspectRatio(1, contentMode: .fit)
+        .accessibilityHidden(true)
     }
 }
 
@@ -236,6 +229,8 @@ struct MurdokuClosedCase {
     let culprit: String
     let culpritIndex: Int
     let culpritColor: Color
+    /// Con objetos: el arma del crimen.
+    let weapon: MurdokuPuzzle.Item.Kind?
     let culpritLines: [(icon: String, text: String)]
     let summary: [(icon: String, text: String)]
     let shareText: String
@@ -329,6 +324,8 @@ struct MurdokuClosedSheet: View {
                     Text(model.culprit)
                         .font(.title2.weight(.semibold))
                         .foregroundStyle(model.culpritColor)
+                    Spacer(minLength: 0)
+                    if let weapon = model.weapon { MurdokuItemTile(kind: weapon, size: 56) }
                 }
                 ForEach(Array(model.culpritLines.enumerated()), id: \.offset) { _, line in
                     Label(line.text, systemImage: line.icon)

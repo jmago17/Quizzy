@@ -235,12 +235,13 @@ struct MurdokuPuzzle: Identifiable, Sendable, Hashable {
         case eastOfObject(person: Int, object: Int)
         case onObject(person: Int, object: Int)
         case cornerOfRoom(person: Int, room: Int)
-        /// Solo en Difícil: pistas que hablan de quien llevaba un objeto (`MurdokuHard.swift`).
+        /// Solo con objetos: pistas que hablan de quien llevaba un objeto (`MurdokuHard.swift`).
         case item(ItemClue)
     }
 
     let id: String
     var language: PuzzleLanguage = .spanish
+    var level: Level = .easy
     let size: Int
     let themeLabel: String
     let title: String
@@ -253,7 +254,7 @@ struct MurdokuPuzzle: Identifiable, Sendable, Hashable {
     let objects: [SceneObject]
     let clues: [Clue]
     let solution: [GridCell]
-    /// Difícil: los cinco objetos y la casilla de quien llevaba cada uno. Vacíos en Medio.
+    /// Medio y Difícil: los cinco objetos y la casilla de quien llevaba cada uno. Vacíos en Fácil.
     var items: [Item] = []
     var itemSolution: [GridCell] = []
 
@@ -290,7 +291,7 @@ struct MurdokuPuzzle: Identifiable, Sendable, Hashable {
         case .eastOfObject(let person, let object):
             return "\(suspects[person]) estaba a la derecha \(objectPhrase(object, after: "de"))."
         case .onObject(let person, let object):
-            return "\(suspects[person]) estaba sentado en \(objectPhrase(object, after: ""))."
+            return "\(suspects[person]) estaba justo en \(objectPhrase(object))."
         case .cornerOfRoom(let person, let room):
             return "\(suspects[person]) estaba en una esquina de la estancia \(rooms[room])."
         case .item(let clue):
@@ -318,7 +319,7 @@ struct MurdokuPuzzle: Identifiable, Sendable, Hashable {
         return preposition == "de" ? "del \(bare)" : "al \(bare)"
     }
 
-    /// Lo que comparten Medio y Difícil: plano, sospechosos, víctima y muebles.
+    /// Lo que comparten todos los niveles: plano, sospechosos, víctima y muebles.
     struct Scene {
         let theme: MurdlePuzzle.Theme
         let suspects, rooms: [String]
@@ -560,7 +561,7 @@ struct MurdokuPuzzle: Identifiable, Sendable, Hashable {
             return roomMap[positions[person].row][positions[person].col] == room
                 && isRoomCorner(positions[person], room: room, roomMap: roomMap)
         case .item:
-            return true   // el Medio no lleva objetos; el Difícil tiene su propio solucionador
+            return true   // el Fácil no lleva objetos; los otros tienen su propio solucionador
         }
     }
 
@@ -797,12 +798,12 @@ struct MurdokuGame: View {
     /// (Place tool). Keyed "c<person>-<row>-<col>", per suspect (unlike
     /// `excluded`): a candidate is one suspect's guess, not a board fact.
     @State private var candidates: Set<String> = []
-    /// Difícil: objeto -> casilla de quien lo llevaba. Es un dato de la casilla, no de la persona:
+    /// Con objetos: objeto -> casilla de quien lo llevaba. Es un dato de la casilla, no de la persona:
     /// se puede poner antes de saber quién está ahí, y no se mueve si se mueve al sospechoso.
     @State private var itemCells: [Int: GridCell] = [:]
     @State private var tool: Tool = .place
     @State private var selected = 0
-    /// Difícil: objeto elegido. Mientras no sea nil, el tablero coloca o anota ese objeto.
+    /// Con objetos: objeto elegido. Mientras no sea nil, el tablero coloca o anota ese objeto.
     @State private var selectedItem: Int?
     /// The one cell that just failed a confirm attempt (row/column already
     /// taken) — a transient flash, cleared on the next board interaction or
@@ -828,7 +829,9 @@ struct MurdokuGame: View {
                 wideLayout(geometry.size)
             } else {
                 // Con la barra del sistema en vertical (exterior del Duo) el título del caso va
-                // en la columna de botones (`pzGameTitle`) y su fila se la queda el tablero.
+                // al expediente y su fila se la queda el tablero. En la columna de botones va
+                // «Sabueso»: con la isla abierta el título del caso no cabía y el sistema lo metía
+                // en un segundo «…» (visto en un Duo real, 2026-12-22).
                 PZBarAxisReader { titleInColumn in
                     let titled = sizeClass == .compact && !titleInColumn
                     ScrollView {
@@ -842,7 +845,7 @@ struct MurdokuGame: View {
                             }
                             board(side: portraitBoardSide(geometry.size, titled: titled))
                             controls
-                            sidebar
+                            sidebar(titled: titleInColumn)
                         }
                         .padding(MurdokuTheme.screenPadding)
                         .frame(maxWidth: .infinity)
@@ -852,7 +855,7 @@ struct MurdokuGame: View {
         }
         .environment(\.colorScheme, .dark)
         .background(PZGameBackdrop(color: PZ.murdoku))   // 2026-11-16: resplandor del color del juego
-        .pzGameTitle(puzzle.title, onlyInColumn: sizeClass == .compact)
+        .pzGameTitle(puzzle.title, onlyInColumn: sizeClass == .compact, columnTitle: PuzzleKind.murdoku.title)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .onAppear {
             elapsed = progress.elapsed(puzzle.id)
@@ -893,9 +896,10 @@ struct MurdokuGame: View {
         return max(0, min(byWidth, byHeight))
     }
 
-    private var isHard: Bool { puzzle.level == .hard }
+    /// Medio y Difícil.
+    private var hasItems: Bool { puzzle.level != .easy }
     private var controlsReserve: CGFloat {
-        MurdokuTheme.controlsReserve + (isHard ? MurdokuTheme.itemRowHeight + MurdokuTheme.controlGap : 0)
+        MurdokuTheme.controlsReserve + (hasItems ? MurdokuTheme.itemRowHeight + MurdokuTheme.controlGap : 0)
     }
 
     /// iPad: tablero y controles a la izquierda, pistas a la derecha.
@@ -915,7 +919,7 @@ struct MurdokuGame: View {
             .scrollBounceBehavior(.basedOnSize)
             .frame(width: leftWidth)
             ScrollView {
-                sidebar.padding(.bottom, MurdokuTheme.screenPadding)
+                sidebar(titled: false).padding(.bottom, MurdokuTheme.screenPadding)
             }
             .scrollBounceBehavior(.basedOnSize)
         }
@@ -925,12 +929,12 @@ struct MurdokuGame: View {
 
     private var controls: some View {
         VStack(spacing: MurdokuTheme.controlGap) {
-            if isHard { clueStepper }
+            if hasItems { clueStepper }
             toolPicker
             suspectChips
-            if isHard { itemChips }
+            if hasItems { itemChips }
             checkButton
-            if !isHard {
+            if !hasItems {
                 Text(toolInstructions)
                     .font(.footnote)
                     .foregroundStyle(MurdokuTheme.textMuted)
@@ -940,10 +944,11 @@ struct MurdokuGame: View {
         }
     }
 
-    private var sidebar: some View {
+    /// `titled`: el título del caso no está en otro sitio y va en el expediente.
+    private func sidebar(titled: Bool) -> some View {
         VStack(spacing: MurdokuTheme.sectionGap) {
             cluesCard
-            caseFileCard
+            caseFileCard(titled: titled)
             floorPlanCard
         }
     }
@@ -1034,7 +1039,7 @@ struct MurdokuGame: View {
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }
 
-    /// Difícil: las pistas de una en una junto al tablero, para no desplazarse con diez pistas.
+    /// Con objetos: las pistas de una en una junto al tablero, para no desplazarse con diez pistas.
     /// Es la misma pista elegida que en la lista (`focusedClue`); sin ninguna, dice qué hace el toque.
     private var clueStepper: some View {
         HStack(spacing: 0) {
@@ -1083,9 +1088,9 @@ struct MurdokuGame: View {
         .accessibilityLabel(label)
     }
 
-    /// En Difícil se anota mucho: cambiar de ficha no saca de «Quizá». En Medio, como siempre.
+    /// Con objetos se anota mucho: cambiar de ficha no saca de «Quizá». En Fácil, como siempre.
     private func keepNotingOrPlace() {
-        if !(isHard && tool == .candidate) { tool = .place }
+        if !(hasItems && tool == .candidate) { tool = .place }
     }
 
     /// Los cinco objetos, siempre a la vista (sin desplazar) y en una sola fila.
@@ -1106,9 +1111,8 @@ struct MurdokuGame: View {
             conflictCell = nil
             PZHaptics.tick()
         } label: {
-            VStack(spacing: 3) {
-                MurdokuItemIcon(kind: item.kind, tint: isSelected ? MurdokuTheme.onAccent : MurdokuTheme.item)
-                    .frame(width: 24, height: 24)
+            VStack(spacing: 2) {
+                MurdokuItemTile(kind: item.kind, size: 32)
                 Text(item.shortName)
                     .font(.caption2.weight(.medium))
                     .foregroundStyle(isSelected ? MurdokuTheme.onAccent : MurdokuTheme.text)
@@ -1146,7 +1150,7 @@ struct MurdokuGame: View {
         }
         .buttonStyle(.plain)
         .disabled(!ready)
-        .accessibilityHint(ready ? "" : isHard ? t("Coloca antes a todos los sospechosos y objetos", "Place every suspect and item first")
+        .accessibilityHint(ready ? "" : hasItems ? t("Coloca antes a todos los sospechosos y objetos", "Place every suspect and item first")
                                     : t("Coloca antes a todos los sospechosos", "Place every suspect first"))
     }
 
@@ -1161,14 +1165,14 @@ struct MurdokuGame: View {
                         .foregroundStyle(MurdokuTheme.text)
                         .accessibilityAddTraits(.isHeader)
                     Spacer()
-                    MurdokuBadge(text: puzzle.level.title.uppercased(), color: isHard ? MurdokuTheme.coral : MurdokuTheme.badge)
+                    MurdokuBadge(text: puzzle.level.title.uppercased(), color: MurdokuTheme.badge(puzzle.level))
                         .accessibilityLabel(t("Dificultad: \(puzzle.level.title)", "Difficulty: \(puzzle.level.title)"))
                 }
                 Rectangle().fill(MurdokuTheme.hairline).frame(height: 1).padding(.vertical, 8)
                 ForEach(Array(puzzle.clues.enumerated()), id: \.offset) { index, clue in
                     clueRow(index, clue)
                 }
-                if !isHard, !suspectsWithoutClues.isEmpty {
+                if !hasItems, !suspectsWithoutClues.isEmpty {
                     Text(t("Sin pistas directas: \(suspectsWithoutClues) — dedúcelo por eliminación.",
                            "No direct clues: \(suspectsWithoutClues) — deduce by elimination."))
                         .font(.footnote)
@@ -1280,7 +1284,7 @@ struct MurdokuGame: View {
              .westOfObject(_, let object), .eastOfObject(_, let object), .onObject(_, let object),
              .item(.besideObject(_, let object)), .item(.onObject(_, let object)):
             cells.insert(puzzle.objects[object].cell)
-        case .northOf, .westOf, .item(.northOf), .item(.westOf):
+        case .northOf, .westOf, .item(.northOf), .item(.westOf), .item(.carried):
             break
         }
         return cells
@@ -1418,6 +1422,7 @@ struct MurdokuGame: View {
         let inner = RoundedRectangle(cornerRadius: MurdokuTheme.cellRadius, style: .continuous)
         return ZStack {
             roomColor(room)
+            if isVictim { MurdokuVictimMark() }
             if let object {
                 MurdokuTheme.furnitureLift
                 FurnitureIcon(kind: object.kind, tint: MurdokuTheme.furnitureTint)
@@ -1457,9 +1462,9 @@ struct MurdokuGame: View {
                         }
                     }
                     if !noted.isEmpty {
-                        HStack(spacing: isHard ? 1 : 2) {
+                        HStack(spacing: hasItems ? 1 : 2) {
                             ForEach(noted, id: \.self) { person in
-                                MurdokuAvatarTile(index: puzzle.cast[person], color: suspectColor(person), size: side * (isHard ? 0.18 : 0.19))
+                                MurdokuAvatarTile(index: puzzle.cast[person], color: suspectColor(person), size: side * (hasItems ? 0.18 : 0.19))
                                     .opacity(person == selected && selectedItem == nil ? 1 : 0.6)
                             }
                         }
@@ -1479,15 +1484,6 @@ struct MurdokuGame: View {
                     .offset(y: occupant == nil && noted.isEmpty ? side * 0.06 : 0)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: occupant == nil ? .center : .bottomTrailing)
                     .padding(occupant == nil ? 0 : side * 0.04)
-            }
-            if isVictim {
-                Text("V")
-                    .font(.system(size: side * 0.15, weight: .black, design: .rounded))
-                    .foregroundStyle(MurdokuTheme.onAccent)
-                    .frame(width: side * 0.26, height: side * 0.26)
-                    .background(MurdokuTheme.coral, in: Circle())
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-                    .padding(side * 0.07)
             }
         }
         .overlay {
@@ -1537,7 +1533,7 @@ struct MurdokuGame: View {
 
     // MARK: Expediente y plano
 
-    private var caseFileCard: some View {
+    private func caseFileCard(titled: Bool) -> some View {
         MurdokuCard {
             VStack(alignment: .leading, spacing: 12) {
                 Label(t("EXPEDIENTE · \(puzzle.themeLabel.uppercased())", "CASE FILE · \(puzzle.themeLabel.uppercased())"),
@@ -1545,8 +1541,11 @@ struct MurdokuGame: View {
                     .font(.caption.weight(.bold))
                     .tracking(1.1)
                     .foregroundStyle(MurdokuTheme.coral)
+                if titled {
+                    Text(puzzle.title).font(.title3.weight(.medium)).foregroundStyle(MurdokuTheme.text)
+                }
                 Text(t("\(puzzle.intro) Reconstruye dónde estaba cada sospechoso. La persona que quedó a solas con la víctima es el asesino.", "\(puzzle.intro) Work out where each suspect was. The person alone with the victim is the killer.")
-                     + (isHard ? t(" Cada uno llevaba un objeto: averigua también con qué lo hizo.", " Each carried an item: work out the weapon too.") : ""))
+                     + (hasItems ? t(" Cada uno llevaba un objeto: averigua también con qué lo hizo.", " Each carried an item: work out the weapon too.") : ""))
                     .font(.subheadline)
                     .foregroundStyle(MurdokuTheme.text)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1594,13 +1593,11 @@ struct MurdokuGame: View {
                 }
                 Rectangle().fill(MurdokuTheme.hairline).frame(height: 1)
                 HStack(spacing: 8) {
-                    Text("V")
-                        .font(.system(size: 11, weight: .black, design: .rounded))
-                        .foregroundStyle(MurdokuTheme.onAccent)
-                        .frame(width: 18, height: 18)
-                        .background(MurdokuTheme.coral, in: Circle())
-                        .accessibilityHidden(true)
-                    Text(t("Víctima", "Victim"))
+                    MurdokuVictimMark()
+                        .background(roomColor(puzzle.victimRoom))
+                        .frame(width: 26, height: 26)
+                        .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                    Text(t("Víctima: ahí no cabe nadie", "Victim: nobody fits there"))
                 }
                 ForEach(puzzle.objects) { object in
                     // Qualified by room (not just object.name): two carpets
@@ -1652,7 +1649,7 @@ struct MurdokuGame: View {
             : t("Ya hay un objeto en esa fila o columna", "There is already an item in that row or column")
     }
 
-    // MARK: Objetos (Difícil)
+    // MARK: Objetos
 
     private func itemKey(_ item: Int) -> String { "o\(item)" }
     private func itemCandidateKey(_ item: Int, _ cell: GridCell) -> String { "i\(item)-\(cell.row)-\(cell.col)" }
@@ -1864,13 +1861,10 @@ struct MurdokuGame: View {
         progress.markDone(puzzle.id)
         progress.setElapsed(puzzle.id, elapsed)
         progress.recordTime(TimeInterval(elapsed), kind: .murdoku, puzzleID: puzzle.id,
-                            sample: isHard ? Self.hardSample : nil)
+                            sample: puzzle.level.sample)
         progress.noteDayIfComplete()
         showClosed = true
     }
-
-    /// Serie de tiempos del Difícil, aparte de la del diario.
-    private static let hardSample = "murdoku-hard"
 
     /// Lo que enseña la hoja «Caso cerrado»: los mismos datos que daba la
     /// hoja de resultado anterior (culpable, estancia, tiempo, comparación
@@ -1879,9 +1873,9 @@ struct MurdokuGame: View {
         let killer = puzzle.killerIndex
         let room = puzzle.rooms[puzzle.victimRoom]
         let clock = PuzzleTiming.clock(TimeInterval(elapsed))
-        // Difícil: media propia; hasta tener tres casos, una estimación de 20 min (sin medir).
-        let hardAverage = progress.personalAverage(.murdoku, sample: Self.hardSample)
-        let average = isHard ? (seconds: hardAverage ?? 20 * 60, personal: hardAverage != nil)
+        // Con objetos: media propia del nivel; hasta tener tres casos, una estimación (sin medir).
+        let own = puzzle.level.sample.flatMap { progress.personalAverage(.murdoku, sample: $0) }
+        let average = hasItems ? (seconds: own ?? (puzzle.level == .hard ? 20 : 14) * 60, personal: own != nil)
             : PuzzleTiming.average(kind: .murdoku, itemCount: puzzle.suspects.count, boardSize: puzzle.size)
         let weapon = puzzle.killerItem?.phrase
         let comparison = PuzzleTiming.comparison(elapsed: TimeInterval(elapsed), average: average.seconds,
@@ -1896,15 +1890,16 @@ struct MurdokuGame: View {
             culprit: puzzle.killer,
             culpritIndex: puzzle.cast[killer],
             culpritColor: suspectColor(killer),
+            weapon: puzzle.killerItem?.kind,
             culpritLines: [("mappin.and.ellipse", t("En la estancia \(room)", "In the \(room)")),
                            ("person.fill.questionmark", t("La única persona junto a la víctima", "The only person with the victim"))]
                 + (weapon.map { [("exclamationmark.triangle", t("Con \($0)", "With \($0)"))] } ?? []),
             summary: [("clock", clock),
                       ("chart.bar", comparison.prefix(1).uppercased() + comparison.dropFirst()),
-                      ("person.2", isHard ? t("\(puzzle.suspects.count) sospechosos y \(puzzle.items.count) objetos colocados", "\(puzzle.suspects.count) suspects and \(puzzle.items.count) items placed")
+                      ("person.2", hasItems ? t("\(puzzle.suspects.count) sospechosos y \(puzzle.items.count) objetos colocados", "\(puzzle.suspects.count) suspects and \(puzzle.items.count) items placed")
                                           : t("\(puzzle.suspects.count) sospechosos colocados", "\(puzzle.suspects.count) suspects placed")),
                       ("checklist", t("\(checkedClues.count) de \(puzzle.clues.count) pistas marcadas", "\(checkedClues.count) of \(puzzle.clues.count) clues checked"))],
-            shareText: t("Kuizzy Sabueso\(isHard ? " Difícil" : "") · \(puzzle.size)×\(puzzle.size) · caso resuelto en \(clock)", "Kuizzy Sleuth\(isHard ? " Hard" : "") · \(puzzle.size)×\(puzzle.size) · case solved in \(clock)")
+            shareText: t("Kuizzy Sabueso\(hasItems ? " \(puzzle.level.title)" : "") · \(puzzle.size)×\(puzzle.size) · caso resuelto en \(clock)", "Kuizzy Sleuth\(hasItems ? " \(puzzle.level.title)" : "") · \(puzzle.size)×\(puzzle.size) · case solved in \(clock)")
         )
     }
 
@@ -1920,7 +1915,7 @@ struct MurdokuGame: View {
             confirmed[person] = puzzle.solution[person]
         }
         itemCells = [:]
-        // Difícil: el objeto del primero y uno suelto (del cuarto, aún sin colocar).
+        // Con objetos: el del primero y uno suelto (del cuarto, aún sin colocar).
         for item in puzzle.items.indices where all || [0, 3].contains(puzzle.solution.firstIndex(of: puzzle.itemSolution[item])) {
             itemCells[item] = puzzle.itemSolution[item]
         }
@@ -1933,7 +1928,7 @@ struct MurdokuGame: View {
             if let cell = free.dropFirst(2).first { candidates.insert(candidateKey(person: 4, cell: cell)) }
             for cell in free.dropFirst(3).prefix(1) { excluded.insert(excludedKey(cell)) }
             selected = 3
-            if isHard {
+            if hasItems {
                 let loose = puzzle.items.indices.filter { itemCells[$0] == nil }
                 for cell in free.prefix(2) { for item in loose.prefix(2) { candidates.insert(itemCandidateKey(item, cell)) } }
                 selectedItem = loose.first
@@ -1957,7 +1952,7 @@ struct MurdokuGame: View {
         // (candidates).
         let stored = progress.fill(puzzle.id)
         excluded = Set(stored.filter { $0.key.hasPrefix("x-") && $0.value == "1" }.map(\.key))
-        // y, en Difícil, "o<objeto>" (colocado) e "i<objeto>-" (posible).
+        // y, con objetos, "o<objeto>" (colocado) e "i<objeto>-" (posible).
         candidates = Set(stored.filter { ($0.key.hasPrefix("c") || $0.key.hasPrefix("i")) && $0.value == "1" }.map(\.key))
         checkedClues = Set(stored.keys.compactMap { $0.hasPrefix("k") ? Int($0.dropFirst()) : nil })
         confirmed = [:]

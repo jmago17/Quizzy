@@ -102,7 +102,7 @@ struct PuzzlesScreen: View {
     @State private var arcadeGame = PhoneArcade.planes
     /// Nivel del próximo «Otro sudoku» (Fácil, Medio o Rápido).
     @State private var sudokuNext: SudokuLevel = .medium
-    @State private var murdokuNext: MurdokuPuzzle.Level = .medium
+    @State private var murdokuNext: MurdokuPuzzle.Level = .easy
     @AppStorage(Squadron.bestKey, store: PuzzleProgress.shared.defaults) private var squadronBest = 0
     @AppStorage(PhoneAliens.bestKey, store: PuzzleProgress.shared.defaults) private var aliensBest = 0
     @AppStorage(PhoneLeaks.bestKey, store: PuzzleProgress.shared.defaults) private var leaksBest = 0
@@ -281,9 +281,9 @@ struct PuzzlesScreen: View {
             if let raw = ProcessInfo.processInfo.environment["NR_SUDOKU_LEVEL"], let level = SudokuLevel(rawValue: raw) {
                 route = .s(SudokuPuzzle.make(seed: 20261206, level: level))
             }
-            // NR_MURDOKU_LEVEL=hard (con NR_GAME=murdoku): abre un Sabueso Difícil fijo en vez del diario.
-            if ProcessInfo.processInfo.environment["NR_MURDOKU_LEVEL"] == "hard" {
-                route = .k(MurdokuPuzzle.generateHard(seed: 20261222))
+            // NR_MURDOKU_LEVEL=easy|medium|hard (con NR_GAME=murdoku): abre un Sabueso fijo de ese nivel en vez del diario.
+            if let raw = ProcessInfo.processInfo.environment["NR_MURDOKU_LEVEL"], let level = MurdokuPuzzle.Level(rawValue: raw) {
+                route = .k(MurdokuPuzzle.generate(seed: 20261222, level: level))
             }
             // NR_CROSS_BIG=1 abre un crucigrama grande de 9×9 (el de los domingos), para capturas.
             if ProcessInfo.processInfo.environment["NR_CROSS_BIG"] == "1",
@@ -678,7 +678,7 @@ struct PuzzlesScreen: View {
         }
     }
 
-    /// Sabueso fuera del diario: Medio (el de siempre) o Difícil (con objetos).
+    /// Sabueso fuera del diario: Fácil (el de siempre), Medio o Difícil (con objetos).
     @ViewBuilder private var murdokuChoices: some View {
         ForEach(MurdokuPuzzle.Level.allCases, id: \.self) { level in
             Button(level.menuTitle) {
@@ -858,7 +858,7 @@ enum AnyPuzzle: Identifiable, Sendable, Hashable {
         case .a(let p): return AppLanguage.text("\(p.answers.count) palabras cruzadas", "\(p.answers.count) crossing words")
         case .b:        return AppLanguage.text("7 × 7 · 5 rondas de 3 disparos", "7 × 7 · 5 rounds of 3 shots")
         case .u(let p): return AppLanguage.text("\(p.suspects.count) sospechosos · \(p.difficulty.title)", "\(p.suspects.count) suspects · \(p.difficulty.title)")
-        case .k(let p): return AppLanguage.text("\(p.size) × \(p.size) · \(p.suspects.count) sospechosos", "\(p.size) × \(p.size) · \(p.suspects.count) suspects") + (p.level == .hard ? " · \(p.level.title)" : "")
+        case .k(let p): return AppLanguage.text("\(p.size) × \(p.size) · \(p.suspects.count) sospechosos", "\(p.size) × \(p.size) · \(p.suspects.count) suspects") + " · \(p.level.title)"
         case .x(let p): return AppLanguage.text("\(p.entries.count) palabras cruzadas", "\(p.entries.count) crossing words")
         case .r:        return AppLanguage.text("4 casillas · 6 colores · 7 intentos", "4 slots · 6 colours · 7 attempts")
         case .f:        return AppLanguage.text("Sin fin · 3 vidas", "Endless · 3 lives")

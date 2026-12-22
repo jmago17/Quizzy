@@ -1,9 +1,11 @@
 #if os(iOS)
 //
 //  MurdokuHard.swift — Kuizzy
-//  Sabueso en Difícil (2026-12-22): cada sospechoso lleva además un objeto y hay que situar
-//  también los objetos. Las pistas cruzan personas y objetos («Quien llevaba la cuerda estaba
-//  al norte de Félix»), así que ninguna de las dos mitades se resuelve sola.
+//  Niveles de Sabueso y casos con objetos (2026-12-22): en Medio y Difícil cada sospechoso lleva
+//  además un objeto y hay que situar también los objetos. Las pistas cruzan personas y objetos
+//  («Quien llevaba la cuerda estaba al norte de Félix»), así que ninguna mitad se resuelve sola.
+//  Medio: casi todas las pistas hablan del plano, y alguna dice quién llevaba qué.
+//  Difícil: casi todo son comparaciones entre personas y objetos.
 //
 //  Solo lógica, sin SwiftUI: `Tests/SabuesoHard` compila este fichero tal cual.
 //
@@ -11,34 +13,22 @@
 import Foundation
 
 extension MurdokuPuzzle {
+    /// Fácil: solo personas (el de siempre, y el diario). Medio y Difícil: cada una lleva además un objeto.
     enum Level: String, CaseIterable, Sendable {
-        case medium, hard
+        case easy, medium, hard
         var title: String {
             switch self {
+            case .easy: AppLanguage.text("Fácil", "Easy")
             case .medium: AppLanguage.text("Medio", "Medium")
             case .hard: AppLanguage.text("Difícil", "Hard")
             }
         }
         /// Texto del menú: dice qué cambia, no solo el nivel.
         var menuTitle: String {
-            switch self {
-            case .medium: title
-            case .hard: AppLanguage.text("Difícil · con objetos", "Hard · with items")
-            }
+            self == .easy ? title : AppLanguage.text("\(title) · con objetos", "\(title) · with items")
         }
-    }
-
-    struct Item: Sendable, Hashable {
-        let name: String
-        let kind: MurdlePuzzle.WeaponKind
-        /// «cuerda», «llave»: una sola palabra para la ficha. No se repite dentro de un caso
-        /// porque los cinco objetos son siempre de clases distintas.
-        var shortName: String { String(name.split(separator: " ").first ?? "") }
-        /// «la cuerda náutica», «el veneno».
-        var phrase: String {
-            let feminine = ["cuerda", "pistola", "llave", "estatuilla"].contains(shortName.lowercased())
-            return (feminine ? "la " : "el ") + name.lowercased()
-        }
+        /// Serie de tiempos propia, aparte de la del diario (que es Fácil).
+        var sample: String? { self == .easy ? nil : "murdoku-\(rawValue)" }
     }
 
     /// Quien aparece en una pista: un sospechoso o «quien llevaba» un objeto.
@@ -53,16 +43,18 @@ extension MurdokuPuzzle {
         case onObject(item: Int, object: Int)
         case northOf(Token, Token)
         case westOf(Token, Token)
+        /// Solo en Medio: «Nadia llevaba el cable».
+        case carried(person: Int, item: Int)
 
         var tokens: [Token] {
             switch self {
             case .inRoom(let i, _), .cornerOfRoom(let i, _), .besideObject(let i, _), .onObject(let i, _): [.item(i)]
             case .northOf(let a, let b), .westOf(let a, let b): [a, b]
+            case .carried(let p, let i): [.person(p), .item(i)]
             }
         }
     }
 
-    var level: Level { items.isEmpty ? .medium : .hard }
     var killerItem: Item? {
         itemSolution.firstIndex(of: solution[killerIndex]).map { items[$0] }
     }
@@ -81,6 +73,7 @@ extension MurdokuPuzzle {
         case .onObject(let i, let object): "\(name(.item(i))) estaba justo en \(objectPhrase(object))."
         case .northOf(let a, let b): "\(name(a)) estaba al norte de \(name(b))."
         case .westOf(let a, let b): "\(name(a)) estaba a la izquierda de \(name(b))."
+        case .carried(let p, let i): "\(suspects[p]) llevaba \(items[i].phrase)."
         }
         return text.prefix(1).uppercased() + text.dropFirst()
     }
@@ -88,31 +81,28 @@ extension MurdokuPuzzle {
     // MARK: Generador
 
     static func generate(seed: UInt64, level: Level) -> MurdokuPuzzle {
-        level == .hard ? generateHard(seed: seed) : generate(seed: seed)
+        level == .easy ? generate(seed: seed) : generateWithItems(seed: seed, level: level)
     }
 
     /// Prueba escenas hasta dar con una buena. Todo caso devuelto se resuelve paso a paso con
     /// `MurdokuDeduction`, sin tantear; eso ya demuestra que la solución es única.
-    static func generateHard(seed: UInt64) -> MurdokuPuzzle {
-        var rng = SeededGenerator(seed: seed ^ 0x5341_4255_4553_4F48)
+    static func generateWithItems(seed: UInt64, level: Level) -> MurdokuPuzzle {
+        var rng = SeededGenerator(seed: seed ^ (level == .hard ? 0x5341_4255_4553_4F48 : 0x5341_4255_4553_4F4D))
         var fallback: (puzzle: MurdokuPuzzle, flaws: Int)?
         for attempt in 0..<400 {
-            guard let candidate = hardCandidate(seed: seed, rng: &rng) else { continue }
+            guard let candidate = candidate(seed: seed, level: level, rng: &rng) else { continue }
             if candidate.flaws == 0 { return candidate.puzzle }
             if fallback == nil || candidate.flaws < fallback!.flaws { fallback = candidate }
             if attempt >= 80, let fallback { return fallback.puzzle }
         }
-        // Inalcanzable en la práctica (`Tests/SabuesoHard`): un caso Medio sigue siendo jugable.
+        // Inalcanzable en la práctica (`Tests/SabuesoHard`): un caso Fácil sigue siendo jugable.
         return fallback?.puzzle ?? generate(seed: seed)
     }
 
-    private static func hardCandidate(seed: UInt64, rng: inout SeededGenerator) -> (puzzle: MurdokuPuzzle, flaws: Int)? {
+    private static func candidate(seed: UInt64, level: Level, rng: inout SeededGenerator) -> (puzzle: MurdokuPuzzle, flaws: Int)? {
         let size = 5
         let scene = makeScene(size: size, rng: &rng)
-        // Un objeto de cada clase: cinco dibujos distintos y cinco palabras distintas.
-        var kinds = Set<MurdlePuzzle.WeaponKind>()
-        let items = rng.shuffled(scene.theme.weapons).filter { kinds.insert($0.kind).inserted }
-            .map { Item(name: $0.name, kind: $0.kind) }
+        let items = Item.pick(theme: scene.theme.id, count: size, rng: &rng)
         guard items.count == size else { return nil }
         let holders = rng.shuffled(Array(0..<size))
         let itemCells = holders.map { scene.solution[$0] }
@@ -161,7 +151,36 @@ extension MurdokuPuzzle {
         }
 
         let deduction = MurdokuDeduction(scene: scene)
-        var clues = rng.shuffled(direct) + rng.shuffled(woven)
+        // Se intentan quitar por orden: lo de delante es lo que menos queda.
+        var clues: [Clue]
+        if level == .hard {
+            clues = rng.shuffled(direct) + rng.shuffled(woven)
+        } else {
+            // «Al norte del sofá»: hablan del plano, pero dicen poco; como mucho, un par.
+            var bearings: [Clue] = []
+            for person in 0..<size {
+                let cell = scene.solution[person]
+                // El asesino también tiene pistas de estas (no dicen su estancia): si no, ser el
+                // único sin ninguna lo delataría.
+                if person == killer {
+                    bearings += scene.rooms.indices.filter { $0 != murderRoom }.map { .notInRoom(person: person, room: $0) }
+                }
+                for object in scene.objects {
+                    if cell.row < object.cell.row { bearings.append(.northOfObject(person: person, object: object.id)) }
+                    if cell.row > object.cell.row { bearings.append(.southOfObject(person: person, object: object.id)) }
+                    if cell.col < object.cell.col { bearings.append(.westOfObject(person: person, object: object.id)) }
+                    if cell.col > object.cell.col { bearings.append(.eastOfObject(person: person, object: object.id)) }
+                }
+            }
+            func compares(_ clue: Clue) -> Bool { clue.ownToken == nil }
+            let links = rng.shuffled((0..<size).filter { $0 != weapon }).prefix(2)
+                .map { Clue.item(.carried(person: holders[$0], item: $0)) }
+            let relations = rng.shuffled(woven.filter(compares))
+            bearings = rng.shuffled(bearings)
+            let plan = direct + woven.filter { !compares($0) }
+            clues = relations.dropFirst(5) + bearings.dropFirst(3)
+                + rng.shuffled(plan + links + relations.prefix(5) + bearings.prefix(3))
+        }
         guard deduction.solves(clues) else { return nil }
         // Quitar todo lo que sobre: lo que queda hace falta.
         var index = 0
@@ -172,7 +191,9 @@ extension MurdokuPuzzle {
         }
 
         var flaws = 0
-        if clues.count > 10 { flaws += clues.count - 10 }
+        let limit = level == .hard ? 10 : 9
+        if clues.count > limit { flaws += clues.count - limit }
+        if level == .medium { flaws += max(0, clues.filter { $0.ownToken == nil && !$0.isLink }.count - 3) }
         let people = clues.filter { if case .item = $0 { false } else { true } }
         // Entrelazado: sin las pistas de objetos no se puede situar a los sospechosos.
         if deduction.solvesPeople(people) { flaws += 5 }
@@ -184,8 +205,11 @@ extension MurdokuPuzzle {
             if group.filter({ !named.contains($0) }) == [guilty] { flaws += 2 }
         }
 
+        // Medio: tres pistas para la misma persona se hacen pesadas.
+        if level == .medium, Dictionary(grouping: clues.compactMap(\.ownToken), by: { $0 }).values.contains(where: { $0.count > 2 }) { flaws += 1 }
+
         let report = scene.theme.victims[rng.int(scene.theme.victims.count)]
-        let puzzle = MurdokuPuzzle(id: "murdoku-h-\(seed)", size: size, themeLabel: scene.theme.label,
+        let puzzle = MurdokuPuzzle(id: "murdoku-\(level == .hard ? "h" : "m")-\(seed)", level: level, size: size, themeLabel: scene.theme.label,
                                    title: scene.theme.titles[rng.int(scene.theme.titles.count)],
                                    intro: scene.theme.intro.replacingOccurrences(of: "{victim}", with: report),
                                    cast: MurdokuCharacter.pick(seed: seed), rooms: scene.rooms, roomMap: scene.roomMap,
@@ -212,6 +236,8 @@ extension MurdokuPuzzle.Clue {
     }
     /// De quién es la pista si lo relaciona con el plano (y no con otro sospechoso u objeto).
     var ownToken: MurdokuPuzzle.Token? { tokens.count == 1 ? tokens[0] : nil }
+    /// «X llevaba Y».
+    var isLink: Bool { if case .item(.carried) = self { true } else { false } }
 }
 
 /// Solucionador que razona como una persona con el tablero delante: para cada sospechoso y cada
@@ -221,7 +247,7 @@ extension MurdokuPuzzle.Clue {
 /// Pasos: la pista en sí; uno por fila y por columna (también por parejas); en cada casilla con
 /// objeto hay una persona y al revés; y una sola persona con la víctima.
 struct MurdokuDeduction {
-    private enum Rule { case cells(Int, UInt32), north(Int, Int), west(Int, Int) }
+    private enum Rule { case cells(Int, UInt32), north(Int, Int), west(Int, Int), same(Int, Int) }
     private static let rows: [UInt32] = (0..<5).map { UInt32(0b11111) << UInt32($0 * 5) }
     private static let cols: [UInt32] = (0..<5).map { UInt32(0b00001_00001_00001_00001_00001) << UInt32($0) }
 
@@ -247,8 +273,13 @@ struct MurdokuDeduction {
         domains(clues).prefix(5).allSatisfy { $0.nonzeroBitCount == 1 }
     }
 
+    /// Vueltas completas de razonamiento hasta cerrar el caso: medida relativa de dificultad.
+    func rounds(_ clues: [MurdokuPuzzle.Clue]) -> Int { propagate(clues).rounds }
     /// Casillas posibles de los 5 sospechosos y luego de los 5 objetos (bit = fila × 5 + columna).
-    func domains(_ clues: [MurdokuPuzzle.Clue]) -> [UInt32] {
+    func domains(_ clues: [MurdokuPuzzle.Clue]) -> [UInt32] { propagate(clues).domains }
+
+    private func propagate(_ clues: [MurdokuPuzzle.Clue]) -> (domains: [UInt32], rounds: Int) {
+        var rounds = 0
         var d = [UInt32](repeating: free, count: 10)
         var order: [Rule] = []
         for clue in clues {
@@ -259,11 +290,12 @@ struct MurdokuDeduction {
         }
         var before: [UInt32] = []
         while before != d {
-            before = d
+            before = d; rounds += 1
             for relation in order {
                 switch relation {
                 case .north(let a, let b): Self.sort(&d, a, b, Self.rows)
                 case .west(let a, let b): Self.sort(&d, a, b, Self.cols)
+                case .same(let a, let b): let both = d[a] & d[b]; d[a] = both; d[b] = both
                 case .cells: break
                 }
             }
@@ -281,7 +313,7 @@ struct MurdokuDeduction {
             let shared = d[0..<5].reduce(0, |) & d[5..<10].reduce(0, |)
             for token in 0..<10 { d[token] &= shared }
         }
-        return d
+        return (d, rounds)
     }
 
     private static func sort(_ d: inout [UInt32], _ a: Int, _ b: Int, _ lines: [UInt32]) {
@@ -325,7 +357,7 @@ struct MurdokuDeduction {
         }
         func cell(_ o: Int) -> GridCell { scene.objects[o].cell }
         switch clue {
-        // «La única persona»: aquí solo se usa la estancia (el Difícil no da esa pista).
+        // «La única persona»: aquí solo se usa la estancia (con objetos no se da esa pista).
         case .inRoom(let p, let r), .aloneInRoom(let p, let r): return room(p, r)
         case .notInRoom(let p, let r): return .cells(p, Self.mask(scene) { scene.roomMap[$0.row][$0.col] != r })
         case .cornerOfRoom(let p, let r): return corner(p, r)
@@ -343,6 +375,7 @@ struct MurdokuDeduction {
         case .item(.onObject(let i, let o)): return .cells(5 + i, Self.bit(cell(o)))
         case .item(.northOf(let a, let b)): return .north(index(a), index(b))
         case .item(.westOf(let a, let b)): return .west(index(a), index(b))
+        case .item(.carried(let p, let i)): return .same(p, 5 + i)
         }
     }
 }

@@ -106,7 +106,7 @@ enum PuzzleKind: String, CaseIterable, Identifiable, Sendable {
         case .anygram:    return AppLanguage.text("Medio", "Medium")
         case .hashtag:    return AppLanguage.text("Fácil", "Easy")
         case .murdle:     return AppLanguage.text("Variable", "Variable")
-        case .murdoku:    return AppLanguage.text("Medio", "Medium")
+        case .murdoku:    return AppLanguage.text("Fácil", "Easy")
         case .minicross:  return AppLanguage.text("Medio", "Medium")
         case .ladder:     return AppLanguage.text("Medio", "Medium")
         case .decoder:    return AppLanguage.text("Medio", "Medium")
