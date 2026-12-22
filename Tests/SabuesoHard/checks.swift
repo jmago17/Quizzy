@@ -38,6 +38,18 @@ func holds(_ p: MurdokuPuzzle, _ clue: MurdokuPuzzle.Clue, _ at: [GridCell]) -> 
     }
 }
 
+// Reparto: nombres y oficios sin repetir, ninguno dentro de otro (las pistas buscan el nombre en el texto) y salen todos.
+let cast = MurdokuCharacter.all
+check(cast.count == 20 && Set(cast.map(\.name)).count == 20 && Set(cast.map(\.role.es)).count == 20, "reparto repetido")
+for a in cast { for b in cast where a.name != b.name { check(!a.name.contains(b.name), "\(b.name) dentro de \(a.name)") } }
+var seen: [Int: Int] = [:]
+for s in 0..<4000 {
+    let five = MurdokuCharacter.pick(seed: UInt64(s))
+    check(Set(five).count == 5, "\(s): personaje repetido")
+    five.forEach { seen[$0, default: 0] += 1 }
+}
+check(seen.count == 20 && seen.values.allSatisfy { (800...1200).contains($0) }, "reparto desigual: \(seen)")
+
 let range = Int(CommandLine.arguments[1])!..<Int(CommandLine.arguments[2])!
 var counts: [Int: Int] = [:], itemClues = 0, soloKiller = 0, looseWithoutItems = 0, slow = 0.0, total = 0.0
 for s in range {

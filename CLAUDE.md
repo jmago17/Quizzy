@@ -1525,3 +1525,15 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     `GamesLanguage` (`all`, `fingerprint`), `FreeTier`, `Sudoku`, `ReviewPrompt`; caso completo con toques en el iPhone 18 Pro (rechazos,
     deshacer, cerrar y reabrir, resolver, siguiente, cambiar a Medio); captura en iPad. **Sin verificar:** si la dificultad
     gusta (nadie ha jugado uno entero pensando), iPhone real, VoiceOver, letra grande y la pantalla exterior del Duo.
+- 2026-12-22 (3) — **Sabueso: reparto de 20 personajes** (antes 5 dibujos fijos; pedido de Josu: «más fichas»). Salen 5 por caso, en Medio
+  (diario incluido) y Difícil.
+  - `MurdokuCast.swift`: cada personaje es SIEMPRE el mismo animal, nombre y oficio. Los 5 dibujos de antes no cambian; los 15
+    nuevos están en `MurdokuPortraits.swift`, distintos por silueta (a 13 pt en las notas). Para añadir más: al final de la lista.
+  - `MurdokuPuzzle.cast` se elige con azar propio (`MurdokuCharacter.pick`): **plano, pistas y solución de cada semilla no cambian**
+    (huella idéntica en 700 semillas de cada nivel); solo nombres y caras, también en una partida ya empezada. La base lunar
+    ya no tiene nombres propios (Vega, Orión… son del reparto común). Elemental sigue con sus nombres de tema.
+  - **Fallo encontrado de paso (ya estaba antes):** el menú «…» perdía toques porque el segundero rehacía la barra con el menú abierto.
+    Medido con toques: reloj normal 1/20 (y 2/28 en otra tanda), reloj a 4 Hz 6/20; con `MurdokuMoreMenu` aparte y `.equatable()`, 0/20 y
+    0/20. **Pendiente, sin medir:** otros juegos con reloj y menú en la barra (Sudoku) pueden tener lo mismo.
+  - Verificado: build, `SabuesoHard` (con comprobación del reparto), `GamesLanguage` (`all`, `fingerprint`), `FreeTier`, partida completa con
+    toques, hoja con los 20 retratos. **Sin verificar:** iPhone real.
