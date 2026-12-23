@@ -1680,3 +1680,7 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   - Preguntado por Josu y NO cambiado: en la exterior del Duo se ve un 30 % menos de campo por delante en Escuadrón. Alejar la cámara ahí es el `300` de `SquadronField`.
   - Verificado: `Stick` (35), `TiltMaze`, `Squadron`, `Aliens`, `Leaks`, `GamesLanguage`; `ArcadeStickUITests` (5) con capturas; tras el ajuste vertical, `testPlanes`,
     `testInclinar` y `testApaisado`. **Sin verificar:** sensor real (signos y sensibilidad), pulgar de verdad, Duo, iPad, si inclinar gira la pantalla.
+- 2026-12-23 (4) — **Escuadrón: cámara más lejos en la exterior del Duo, y solo ahí** (Josu). `SquadronField`: alto lógico mínimo 360 en vez de 300 si la ventana mide
+  menos de 500 pt de ancho y su proporción está entre 1 y 1,6. Pasa de 206×300 a 247×360 (un 20 % más por delante; ampliación 2,26 → 1,88). El iPhone normal, el
+  interior del Duo y el iPad no cambian. El interior del Duo en vertical (669×951) también ve 300: no tocado.
+  - Verificado: `Squadron` y `testPlanes` en un simulador del Duo (exterior, borrado después), con capturas. **Sin verificar:** Duo real.

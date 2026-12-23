@@ -48,7 +48,10 @@ private struct SquadronField: Equatable {
         self.full = full
         self.safe = safe
         guard full.width > 0, full.height > 0 else { return }
-        scale = max(min(full.width / 200, full.height / 300), full.width / Self.maxLogicalWidth)
+        // Exterior del Duo (466×678, corta y ancha): con 300 se veía un 30 % menos por delante que en un iPhone normal.
+        let ratio = full.height / full.width
+        let minHeight: CGFloat = full.width < 500 && ratio > 1 && ratio < 1.6 ? 360 : 300
+        scale = max(min(full.width / 200, full.height / minHeight), full.width / Self.maxLogicalWidth)
         logical = CGSize(width: full.width / scale, height: full.height / scale)
     }
     /// Fila del marcador, en puntos de pantalla.
