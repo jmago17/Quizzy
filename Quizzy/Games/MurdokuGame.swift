@@ -143,7 +143,7 @@ struct MurdokuPuzzle: Identifiable, Sendable, Hashable {
         case .westOf(let person, let other):
             return "\(suspects[person]) estaba a la izquierda de \(suspects[other])."
         case .besideObject(let person, let object):
-            return "\(suspects[person]) estaba junto \(objectPhrase(object, after: "a"))."
+            return "\(suspects[person]) estaba \(besidePhrase(object))."
         case .northOfObject(let person, let object):
             return "\(suspects[person]) estaba al norte \(objectPhrase(object, after: "de"))."
         case .southOfObject(let person, let object):
@@ -170,6 +170,13 @@ struct MurdokuPuzzle: Identifiable, Sendable, Hashable {
     func objectPhrase(_ object: Int) -> String {
         let obj = objects[object]
         return "\(obj.kind.article) \(obj.kind.displayName.lowercased()) de la estancia \(rooms[room(at: obj.cell)])"
+    }
+
+    /// «Junto a» solo vale dentro de la misma estancia: la pista lo dice, poniendo a la persona en ella (2026-12-23).
+    func besidePhrase(_ object: Int) -> String {
+        let obj = objects[object]
+        let thing = obj.kind.displayName.lowercased()
+        return "en la estancia \(rooms[room(at: obj.cell)]), junto \(obj.kind.article == "el" ? "al" : "a la") \(thing)"
     }
 
     /// Same phrase preceded by "de" or "a", contracted with a masculine

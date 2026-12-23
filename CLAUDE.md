@@ -1637,3 +1637,14 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     hápticas se distinguen, si el sonido se pisa con el de las hápticas del sistema, ritmo y dificultad), iPhone real, VoiceOver.
   - **Pendiente de decidir por Josu:** Eco no tiene tabla en Game Center (no se envía); la diaria de la Sopa mezclaría tiempos de 14×14 y 10×10
     con quien siga en 1.3.2, igual que la de Sabueso. **Para la ficha de la tienda:** ya son 9 diarios, y Flechazo y Laberinto son arcades.
+- 2026-12-23 — **Sabueso: «junto a» dice la estancia, y fuera las pistas que se pisan.** Josu pidió mirar las pistas del diario de hoy («El último
+  aplauso»): dos señalaban la misma casilla única, otras dos eran una sola partida («Nora llevaba la sartén» + «quien llevaba la sartén estaba
+  junto a la mesa») y cuatro de ocho eran «junto a». Además «junto a» solo vale dentro de la estancia del mueble y eso solo estaba en las
+  reglas: sin saberlo, 29 de 100 casos tienen varias soluciones.
+  - Texto en los tres niveles: «Lucía estaba en la estancia Tramoya, junto a la lámpara.» (`besidePhrase`).
+  - Medio y Difícil: `MurdokuPuzzle.repetitions` cuenta como defecto dos pistas a la misma casilla única, más de dos «junto a» y un «llevaba» cuando
+    otra pista ya deja a esa persona u objeto en una o dos casillas. Intentos 80 → 240 (con 80 se colaba un 5 %; con 240, 0 de 400).
+  - Solo para semillas posteriores al diario del 2026-12-23 (`lastLooseSeed`): el de hoy no cambia. Los casos sueltos usan semillas de 64 bits
+    y salen ya con lo nuevo. Generar un Medio: 0,2 s de media y 2 s el peor (Mac).
+  - Verificado: `SabuesoHard` 400 por nivel (con la comprobación nueva y el diario del 23 fijado), `GamesLanguage` (`all`, `fingerprint`), `FreeTier`,
+    en el simulador el diario y partidas enteras de Medio y Difícil. **Sin verificar:** iPhone real (el peor caso de generación tardará más).

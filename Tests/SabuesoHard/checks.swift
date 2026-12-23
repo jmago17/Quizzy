@@ -97,9 +97,14 @@ func checkZones(_ p: MurdokuPuzzle, _ truth: [GridCell]) {
 }
 for s in 0..<500 { let p = MurdokuPuzzle.generate(seed: UInt64(s) &* 7919); check(!p.clues.contains(.oneWithVictim), "Fácil no lleva la regla"); checkZones(p, p.solution) }
 
+// El diario del 2026-12-23 no cambia (Josu ya lo tenía delante); solo se lee distinto el «junto a».
+let last = MurdokuPuzzle.generate(seed: 20_261_223 * 131 + 241, level: .medium)
+check(last.title == "El último aplauso" && last.clues.count == 9 && last.killer == "Elías", "cambió el diario del 23")
+check(last.clueText(last.clues[7]) == "Lucía estaba en la estancia Tramoya, junto a la lámpara.", last.clueText(last.clues[7]))
+
 let range = Int(CommandLine.arguments[1])!..<Int(CommandLine.arguments[2])!
 for level in [MurdokuPuzzle.Level.medium, .hard] {
-var counts: [Int: Int] = [:], itemClues = 0, soloKiller = 0, looseWithoutItems = 0, compared = 0, linked = 0, rounds = 0, slow = 0.0, total = 0.0
+var repeated = 0, counts: [Int: Int] = [:], itemClues = 0, soloKiller = 0, looseWithoutItems = 0, compared = 0, linked = 0, rounds = 0, slow = 0.0, total = 0.0
 for s in range {
     let seed = UInt64(s) &* 0x9E37_79B9 &+ UInt64(s)
     let t0 = Date()
@@ -116,6 +121,8 @@ for s in range {
     check(p.clues.last == .oneWithVictim && p.clues.filter { $0 == .oneWithVictim }.count == 1, "\(seed): falta la regla de la víctima, la última")
     check(p.zone(of: .oneWithVictim) { _ in nil }?.contains(p.solution[p.killerIndex]) == true, "\(seed): zona de la víctima")
     for clue in p.clues { let t = p.clueText(clue); check(!t.contains(" de el ") && !t.contains(" a el ") && t.hasSuffix("."), "texto: \(t)") }
+
+    if p.repetitions > 0, seed > 2_654_220_454 { repeated += 1 }
 
     // Fuerza bruta.
     let blocked = Set(p.objects.filter { $0.kind.blocksPerson }.map(\.cell) + [p.victim])
@@ -138,5 +145,6 @@ for s in range {
     if s < 2 { print("\(level) \(seed): \(p.killer) con \(p.killerItem!.phrase) en \(p.rooms[p.victimRoom])\n  " + p.clues.map(p.clueText).joined(separator: "\n  ")) }
 }
 let n = range.count
-print("\(level) \(range): pistas \(counts.sorted { $0.key < $1.key }.map { "\($0.key):\($0.value)" }.joined(separator: " ")); de objeto \(Double(itemClues) / Double(n)); comparaciones \(Double(compared) / Double(n)); «llevaba» \(Double(linked) / Double(n)); necesitan los objetos \(looseWithoutItems)/\(n); asesino delatado \(soloKiller)/\(n); generar media \(Int(total / Double(n) * 1000)) ms, máx \(Int(slow * 1000)) ms")
+check(repeated * 100 <= n, "\(level): \(repeated)/\(n) casos con pistas que se pisan")
+print("\(level) \(range): pistas \(counts.sorted { $0.key < $1.key }.map { "\($0.key):\($0.value)" }.joined(separator: " ")); de objeto \(Double(itemClues) / Double(n)); comparaciones \(Double(compared) / Double(n)); «llevaba» \(Double(linked) / Double(n)); necesitan los objetos \(looseWithoutItems)/\(n); asesino delatado \(soloKiller)/\(n); con pistas que se pisan \(repeated)/\(n); generar media \(Int(total / Double(n) * 1000)) ms, máx \(Int(slow * 1000)) ms")
 }

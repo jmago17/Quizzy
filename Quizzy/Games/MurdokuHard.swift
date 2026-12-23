@@ -72,7 +72,7 @@ extension MurdokuPuzzle {
         let text = switch clue {
         case .inRoom(let i, let room): "\(name(.item(i))) estaba en la estancia \(rooms[room])."
         case .cornerOfRoom(let i, let room): "\(name(.item(i))) estaba en una esquina de la estancia \(rooms[room])."
-        case .besideObject(let i, let object): "\(name(.item(i))) estaba junto \(objectPhrase(object, after: "a"))."
+        case .besideObject(let i, let object): "\(name(.item(i))) estaba \(besidePhrase(object))."
         case .onObject(let i, let object): "\(name(.item(i))) estaba justo en \(objectPhrase(object))."
         case .northOf(let a, let b): "\(name(a)) estaba al norte de \(name(b))."
         case .westOf(let a, let b): "\(name(a)) estaba a la izquierda de \(name(b))."
@@ -92,11 +92,12 @@ extension MurdokuPuzzle {
     static func generateWithItems(seed: UInt64, level: Level) -> MurdokuPuzzle {
         var rng = SeededGenerator(seed: seed ^ (level == .hard ? 0x5341_4255_4553_4F48 : 0x5341_4255_4553_4F4D))
         var fallback: (puzzle: MurdokuPuzzle, flaws: Int)?
+        let patience = seed > lastLooseSeed ? 240 : 80
         for attempt in 0..<400 {
             guard let candidate = candidate(seed: seed, level: level, rng: &rng) else { continue }
             if candidate.flaws == 0 { return candidate.puzzle }
             if fallback == nil || candidate.flaws < fallback!.flaws { fallback = candidate }
-            if attempt >= 80, let fallback { return fallback.puzzle }
+            if attempt >= patience, let fallback { return fallback.puzzle }
         }
         // Inalcanzable en la práctica (`Tests/SabuesoHard`): un caso Fácil sigue siendo jugable.
         return fallback?.puzzle ?? generate(seed: seed)
@@ -218,7 +219,26 @@ extension MurdokuPuzzle {
                                    cast: MurdokuCharacter.pick(seed: seed), rooms: scene.rooms, roomMap: scene.roomMap,
                                    victim: scene.victim, objects: scene.objects, clues: rng.shuffled(clues) + [.oneWithVictim],
                                    solution: scene.solution, items: items, itemSolution: itemCells)
+        // Los casos hasta el diario del 2026-12-23 se quedan como estaban (ese día ya se estaba jugando).
+        if seed > lastLooseSeed { flaws += puzzle.repetitions }
         return (puzzle, flaws)
+    }
+
+    /// Semilla del Sabueso diario del 2026-12-23 (`PuzzleSeed.daily`).
+    private static let lastLooseSeed: UInt64 = 20_261_223 * 131 + 241
+
+    /// Pistas que se pisan (2026-12-23): dos que señalan la misma casilla única, más de dos «junto a», o decir quién
+    /// llevaba un objeto cuando otra pista ya lo deja a él, o al objeto, en una o dos casillas.
+    var repetitions: Int {
+        var spots: [Token: Int] = [:], pinned: [GridCell] = [], besides = 0
+        for clue in clues {
+            if clue.isBeside { besides += 1 }
+            guard let token = clue.ownToken, let zone = zone(of: clue, placed: { _ in nil }) else { continue }
+            spots[token] = min(spots[token] ?? 25, zone.count)
+            if zone.count == 1 { pinned += zone }
+        }
+        let wasted = clues.filter { clue in clue.isLink && clue.tokens.contains { (spots[$0] ?? 25) <= 2 } }.count
+        return pinned.count - Set(pinned).count + max(0, besides - 2) + wasted
     }
 
     static func beside(_ a: GridCell, _ b: GridCell, _ roomMap: [[Int]]) -> Bool {
@@ -278,6 +298,12 @@ extension MurdokuPuzzle.Clue {
     }
     /// De quién es la pista si lo relaciona con el plano (y no con otro sospechoso u objeto).
     var ownToken: MurdokuPuzzle.Token? { tokens.count == 1 ? tokens[0] : nil }
+    var isBeside: Bool {
+        switch self {
+        case .besideObject, .item(.besideObject): true
+        default: false
+        }
+    }
     /// «X llevaba Y».
     var isLink: Bool { if case .item(.carried) = self { true } else { false } }
 }
