@@ -48,7 +48,7 @@ private final class AliensControl {
     var x: CGFloat = 0.5
     var finger: CGFloat?
     var last: Date?
-    let stick = ArcadeStick()
+    let stick = ArcadeStick(horizontal: true)
 }
 
 struct AliensGame: View {
@@ -260,7 +260,7 @@ struct AliensGame: View {
         DragGesture(minimumDistance: 0)
             .onChanged { v in
                 guard phase == .playing else { return }
-                if usesStick { control.stick.move(from: v.startLocation, to: v.location) } else { control.finger = v.location.x }
+                if usesStick { control.stick.move(from: v.startLocation, to: v.location, rest: ArcadeStick.rest(in: field.full, safe: field.safe)) } else { control.finger = v.location.x }
             }
             .onEnded { _ in
                 control.finger = nil
@@ -272,7 +272,7 @@ struct AliensGame: View {
     /// Lleva la nave hacia la vertical del dedo, deprisa pero sin teletransportarla.
     private func follow(dt: CGFloat) {
         if usesStick {
-            control.x = min(1, max(0, control.x + control.stick.vector.dx * 330 * dt / max(1, field.logical.width - 32)))
+            control.x = min(1, max(0, control.x + control.stick.vector.dx * max(230, field.logical.width - 32) * dt / max(1, field.logical.width - 32)))
             return
         }
         guard let finger = control.finger, field.logical.width > 0 else { return }

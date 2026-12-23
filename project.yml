@@ -32,6 +32,8 @@ targets:
       - path: QuizzyWatch/WatchAliensView.swift
       # Goteras en el iPhone (`LeaksGame.swift`): el motor del reloj, con ilustraciones. Desde 2026-12-13.
       - path: QuizzyWatch/WatchLeaksView.swift
+      # Eco en el iPhone (`EchoGame.swift`): el motor del reloj. Desde 2026-12-23.
+      - path: QuizzyWatch/WatchEchoView.swift
     # Game Center (2026-12-02, versión 1.1).
     entitlements:
       path: Quizzy/Quizzy.entitlements

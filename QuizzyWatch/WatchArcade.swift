@@ -397,7 +397,7 @@ struct WatchArcadeStage<World: ArcadeWorld>: View {
             if score < world.score { score = world.score }
             record = score > best
             if record { best = score; WHaptics.success() } else { WHaptics.error() }
-            // Sin tabla creada en App Store Connect (Eco, de momento) no se envía nada.
+            // Un arcade sin tabla creada en App Store Connect no envía nada.
             GameCenter.submit(score, board: GameCenterBoards.watchArcades.contains(info.id) ? GameCenterBoards.arcade(info.id) : nil)
         }
         if world.score != score { score = world.score }

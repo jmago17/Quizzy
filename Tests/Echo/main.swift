@@ -59,6 +59,15 @@ struct Checks {
         var dead = false, n = 0
         while !dead, n < 60 * 120 { _ = w.autopilot(); if case .dead = w.step(dt: dt, input: 0.5) { dead = true }; n += 1 }
         check(dead && w.score == 6, "piloto: 6 rondas")
+        // iPhone (2026-12-23): tablero cuadrado centrado en un lienzo alto; fuera de él no se pulsa nada.
+        let q = EchoWorld(), side = CGRect(x: 10, y: 150, width: 200, height: 200)
+        q.frame = side
+        q.reset(size: CGSize(width: 220, height: 478))
+        for i in 0..<4 { check(q.tile(at: CGPoint(x: side.minX + (i % 2 == 0 ? 50 : 150), y: side.minY + (i < 2 ? 50 : 150))) == i, "iPhone: tecla \(i)") }
+        check(q.tile(at: CGPoint(x: 100, y: 400)) == nil && q.tile(at: CGPoint(x: 100, y: 100)) == nil, "iPhone: fuera del tablero, nada")
+        var fell = false, k = 0
+        while !fell, k < 60 * 120 { _ = q.autopilot(); if case .dead = q.step(dt: dt, input: 0.5) { fell = true }; k += 1 }
+        check(fell && q.score == 6, "iPhone: el piloto juega igual")
         print("Echo PASS (\(passed) comprobaciones)")
     }
 }

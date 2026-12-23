@@ -5,6 +5,7 @@
 //  porque «Simon» es marca registrada.
 //  Se juega tocando, no con la Corona: cada tecla ocupa un cuarto de pantalla y tiene color, símbolo (para no
 //  depender del color), nota y toque propios.
+//  Desde el 2026-12-23 también en el iPhone (`EchoGame.swift`), con el mismo motor y las mismas reglas.
 //  Bucle y pantallas: `WatchArcadeStage`. El motor (`EchoWorld`) no toca WatchKit: avisa con `onTone`.
 //
 
@@ -50,6 +51,9 @@ final class EchoWorld: ArcadeWorld {
     /// Suena y vibra la tecla `0…3`; `-1` = fallo.
     var onTone: (Int) -> Void = { _ in }
 
+    /// iPhone: sitio del tablero dentro del lienzo. `nil` (reloj) = toda la pantalla bajo la hora.
+    var frame: CGRect?
+
     private(set) var phase = Phase.pause
     private(set) var sequence: [Int] = []
     private(set) var position = 0          // la que toca enseñar o repetir
@@ -75,12 +79,12 @@ final class EchoWorld: ArcadeWorld {
     static func gapTime(round: Int) -> CGFloat { max(0.10, 0.20 - 0.008 * CGFloat(round)) }
 
     private var board: CGRect {
-        CGRect(x: 4, y: ArcadeHUD.top + 6, width: size.width - 8, height: size.height - ArcadeHUD.top - 10)
+        frame ?? CGRect(x: 4, y: ArcadeHUD.top + 6, width: size.width - 8, height: size.height - ArcadeHUD.top - 10)
     }
 
     /// Tecla bajo el dedo; por encima del tablero (salir, marcador, hora), ninguna.
     func tile(at p: CGPoint) -> Int? {
-        guard p.y >= board.minY - 2 else { return nil }
+        guard p.y >= board.minY - 2, frame.map({ $0.insetBy(dx: -8, dy: -8).contains(p) }) ?? true else { return nil }
         return (p.x < board.midX ? 0 : 1) + (p.y < board.midY ? 0 : 2)
     }
 
@@ -152,7 +156,7 @@ final class EchoWorld: ArcadeWorld {
 
     func draw(_ ctx: inout GraphicsContext, size: CGSize) {
         ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(WatchEcho.backdrop))
-        let tiles = WatchEcho.tiles(in: board, gap: 5, outer: min(size.width, size.height) * 0.2, inner: 12)
+        let tiles = WatchEcho.tiles(in: board, gap: 5, outer: (frame?.width ?? min(size.width, size.height)) * 0.2, inner: 12)
         for (i, tile) in tiles.enumerated() {
             let g = Double(glow[i]), color = WatchEcho.colors[i]
             if g > 0.05 {
@@ -174,7 +178,7 @@ final class EchoWorld: ArcadeWorld {
             ctx.draw(Text(Image(systemName: WatchEcho.symbols[i])).font(.system(size: 19, weight: .bold)).foregroundColor(.white.opacity(0.5 + 0.5 * g)),
                      at: CGPoint(x: tile.rect.midX + dx, y: tile.rect.midY + dy))
         }
-        drawHub(in: &ctx, center: CGPoint(x: board.midX, y: board.midY), radius: size.width * 0.135)
+        drawHub(in: &ctx, center: CGPoint(x: board.midX, y: board.midY), radius: (frame?.width ?? size.width) * 0.135)
     }
 
     /// Disco central: ojo = mira; mano = te toca, con el aro que avanza; al agotarse el tiempo, se vacía en coral.
@@ -214,11 +218,13 @@ final class EchoWorld: ArcadeWorld {
     }
 }
 
-#if os(watchOS)
+#if os(iOS) || os(watchOS)
 import AVFoundation
+#if os(watchOS)
 import WatchKit
+#endif
 
-/// Notas de las teclas, sintetizadas (sin ficheros). Con el reloj en silencio no suenan; los toques, sí.
+/// Notas de las teclas, sintetizadas (sin ficheros). En silencio no suenan; los toques, sí.
 @MainActor
 final class EchoSound {
     private var players: [AVAudioPlayer] = []
@@ -234,8 +240,12 @@ final class EchoSound {
     }
 
     func play(_ tone: Int) {
+        #if os(watchOS)
         let types: [WKHapticType] = [.click, .directionUp, .directionDown, .start]
         if types.indices.contains(tone) { WKInterfaceDevice.current().play(types[tone]) }
+        #else
+        if tone >= 0 { PZHaptics.tick() }
+        #endif
         guard players.count == 5 else { return }
         let player = players[tone < 0 ? 4 : tone]
         player.currentTime = 0
@@ -260,7 +270,9 @@ final class EchoSound {
         return data
     }
 }
+#endif
 
+#if os(watchOS)
 struct WatchEchoView: View {
     @State private var world = EchoWorld()
     @State private var sound: EchoSound?

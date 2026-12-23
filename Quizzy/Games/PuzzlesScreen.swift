@@ -106,6 +106,7 @@ struct PuzzlesScreen: View {
     @AppStorage(Squadron.bestKey, store: PuzzleProgress.shared.defaults) private var squadronBest = 0
     @AppStorage(PhoneAliens.bestKey, store: PuzzleProgress.shared.defaults) private var aliensBest = 0
     @AppStorage(PhoneLeaks.bestKey, store: PuzzleProgress.shared.defaults) private var leaksBest = 0
+    @AppStorage(PhoneEcho.bestKey, store: PuzzleProgress.shared.defaults) private var echoBest = 0
 
     private var offered: [PuzzleKind] { PuzzleKind.offered(in: AppLanguage.puzzles) }
     /// Sin Flechazo ni Laberinto, que están en Arcade.
@@ -200,6 +201,7 @@ struct PuzzlesScreen: View {
             case .planes: SquadronGame()
             case .aliens: AliensGame()
             case .leaks: LeaksGame()
+            case .echo: EchoGame()
             case .arrows, .maze: EmptyView()   // van por `route`, como los demás puzzles
             }
         }
@@ -282,6 +284,7 @@ struct PuzzlesScreen: View {
             if ProcessInfo.processInfo.environment["NR_GAME"] == "planes" { arcadeOpen = true; arcadeGame = .planes }
             if ProcessInfo.processInfo.environment["NR_GAME"] == "aliens" { arcadeOpen = true; arcadeGame = .aliens }
             if ProcessInfo.processInfo.environment["NR_GAME"] == "leaks" { arcadeOpen = true; arcadeGame = .leaks }
+            if ProcessInfo.processInfo.environment["NR_GAME"] == "echo" { arcadeOpen = true; arcadeGame = .echo }
             // NR_SUDOKU_LEVEL=easy|medium|hard|quick (con NR_GAME=sudoku): abre uno de ese nivel en vez del diario.
             if let raw = ProcessInfo.processInfo.environment["NR_SUDOKU_LEVEL"], let level = SudokuLevel(rawValue: raw) {
                 route = .s(SudokuPuzzle.make(seed: 20261206, level: level))
@@ -465,6 +468,7 @@ struct PuzzlesScreen: View {
         case .planes: squadronBest
         case .aliens: aliensBest
         case .leaks: leaksBest
+        case .echo: echoBest
         case .arrows: ArrowsRecord.best(watch: false)
         case .maze: 0
         }
@@ -1056,21 +1060,21 @@ struct PZArcadeCard: View {
 
 /// Arcades del iPhone. El orden fija cuál es el gratis cada día. Flechazo y Laberinto (2026-12-22) son además `PuzzleKind`.
 enum PhoneArcade: String, CaseIterable, Hashable {
-    case planes, aliens, leaks, arrows, maze
+    case planes, aliens, leaks, echo, arrows, maze
     var puzzleKind: PuzzleKind? {
         switch self { case .arrows: .arrows; case .maze: .maze; default: nil }
     }
     var title: String {
-        switch self { case .planes: Squadron.title; case .aliens: PhoneAliens.title; case .leaks: PhoneLeaks.title; case .arrows: PuzzleKind.arrows.title; case .maze: PuzzleKind.maze.title }
+        switch self { case .planes: Squadron.title; case .aliens: PhoneAliens.title; case .leaks: PhoneLeaks.title; case .echo: PhoneEcho.title; case .arrows: PuzzleKind.arrows.title; case .maze: PuzzleKind.maze.title }
     }
     var color: Color {
-        switch self { case .planes: Squadron.color; case .aliens: PhoneAliens.color; case .leaks: PhoneLeaks.color; case .arrows: PZ.arrows; case .maze: PZ.maze }
+        switch self { case .planes: Squadron.color; case .aliens: PhoneAliens.color; case .leaks: PhoneLeaks.color; case .echo: PhoneEcho.color; case .arrows: PZ.arrows; case .maze: PZ.maze }
     }
     var symbol: String {
-        switch self { case .planes: "airplane"; case .aliens: PZPixelAlien.symbol; case .leaks: "drop.fill"; case .arrows: PuzzleKind.arrows.symbol; case .maze: PuzzleKind.maze.symbol }
+        switch self { case .planes: "airplane"; case .aliens: PZPixelAlien.symbol; case .leaks: "drop.fill"; case .echo: "circle.grid.2x2.fill"; case .arrows: PuzzleKind.arrows.symbol; case .maze: PuzzleKind.maze.symbol }
     }
     var blurb: String {
-        switch self { case .planes: Squadron.blurb; case .aliens: PhoneAliens.blurb; case .leaks: PhoneLeaks.blurb; case .arrows: PuzzleKind.arrows.blurb; case .maze: PuzzleKind.maze.blurb }
+        switch self { case .planes: Squadron.blurb; case .aliens: PhoneAliens.blurb; case .leaks: PhoneLeaks.blurb; case .echo: PhoneEcho.blurb; case .arrows: PuzzleKind.arrows.blurb; case .maze: PuzzleKind.maze.blurb }
     }
 }
 

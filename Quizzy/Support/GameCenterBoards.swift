@@ -18,7 +18,7 @@
 //    ya son siempre en español). En Sabueso un fallo al resolver suma 1 minuto, para que probar
 //    combinaciones a ciegas no gane la tabla. Fuera: el reloj (sus tableros son otros).
 //  - Arcades: récord de siempre, de mayor a menor. Los del reloj por su id; los del iPhone aparte (Escuadrón;
-//    Goteras y Marcianitos desde 2026-12-13).
+//    Goteras y Marcianitos desde 2026-12-13). Eco comparte tabla.
 //
 
 import Foundation
@@ -32,7 +32,9 @@ enum GameCenterBoards {
     static let timedDaily: [PuzzleKind] = [.quartiles, .wordsearch, .minicross, .maze, .wordle, .anygram, .decoder]
 
     /// Arcades del reloj (ids de `WatchArcade`/`ArcadeInfo`) y el Escuadrón del iPhone.
-    static let watchArcades = ["jump", "aliens", "planes", "bubbles", "leaks", "ink", "safe", "drift", "turret"]
+    static let watchArcades = ["jump", "aliens", "planes", "bubbles", "leaks", "ink", "safe", "drift", "turret", echo]
+    /// Eco: una sola tabla para reloj e iPhone (mismo motor, mismas reglas: puntos = rondas). 2026-12-23.
+    static let echo = "echo"
     static let phoneSquadron = "squadron.phone"
     static let phoneLeaks = "leaks.phone"
     static let phoneAliens = "aliens.phone"
@@ -42,7 +44,11 @@ enum GameCenterBoards {
         switch kind {
         case .arrows: return prefix + "daily.arrows"
         case .fleet: return prefix + "daily.fleet"
-        case .sudoku, .murdoku: return prefix + "daily.\(kind.rawValue)"   // 2026-12-20, sin idioma
+        case .sudoku: return prefix + "daily.sudoku"   // 2026-12-20, sin idioma
+        // 2026-12-23, tablas nuevas: el diario de Sabueso pasó a Medio y la Sopa a 10×10. Las viejas (`daily.murdoku`,
+        // `daily.wordsearch.es`) las sigue usando la 1.3.2; se archivan cuando salga la versión siguiente.
+        case .murdoku: return prefix + "daily.murdoku.medium"
+        case .wordsearch: return language == .spanish ? prefix + "daily.wordsearch.10.es" : nil
         case .maze: return prefix + "daily.maze"
         default:
             // Las tablas `.en` están archivadas: un diario en inglés (datos viejos) no envía nada.

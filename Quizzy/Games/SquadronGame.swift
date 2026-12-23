@@ -235,7 +235,7 @@ struct SquadronGame: View {
                 Text(Squadron.title).font(.system(size: 34, weight: .black, design: .rounded)).foregroundStyle(Squadron.color)
                 Label(usesStick ? AppLanguage.text("Joystick para volar", "Joystick to fly")
                                 : AppLanguage.text("Arrastra para volar", "Drag to fly"), systemImage: usesStick ? "gamecontroller.fill" : "hand.draw.fill")
-                Label(usesStick ? AppLanguage.text("Botón o toque corto: tonel", "Button or quick tap: barrel roll")
+                Label(usesStick ? AppLanguage.text("Botón de la derecha: tonel", "Right-hand button: barrel roll")
                                 : AppLanguage.text("Toca para hacer un tonel", "Tap to barrel roll"), systemImage: "arrow.triangle.2.circlepath")
                 Text(AppLanguage.text("Toca para empezar", "Tap to start"))
                     .font(PZFont.caption).foregroundStyle(PZColor.inkSecondary).padding(.top, PZSpace.xs)
@@ -287,7 +287,7 @@ struct SquadronGame: View {
                 guard phase == .playing, field.logical.width > 0 else { return }
                 if control.touchBegan == nil { control.touchBegan = v.time; control.moved = false }
                 if hypot(v.translation.width, v.translation.height) >= 10 { control.moved = true }
-                if usesStick { control.stick.move(from: v.startLocation, to: v.location) } else { control.finger = v.location }
+                if usesStick { control.stick.move(from: v.startLocation, to: v.location, rest: ArcadeStick.rest(in: field.full, safe: field.safe)) } else { control.finger = v.location }
             }
             .onEnded { v in
                 let began = control.touchBegan
@@ -296,8 +296,8 @@ struct SquadronGame: View {
                 switch phase {
                 case .ready: begin()
                 case .playing:
-                    // Toque corto y sin moverse = tonel.
-                    if hypot(v.translation.width, v.translation.height) < 10, let began, v.time.timeIntervalSince(began) < 0.3 {
+                    // Toque corto y sin moverse = tonel. Con el joystick, solo el botón: los golpecitos para afinar lo disparaban.
+                    if !usesStick, hypot(v.translation.width, v.translation.height) < 10, let began, v.time.timeIntervalSince(began) < 0.3 {
                         world.requestRoll()
                     }
                 case .paused, .over: break
@@ -316,8 +316,8 @@ struct SquadronGame: View {
         let spanX = max(1, field.logical.width - 34), spanY = max(1, hi - lo)
         if usesStick {
             let v = control.stick.vector
-            control.x = min(1, max(0, control.x + v.dx * 260 * dt / spanX))
-            control.y = min(1, max(0, control.y + v.dy * 260 * dt / spanY))
+            control.x = min(1, max(0, control.x + v.dx * 210 * dt / spanX))
+            control.y = min(1, max(0, control.y + v.dy * 210 * dt / spanY))
             return
         }
         guard let finger = control.finger, let began = control.touchBegan,

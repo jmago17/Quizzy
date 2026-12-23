@@ -1648,3 +1648,19 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     y salen ya con lo nuevo. Generar un Medio: 0,2 s de media y 2 s el peor (Mac).
   - Verificado: `SabuesoHard` 400 por nivel (con la comprobación nueva y el diario del 23 fijado), `GamesLanguage` (`all`, `fingerprint`), `FreeTier`,
     en el simulador el diario y partidas enteras de Medio y Difícil. **Sin verificar:** iPhone real (el peor caso de generación tardará más).
+- 2026-12-23 (2) — **Tablas nuevas de Game Center, Eco en el iPhone y joystick rehecho.** Pedidos por Josu («es muy difícil de usar»).
+  - **Tablas creadas por API** (ES/EN, versión 1 en `PREPARE_FOR_SUBMISSION`): `kuizzy.arcade.echo` (`51ae09ea-d691-4be9-bcaa-e77a4da84253`, versión
+    `136d30d2-fb16-4ba2-adbb-0bb3c2f18331`; una sola para reloj e iPhone: mismo motor y reglas), `kuizzy.daily.murdoku.medium`
+    (`742eca22-91b0-4936-937b-c37732d7637b`, versión `c8bf9341-bbff-4cd4-af2e-cd08602f48c3`) y `kuizzy.daily.wordsearch.10.es`
+    (`4f5b4ec9-29e2-493d-8e72-412987621a01`, versión `b2f4cf3f-0974-42c2-9b5b-4ff5b797b05d`), diarias a las 23:00 UTC. El código ya envía ahí: 24 ids.
+  - **PENDIENTE en la próxima versión de la tienda:** meter esas 3 `gameCenterLeaderboardVersions` en el envío y, cuando esté publicada, archivar
+    `kuizzy.daily.murdoku`, `kuizzy.daily.wordsearch.es` y `kuizzy.daily.murdle` (ahora NO: las usa la 1.3.2).
+  - **Eco en el iPhone:** `EchoGame.swift` con `EchoWorld` (`frame` = sitio del tablero). Los arcades del iPhone son 6 y el gratis rota entre 6.
+    Récord `arcade.echo.best`. `EchoSound` compartido; en iPhone, un solo tipo de toque háptico.
+  - **Joystick:** a fondo con 32 pt de pulgar (antes 50); velocidades −20 a −30 %; `horizontal` en Marcianitos y Goteras (antes, bajar el pulgar
+    quitaba fuerza lateral: con `hypot` de los dos ejes); tocar un lado del dibujo empuja ya hacia allí; en Escuadrón, con joystick el tonel va solo
+    en el botón (los golpecitos para afinar lo disparaban). **Descartado con simulación** (jugador con 0,2 s de reacción): sumar el
+    movimiento directo del pulgar a la velocidad (peor en todos los casos) y arrancar despacio y acelerar (muy malo en Goteras).
+  - Verificado: `Stick` (nuevo), `Echo`, `Aliens`, `Leaks`, `Squadron`, `FreeTier`, `GamesLanguage` (`all`, `fingerprint`); en el simulador, con toques
+    (`../arcade2_ui.sh Clase/test`): 4 rondas de Eco, fallo, pausa y repetir; joystick en los tres, vertical y tumbado; portada con y sin pagar.
+    **Sin verificar:** iPhone real (tacto del joystick, sonido y háptica de Eco), Eco en iPad y Duo, VoiceOver, envíos con cuenta real.

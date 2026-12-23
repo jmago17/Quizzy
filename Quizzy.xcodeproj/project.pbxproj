@@ -16,6 +16,7 @@
 		0C04686F1125E27F06232E08 /* FleetGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CEDBABCF6E3D5CD433C4F74 /* FleetGame.swift */; };
 		0C4D94A502EBA84D77B21927 /* ArrowsModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00D38566F2A5054514C2258A /* ArrowsModel.swift */; };
 		0FE33E385DBD796653B848DA /* GameCenterBoards.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EE22BF5F73CF77EF7A52123 /* GameCenterBoards.swift */; };
+		11D19AD1DE89007E7063BC19 /* EchoGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = 885B60216761FB631BE079EB /* EchoGame.swift */; };
 		1247561D34233CD033F1871B /* WatchSafeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1B8AC9B1DE3A5CB79B31C23 /* WatchSafeView.swift */; };
 		13A4E112239E8943C6BB4B20 /* QuartilesGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = 575BBF76FD7B8BBE108EF8CC /* QuartilesGame.swift */; };
 		1449DF4EA9965E16311375BD /* CasualPuzzleGames.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E7CACAF629504F91DDB88D7 /* CasualPuzzleGames.swift */; };
@@ -42,6 +43,7 @@
 		4ACA15F21028DF4206492ADD /* natural_clues.json in Resources */ = {isa = PBXBuildFile; fileRef = 1E8FEC07AB38BD68118122BA /* natural_clues.json */; };
 		4CF05F1CD61FDE16631E321D /* PuzzleGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85429906C99A8786AE5176E8 /* PuzzleGenerator.swift */; };
 		4D629368E6B525563F705A3B /* KuizzyPaywall.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1116777736D40464A2B350BB /* KuizzyPaywall.swift */; };
+		4DAF1C03FC3CA6026E474FEA /* WatchEchoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C27EBB92CCDFA25C2A4816A5 /* WatchEchoView.swift */; };
 		5049F3205F4883BEA061B5DD /* QuizzyWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 614E2BAC7BB07B9FF83017D1 /* QuizzyWatchApp.swift */; };
 		50F9A2FD0E155E83441DA6D2 /* AliensGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC60AD80E92C975D04DE00D3 /* AliensGame.swift */; };
 		516F51AA6AEA5E3E81F89FDC /* WatchArcade.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E9B76F02B9429334B349DD1 /* WatchArcade.swift */; };
@@ -197,6 +199,7 @@
 		7DA023805BD195676D3C975C /* ReviewPrompt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewPrompt.swift; sourceTree = "<group>"; };
 		85429906C99A8786AE5176E8 /* PuzzleGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PuzzleGenerator.swift; sourceTree = "<group>"; };
 		862F97087A8F53AD1D9A1BF9 /* puzzles.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = puzzles.json; sourceTree = "<group>"; };
+		885B60216761FB631BE079EB /* EchoGame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EchoGame.swift; sourceTree = "<group>"; };
 		893271D3B3418F6A4853E0DD /* MazeGame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MazeGame.swift; sourceTree = "<group>"; };
 		89E237A3EC0534F1CDDC4BCD /* common_words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = common_words.json; sourceTree = "<group>"; };
 		90DDAD3D8FF367755BBD4C4F /* GameCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameCenter.swift; sourceTree = "<group>"; };
@@ -268,6 +271,7 @@
 				77F424B57393C61142DFAA39 /* CrosswordGame.swift */,
 				B37399FC8DB8DA46D8FC1A6C /* DecoderCore.swift */,
 				DDE54F1A9F4DA9C61BDA08E8 /* DecoderGameView.swift */,
+				885B60216761FB631BE079EB /* EchoGame.swift */,
 				0CEDBABCF6E3D5CD433C4F74 /* FleetGame.swift */,
 				5C4DCDBC27DBD3F8278079A6 /* FleetModel.swift */,
 				059E57165ACA2CFCC607C1AD /* LeaksGame.swift */,
@@ -523,6 +527,7 @@
 				1DD1F4EECE4F07CAB14AD49C /* CrosswordGame.swift in Sources */,
 				F94279E7FD156D5053BC84BA /* DecoderCore.swift in Sources */,
 				964DE6883D646963FA123F62 /* DecoderGameView.swift in Sources */,
+				11D19AD1DE89007E7063BC19 /* EchoGame.swift in Sources */,
 				0C04686F1125E27F06232E08 /* FleetGame.swift in Sources */,
 				98F351B4B5753174293DF8F8 /* FleetModel.swift in Sources */,
 				9962F77808F9B6AB4D0D438B /* GameCenter.swift in Sources */,
@@ -564,6 +569,7 @@
 				EADF3D62897A460DD7F57B59 /* TrocitosHints.swift in Sources */,
 				D2682796500EF4F28DC3DD7F /* WatchAliensView.swift in Sources */,
 				516F51AA6AEA5E3E81F89FDC /* WatchArcade.swift in Sources */,
+				4DAF1C03FC3CA6026E474FEA /* WatchEchoView.swift in Sources */,
 				A252BEB67B5EF2F09ED3397E /* WatchLeaksView.swift in Sources */,
 				869A94DBF9CAFDF59492712C /* WatchPlanesView.swift in Sources */,
 				F4482699C4162CED22EEE53F /* WordSearchGame.swift in Sources */,

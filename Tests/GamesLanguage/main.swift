@@ -243,11 +243,11 @@ struct GamesLanguageChecks {
         precondition(progress.todaysPuzzleID(kind) == esID)
         precondition(progress.todaysPuzzleID(kind, language: .english) == enID)
         // Game Center (2026-12-02): clasificación solo para el diario de hoy, por idioma; 27 en total.
-        precondition(progress.dailyBoard(puzzleID: esID, kind: kind) == "kuizzy.daily.wordsearch.es")
+        precondition(progress.dailyBoard(puzzleID: esID, kind: kind) == "kuizzy.daily.wordsearch.10.es")
         precondition(progress.dailyBoard(puzzleID: enID, kind: kind) == nil)   // 2026-12-21: tablas .en archivadas
         precondition(progress.dailyBoard(puzzleID: "w-gen-12345", kind: kind) == nil)
         let boards = GameCenterBoards.all
-        precondition(boards.count == 23 && Set(boards).count == 23 && !boards.contains("kuizzy.daily.murdle") && !boards.contains { $0.hasSuffix(".en") || $0.contains("hashtag") || $0.contains("daily.crossword") }, "\(boards.count) clasificaciones")
+        precondition(boards.count == 24 && Set(boards).count == 24 && boards.contains("kuizzy.arcade.echo") && !boards.contains("kuizzy.daily.murdoku") && !boards.contains("kuizzy.daily.wordsearch.es") && !boards.contains("kuizzy.daily.murdle") && !boards.contains { $0.hasSuffix(".en") || $0.contains("hashtag") || $0.contains("daily.crossword") }, "\(boards.count) clasificaciones")
         // Flotilla (2026-12-20): sustituye a Hashtag; una tabla sin idioma, por disparos.
         precondition(!PuzzleKind.allCases.contains(.hashtag) && PuzzleKind(rawValue: "hashtag") == .hashtag)
         precondition(GameCenterBoards.daily(.fleet, language: .english) == "kuizzy.daily.fleet" && boards.contains("kuizzy.daily.fleet"))
@@ -255,8 +255,9 @@ struct GamesLanguageChecks {
         precondition(boards.contains("kuizzy.arcade.leaks.phone") && boards.contains("kuizzy.arcade.aliens.phone"))
         precondition(GameCenterBoards.daily(.quartiles, language: .english) == nil)
         // Sudoku y Sabueso (2026-12-20): tabla por tiempo, sin idioma.
-        for k in [PuzzleKind.sudoku, .murdoku] {
-            precondition(GameCenterBoards.daily(k, language: .spanish) == "kuizzy.daily.\(k.rawValue)" && boards.contains("kuizzy.daily.\(k.rawValue)"))
+        // Desde el 2026-12-23, la de Sabueso es la del Medio.
+        for (k, id) in [(PuzzleKind.sudoku, "kuizzy.daily.sudoku"), (.murdoku, "kuizzy.daily.murdoku.medium")] {
+            precondition(GameCenterBoards.daily(k, language: .spanish) == id && boards.contains(id))
         }
         precondition(GameCenterBoards.daily(.maze, language: .english) == GameCenterBoards.daily(.maze, language: .spanish))
         progress.rememberTodaysPuzzleID("minicross-d1", kind: .minicross)

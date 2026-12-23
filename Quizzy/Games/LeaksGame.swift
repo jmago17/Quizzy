@@ -75,7 +75,7 @@ private final class LeaksControl {
     var x: CGFloat = 0.5
     var finger: CGFloat?
     var last: Date?
-    let stick = ArcadeStick()
+    let stick = ArcadeStick(horizontal: true)
     /// Para el dibujo: hacia dónde camina y cuánto (balanceo).
     var walk: CGFloat = 0
     var stride: CGFloat = 0
@@ -432,7 +432,7 @@ struct LeaksGame: View {
             .onChanged { v in
                 if phase == .ready { return }
                 guard phase == .playing else { return }
-                if usesStick { control.stick.move(from: v.startLocation, to: v.location) } else { control.finger = v.location.x }
+                if usesStick { control.stick.move(from: v.startLocation, to: v.location, rest: ArcadeStick.rest(in: field.full, safe: field.safe)) } else { control.finger = v.location.x }
             }
             .onEnded { _ in
                 if phase == .ready { begin(); return }
@@ -444,8 +444,8 @@ struct LeaksGame: View {
     /// El fontanero va hacia el dedo a 700 pt lógicos/s como mucho (no se teletransporta).
     private func follow(dt: CGFloat) {
         if usesStick {
-            // Más deprisa en campos anchos: de punta a punta, unos 0,7 s como mucho.
-            control.x = min(1, max(0, control.x + control.stick.vector.dx * max(280, span * 1.4) * dt / span))
+            // Más deprisa en campos anchos: de punta a punta, unos 0,9 s como mucho.
+            control.x = min(1, max(0, control.x + control.stick.vector.dx * max(210, span * 1.1) * dt / span))
             return
         }
         guard let finger = control.finger else { return }
