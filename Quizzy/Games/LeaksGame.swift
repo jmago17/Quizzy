@@ -76,6 +76,7 @@ private final class LeaksControl {
     var finger: CGFloat?
     var last: Date?
     let stick = ArcadeStick(horizontal: true)
+    let tilt = ArcadeTilt()
     /// Para el dibujo: hacia dónde camina y cuánto (balanceo).
     var walk: CGFloat = 0
     var stride: CGFloat = 0
@@ -99,7 +100,9 @@ struct LeaksGame: View {
     /// Momento del último fallo: el fontanero sale empapado un rato.
     @State private var soakedUntil: CGFloat = -1
     @AppStorage(PhoneLeaks.bestKey, store: PuzzleProgress.shared.defaults) private var best = 0
-    @AppStorage(ArcadeStick.key) private var usesStick = false
+    @AppStorage(ArcadeControl.key) private var mode = ArcadeControl.initial
+    private var usesStick: Bool { mode == .stick }
+    private var usesTilt: Bool { mode == .tilt && ArcadeTilt.available }
     @Environment(\.scenePhase) private var scene
     @Environment(\.dismiss) private var dismiss
 
@@ -137,8 +140,8 @@ struct LeaksGame: View {
             .overlay { panel }
             .ignoresSafeArea()
             .onAppear { apply(layout, restart: true) }
-            .onChange(of: layout) { _, new in apply(new, restart: phase == .ready || phase == .over) }
-            .onChange(of: usesStick) { control.stick.release(); apply(field, restart: phase == .ready) }
+            .onChange(of: layout) { _, new in control.tilt.recalibrate(); apply(new, restart: phase == .ready || phase == .over) }
+            .onChange(of: mode) { control.stick.release(); control.finger = nil; apply(field, restart: phase == .ready) }
         }
         .background(Color(hex: 0x1B1620).ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
@@ -146,6 +149,7 @@ struct LeaksGame: View {
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
         .defersSystemGestures(on: .all)
+        .arcadeTilt(control.tilt, on: usesTilt && scene == .active, playing: phase == .playing)
         .onChange(of: scene) { _, new in
             if new != .active {
                 control.last = nil
@@ -379,8 +383,10 @@ struct LeaksGame: View {
         case .ready:
             VStack(spacing: PZSpace.sm) {
                 Text(PhoneLeaks.title).font(.system(size: 34, weight: .black, design: .rounded)).foregroundStyle(PhoneLeaks.color)
-                Label(usesStick ? AppLanguage.text("Joystick para mover el cubo", "Joystick to move the bucket")
-                                : AppLanguage.text("Desliza para mover el cubo", "Slide to move the bucket"), systemImage: usesStick ? "gamecontroller.fill" : "hand.draw.fill")
+                Label(usesTilt ? AppLanguage.text("Inclina para mover el cubo", "Tilt to move the bucket")
+                      : usesStick ? AppLanguage.text("Joystick para mover el cubo", "Joystick to move the bucket")
+                      : AppLanguage.text("Desliza para mover el cubo", "Slide to move the bucket"), systemImage: mode.icon)
+                if usesTilt { Label(ArcadeControl.tiltHint, systemImage: "scope") }
                 Label(AppLanguage.text("Caben 3 gotas: vacíalo en un bidón", "It holds 3 drops: empty it into a barrel"), systemImage: "drop.fill")
                 Label(AppLanguage.text("Lleno, vale más", "Fuller pays more"), systemImage: "star.fill")
                 Text(AppLanguage.text("Toca para empezar", "Tap to start"))
@@ -400,7 +406,7 @@ struct LeaksGame: View {
         case .paused:
             card {
                 Text(AppLanguage.text("Pausa", "Paused")).font(.system(size: 28, weight: .heavy, design: .rounded)).foregroundStyle(PZColor.ink)
-                Button(AppLanguage.text("Seguir", "Resume")) { control.last = nil; control.stick.release(); phase = .playing }
+                Button(AppLanguage.text("Seguir", "Resume")) { control.last = nil; control.stick.release(); control.tilt.recalibrate(); phase = .playing }
                     .buttonStyle(.borderedProminent).tint(PhoneLeaks.color).foregroundStyle(.black)
                 ArcadeControlPicker(color: PhoneLeaks.color)
                 Button(AppLanguage.text("Salir", "Exit")) { dismiss() }.tint(PZColor.inkSecondary)
@@ -432,7 +438,7 @@ struct LeaksGame: View {
             .onChanged { v in
                 if phase == .ready { return }
                 guard phase == .playing else { return }
-                if usesStick { control.stick.move(from: v.startLocation, to: v.location, rest: ArcadeStick.rest(in: field.full, safe: field.safe)) } else { control.finger = v.location.x }
+                if usesStick { control.stick.move(from: v.startLocation, to: v.location, rest: ArcadeStick.rest(in: field.full, safe: field.safe)) } else if !usesTilt { control.finger = v.location.x }
             }
             .onEnded { _ in
                 if phase == .ready { begin(); return }
@@ -443,6 +449,11 @@ struct LeaksGame: View {
 
     /// El fontanero va hacia el dedo a 700 pt lógicos/s como mucho (no se teletransporta).
     private func follow(dt: CGFloat) {
+        if usesTilt {
+            var level: CGFloat = 0          // aquí solo cuenta el lado
+            control.tilt.step(x: &control.x, y: &level, dt: dt)
+            return
+        }
         if usesStick {
             // Más deprisa en campos anchos: de punta a punta, unos 0,9 s como mucho.
             control.x = min(1, max(0, control.x + control.stick.vector.dx * max(210, span * 1.1) * dt / span))
@@ -457,6 +468,7 @@ struct LeaksGame: View {
     // MARK: Bucle
 
     private func begin() {
+        control.tilt.recalibrate()
         score = 0; record = false
         control.x = 0.5; control.last = nil; control.finger = nil; control.stick.release()
         soakedUntil = -1

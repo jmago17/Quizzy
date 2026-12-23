@@ -50,6 +50,14 @@ final class TiltInput {
         return CGPoint(x: s.x - reference!.x, y: s.y - reference!.y)
     }
 
+    /// Postura en grados, en ejes de pantalla: `roll`, lado derecho hacia abajo; `pitch`, 0 tumbado boca arriba y 90 de pie.
+    /// En ángulo, y no en g, para que inclinar hacia delante responda igual con el iPhone casi vertical.
+    func angles() -> (roll: CGFloat, pitch: CGFloat)? {
+        guard let g = motion.deviceMotion?.gravity else { return nil }
+        let s = screen(g)
+        return (asin(min(1, max(-1, s.x))) * 180 / .pi, atan2(s.y, -g.z) * 180 / .pi)
+    }
+
     private func screen(_ g: CMAcceleration) -> CGPoint {
         // Con `deviceMotionBody` la gravedad llega en los ejes de la vista (x derecha, y arriba).
         if viewAligned { return CGPoint(x: g.x, y: -g.y) }
@@ -65,7 +73,7 @@ final class TiltInput {
 }
 
 /// Vista vacía bajo el tablero: solo le dice a Core Motion dónde está la interfaz (`TiltInput.attach`).
-private struct TiltBodyAnchor: UIViewRepresentable {
+struct TiltBodyAnchor: UIViewRepresentable {
     let input: TiltInput
 
     final class Anchor: UIView {

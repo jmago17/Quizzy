@@ -9,16 +9,20 @@
 //  Rehecho el 2026-12-23 (Josu: «es muy difícil de usar»): a fondo con 32 pt de pulgar en vez de 50, respuesta
 //  casi proporcional, `horizontal` para los juegos de un solo eje (que el pulgar suba o baje ya no frena) y, si
 //  se toca un lado del dibujo, empuja hacia ese lado desde el primer momento. Pruebas: `Tests/Stick`.
+//  Dos ejes (Escuadrón, Josu: «se me va para arriba»): el pulgar barre inclinado, y como el avión descansa en el
+//  borde de abajo, lo que se cuela hacia abajo se pierde y lo de arriba se acumula. Por eso arriba/abajo hay que
+//  pedirlo a propósito: ver `anchor`, `move` y `vector`.
 //
 
 import SwiftUI
 
 final class ArcadeStick {
-    static let key = "arcade.stick"
     /// Radio del dibujo y recorrido del pulgar hasta ir a fondo.
     static let radius: CGFloat = 50
     static let travel: CGFloat = 32
     static let deadZone: CGFloat = 0.12
+    /// Grados sobre la horizontal: hasta `flat` es un barrido de lado puro; desde `free`, la dirección tal cual.
+    static let flat: CGFloat = 28, free: CGFloat = 48
 
     /// Marcianitos y Goteras: solo izquierda y derecha.
     let horizontal: Bool
@@ -29,7 +33,15 @@ final class ArcadeStick {
 
     func move(from start: CGPoint, to p: CGPoint, rest: CGPoint) {
         var b = base ?? anchor(start, rest: rest)
-        if horizontal { b.y = p.y }
+        if horizontal {
+            b.y = p.y
+        } else if base != nil {
+            // Al barrer de lado, la altura del centro se va poniendo a la del pulgar: la inclinación no se acumula.
+            // Solo si el pulgar va casi plano: una diagonal a propósito (45°) no se toca.
+            let mx = abs(p.x - knob.x), my = abs(p.y - knob.y)
+            let level = min(1, max(0, (0.9 - my / max(mx, 0.01)) / 0.35))
+            b.y += (knob.y - b.y) * min(1, mx / Self.travel) * level
+        }
         let dx = p.x - b.x, dy = p.y - b.y, d = hypot(dx, dy)
         if d > Self.travel {
             b.x += dx * (1 - Self.travel / d)
@@ -39,10 +51,11 @@ final class ArcadeStick {
         knob = p
     }
 
-    /// Sobre el joystick dibujado y lejos de su centro, el centro es el del dibujo; si no, donde cae el pulgar.
+    /// En un lado del joystick dibujado, el centro es el del dibujo y ya empuja hacia ese lado; si no, donde cae el
+    /// pulgar. La altura es siempre la del pulgar: apoyarlo un poco alto no debe lanzar el avión hacia delante.
     private func anchor(_ p: CGPoint, rest: CGPoint) -> CGPoint {
         let d = hypot(p.x - rest.x, p.y - rest.y)
-        return d > 18 && d < Self.radius + 12 ? rest : p
+        return abs(p.x - rest.x) > 18 && d < Self.radius + 12 ? CGPoint(x: rest.x, y: p.y) : p
     }
 
     func release() { base = nil }
@@ -53,8 +66,14 @@ final class ArcadeStick {
         let dx = (knob.x - base.x) / Self.travel, dy = (knob.y - base.y) / Self.travel
         let d = min(1, hypot(dx, dy))
         guard d > Self.deadZone else { return .zero }
-        let k = pow((d - Self.deadZone) / (1 - Self.deadZone), 1.15) / d
-        return CGVector(dx: dx * k, dy: dy * k)
+        let speed = pow((d - Self.deadZone) / (1 - Self.deadZone), 1.15)
+        if horizontal { return CGVector(dx: dx < 0 ? -speed : speed, dy: 0) }
+        var angle = atan2(abs(dy), abs(dx)) * 180 / .pi
+        if angle < Self.flat { angle = 0 } else if angle < Self.free { angle = (angle - Self.flat) / (Self.free - Self.flat) * Self.free }
+        // Zona muerta propia, más ancha, para arriba y abajo: nada hasta 8 pt, entera desde 18.
+        let lift = min(1, max(0, (abs(dy) - 0.25) / 0.3))
+        let vx = speed * cos(angle * .pi / 180), vy = speed * sin(angle * .pi / 180) * lift
+        return CGVector(dx: dx < 0 ? -vx : vx, dy: dy < 0 ? -vy : vy)
     }
 
     /// En vertical, abajo al centro; en ventanas anchas, en la esquina, donde cae el pulgar.
@@ -91,36 +110,39 @@ final class ArcadeStick {
     }
 }
 
-/// «Dedo | Joystick», en la pantalla de inicio y en la pausa de los arcades.
+/// «Dedo | Joystick | Inclinar», en la pantalla de inicio y en la pausa de los arcades.
 struct ArcadeControlPicker: View {
     let color: Color
-    @AppStorage(ArcadeStick.key) private var stick = false
+    @AppStorage(ArcadeControl.key) private var mode = ArcadeControl.initial
 
     var body: some View {
         HStack(spacing: 0) {
-            segment(AppLanguage.text("Dedo", "Finger"), icon: "hand.draw.fill", value: false)
-            segment("Joystick", icon: "gamecontroller.fill", value: true)
+            ForEach(ArcadeControl.offered, id: \.self) { segment($0) }
         }
         .padding(3)
         .background(PZColor.surface.opacity(0.92), in: Capsule())
         .fixedSize()
     }
 
-    private func segment(_ title: String, icon: String, value: Bool) -> some View {
+    private func segment(_ value: ArcadeControl) -> some View {
         Button {
-            stick = value
+            mode = value
             PZHaptics.tick()
         } label: {
-            Label(title, systemImage: icon)
+            HStack(spacing: 5) {
+                Image(systemName: value.icon).font(.system(size: 13, weight: .bold))
+                Text(value.title)
+            }
                 .font(.system(size: 15, weight: .bold, design: .rounded))
-                .foregroundStyle(stick == value ? .black : PZColor.ink)
-                .padding(.horizontal, 16)
+                .foregroundStyle(mode == value ? .black : PZColor.ink)
+                .padding(.horizontal, 11)
                 .frame(minHeight: 44)
-                .background(stick == value ? color : .clear, in: Capsule())
+                .background(mode == value ? color : .clear, in: Capsule())
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .accessibilityAddTraits(stick == value ? .isSelected : [])
+        .accessibilityLabel(value.title)
+        .accessibilityAddTraits(mode == value ? .isSelected : [])
     }
 }
 #endif

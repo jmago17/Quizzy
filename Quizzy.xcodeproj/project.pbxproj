@@ -98,6 +98,7 @@
 		D8F34A6D21C4CD2BF70DDE87 /* PuzzleModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C3BE70B74BCDE639A2B7668 /* PuzzleModels.swift */; };
 		D9585F8C582B388D88467FA9 /* common_words.json in Resources */ = {isa = PBXBuildFile; fileRef = 89E237A3EC0534F1CDDC4BCD /* common_words.json */; };
 		DCBB460522681D9AE3D58B7C /* PuzzleStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C691B1260601D1CC96717CC /* PuzzleStats.swift */; };
+		E02DA479D049114BDAE07496 /* ArcadeTilt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 801EB0B454609B304BA120F3 /* ArcadeTilt.swift */; };
 		E2A68C672F290342881E462A /* PuzzleTiming.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B7BFD54DB46ED769E4078CF /* PuzzleTiming.swift */; };
 		E70FE42A3119D4F9D42B69D0 /* QuizzySettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF5D7D49A17E60BE64E4A06F /* QuizzySettingsView.swift */; };
 		E75CDD4C7AFF2C5B9FF6ABD3 /* MurdokuItems.swift in Sources */ = {isa = PBXBuildFile; fileRef = 403B990C0C69344020456CDC /* MurdokuItems.swift */; };
@@ -197,6 +198,7 @@
 		7B013A502A43F40714E2916C /* PZResultSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PZResultSheet.swift; sourceTree = "<group>"; };
 		7D74277D3E897057B23C7421 /* AppLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLanguage.swift; sourceTree = "<group>"; };
 		7DA023805BD195676D3C975C /* ReviewPrompt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewPrompt.swift; sourceTree = "<group>"; };
+		801EB0B454609B304BA120F3 /* ArcadeTilt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArcadeTilt.swift; sourceTree = "<group>"; };
 		85429906C99A8786AE5176E8 /* PuzzleGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PuzzleGenerator.swift; sourceTree = "<group>"; };
 		862F97087A8F53AD1D9A1BF9 /* puzzles.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = puzzles.json; sourceTree = "<group>"; };
 		885B60216761FB631BE079EB /* EchoGame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EchoGame.swift; sourceTree = "<group>"; };
@@ -264,6 +266,7 @@
 				F195A13656D1370F855535D5 /* AnygramDefaultData.swift */,
 				595C5F0F175E39DD26890AED /* AnygramPrefetch.swift */,
 				EC5E30D0AE197C416B6E72B0 /* ArcadeStick.swift */,
+				801EB0B454609B304BA120F3 /* ArcadeTilt.swift */,
 				F0B0403F733C46A7DFF98C3E /* ArrowsBoard.swift */,
 				DE909C635A284FD8E5DA1E67 /* ArrowsGame.swift */,
 				00D38566F2A5054514C2258A /* ArrowsModel.swift */,
@@ -520,6 +523,7 @@
 				C7B6E7C9C4691B3E7759E9A8 /* AnygramPrefetch.swift in Sources */,
 				EB152D9CAB609C3214EF387A /* AppLanguage.swift in Sources */,
 				23142E6D672C2B95041F4AD0 /* ArcadeStick.swift in Sources */,
+				E02DA479D049114BDAE07496 /* ArcadeTilt.swift in Sources */,
 				F931835964D69431B576F629 /* ArrowsBoard.swift in Sources */,
 				5B75442FC155E283C161ACB4 /* ArrowsGame.swift in Sources */,
 				6A19F16385778EC615657089 /* ArrowsModel.swift in Sources */,

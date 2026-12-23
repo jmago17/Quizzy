@@ -1664,3 +1664,19 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   - Verificado: `Stick` (nuevo), `Echo`, `Aliens`, `Leaks`, `Squadron`, `FreeTier`, `GamesLanguage` (`all`, `fingerprint`); en el simulador, con toques
     (`../arcade2_ui.sh Clase/test`): 4 rondas de Eco, fallo, pausa y repetir; joystick en los tres, vertical y tumbado; portada con y sin pagar.
     **Sin verificar:** iPhone real (tacto del joystick, sonido y háptica de Eco), Eco en iPad y Duo, VoiceOver, envíos con cuenta real.
+- 2026-12-23 (3) — **Joystick de Escuadrón: «se me va para arriba» (Josu, build 202).** De lado iba bien; no se tocan Marcianitos ni Goteras.
+  - Causa: el pulgar barre inclinado y el avión descansa en el borde de abajo: lo que se cuela hacia abajo se pierde y lo de arriba se acumula. Además,
+    apoyar el pulgar por encima del centro del dibujo ya empujaba hacia delante.
+  - `ArcadeStick` en dos ejes: hasta 28° sobre la horizontal es solo de lado (dirección tal cual desde 48°); zona muerta vertical propia (8 a 18 pt);
+    la altura del centro sigue al pulgar al barrer casi plano (NO en diagonal: la primera versión lo hacía siempre y anulaba las diagonales
+    a propósito; lo enseñó una captura, no la prueba); al apoyar, la altura del centro es siempre la del pulgar.
+  - Velocidad vertical 210 → 170 y, de punta a punta, 0,95 s como poco: en la exterior del Duo el campo es de 206×300 lógicos (iPhone 18 Pro, 200×435)
+    y con joystick el recorrido vertical es la mitad (≈79 frente a 165, con márgenes seguros aproximados): se cruzaba en 0,4 s.
+  - `Tests/Stick`: vaivén de ±45 pt a 25°, antes subía 50 pt y ahora 1.
+  - **Control «Inclinar»** (pedido por Josu) en Escuadrón, Marcianitos y Goteras: `ArcadeTilt.swift`, con el sensor de la Bola (`TiltInput.angles()`).
+    Inclinación = POSICIÓN, no velocidad (nada se acumula): 18° a cada lado; en Escuadrón, 18° hacia delante arriba y 6° hacia atrás abajo. El centro es
+    la postura al empezar, al seguir tras la pausa o al cambiar la ventana. Un toque = tonel. La pantalla no se apaga. Preferencia nueva `arcade.control`
+    (dedo/joystick/inclinar); hereda la antigua `arcade.stick`. Depuración: `QW_TILT="derecha,haciaTi"` en grados.
+  - Preguntado por Josu y NO cambiado: en la exterior del Duo se ve un 30 % menos de campo por delante en Escuadrón. Alejar la cámara ahí es el `300` de `SquadronField`.
+  - Verificado: `Stick` (35), `TiltMaze`, `Squadron`, `Aliens`, `Leaks`, `GamesLanguage`; `ArcadeStickUITests` (5) con capturas; tras el ajuste vertical, `testPlanes`,
+    `testInclinar` y `testApaisado`. **Sin verificar:** sensor real (signos y sensibilidad), pulgar de verdad, Duo, iPad, si inclinar gira la pantalla.
