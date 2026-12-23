@@ -1684,3 +1684,14 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   menos de 500 pt de ancho y su proporción está entre 1 y 1,6. Pasa de 206×300 a 247×360 (un 20 % más por delante; ampliación 2,26 → 1,88). El iPhone normal, el
   interior del Duo y el iPad no cambian. El interior del Duo en vertical (669×951) también ve 300: no tocado.
   - Verificado: `Squadron` y `testPlanes` en un simulador del Duo (exterior, borrado después), con capturas. **Sin verificar:** Duo real.
+- 2026-12-23 (5) — **Fuera el joystick: «Deslizar».** Josu, tercera queja: «espero que pare, pero la nave sigue yendo», y pidió buscar repos públicos.
+  - Los joysticks públicos (MarcoFazioRandom/Virtual-Joystick-Godot, nipplejs) hacen lo mismo que hacía el nuestro: base flotante que sigue al pulgar y
+    VELOCIDAD, así que para frenar hay que volver al centro. En los foros de naves (shmups.system11.org) lo que se recomienda en móvil es el arrastre relativo.
+    **No volver a afinar un joystick de velocidad:** tres intentos (entradas 2, 3 y 4 de hoy) no lo arreglaron. Está en el historial (`b639806`).
+  - `ArcadeSlide.swift` (sustituye a `ArcadeStick.swift`): la nave copia el movimiento del pulgar, apoyado donde sea; ×1,6 a ×2,4 según el ancho, 25 % menos en
+    vertical; pulgar quieto = nave quieta en ese fotograma. El valor guardado sigue siendo `"stick"`: quien usaba joystick pasa a «Deslizar».
+  - Sin joystick dibujado no hay franja reservada: el avión y la nave vuelan más abajo (Escuadrón 142 → 34 pt sobre la zona segura; Marcianitos 142 → 48, y con
+    Dedo 110 → 80). Fuera también el botón de tonel: un toque corto, como con el dedo. Textos de «Dedo»: «… sigue a tu dedo».
+  - Marcianitos en la exterior del Duo: los corazones tapaban «Oleada N».
+  - Verificado: `Slide` (16; antes `Stick`), `Squadron`, `Aliens`, `Leaks`, `GamesLanguage fingerprint`; `ArcadeStickUITests` (5) en iPhone y `testPlanes` + `testAliens`
+    en un simulador del Duo (borrado), con capturas. **Sin verificar:** pulgar de verdad, iPad.

@@ -66,7 +66,7 @@ private final class SquadronControl {
     var moved = false
     var touchBegan: Date?
     var last: Date?
-    let stick = ArcadeStick()
+    let slide = ArcadeSlide()
     let tilt = ArcadeTilt()
 }
 
@@ -82,7 +82,7 @@ struct SquadronGame: View {
     @State private var redraw = 0
     @AppStorage(Squadron.bestKey, store: PuzzleProgress.shared.defaults) private var best = 0
     @AppStorage(ArcadeControl.key) private var mode = ArcadeControl.initial
-    private var usesStick: Bool { mode == .stick }
+    private var usesSlide: Bool { mode == .slide }
     private var usesTilt: Bool { mode == .tilt && ArcadeTilt.available }
     @Environment(\.scenePhase) private var scene
     @Environment(\.dismiss) private var dismiss
@@ -112,12 +112,11 @@ struct SquadronGame: View {
             .contentShape(Rectangle())
             .gesture(drag)
             .overlay(alignment: .topLeading) { buttons }
-            .overlay(alignment: .bottomTrailing) { rollButton }
             .overlay { panel }
             .ignoresSafeArea()
             .onAppear { apply(layout, restart: true) }
             .onChange(of: layout) { _, new in control.tilt.recalibrate(); apply(new, restart: phase == .ready || phase == .over) }
-            .onChange(of: mode) { control.stick.release(); control.finger = nil; apply(field, restart: phase == .ready) }
+            .onChange(of: mode) { control.slide.release(); control.finger = nil; apply(field, restart: phase == .ready) }
         }
         .background(WatchPlanes.band.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
@@ -147,7 +146,7 @@ struct SquadronGame: View {
         world.drawsHUD = false
         world.spawnScale = SkyWorld.phoneSpawnScale(width: layout.logical.width)
         world.topInset = (layout.safe.top + 44) / layout.scale
-        world.bottomInset = max(26, (layout.safe.bottom + max(34, usesStick ? ArcadeStick.reserve(in: layout.full) + 14 : 0)) / layout.scale)
+        world.bottomInset = max(26, (layout.safe.bottom + 34) / layout.scale)
         if restart {
             world.reset(size: layout.logical)
             if phase == .over { phase = .ready }
@@ -183,7 +182,7 @@ struct SquadronGame: View {
             heart.addCurve(to: CGPoint(x: x, y: y + 4 * s), control1: CGPoint(x: x + 3 * s, y: y - 6 * s), control2: CGPoint(x: x + 7 * s, y: y))
             ctx.fill(heart, with: .color(Color(hex: 0xF0766B)))
         }
-        if usesStick { control.stick.draw(in: &ctx, size: size, safe: field.safe) }
+        if usesSlide { control.slide.draw(in: &ctx) }
     }
 
     // MARK: Botones y paneles
@@ -199,24 +198,6 @@ struct SquadronGame: View {
         .padding(.leading, field.safe.leading + 14)
         .padding(.trailing, field.safe.trailing + 14)
         .padding(.top, field.hudY - 20)
-    }
-
-    /// Con el joystick el pulgar no se levanta: el tonel va también en un botón, al otro lado.
-    @ViewBuilder private var rollButton: some View {
-        if usesStick, phase == .playing {
-            Button { world.requestRoll() } label: {
-                Image(systemName: "arrow.triangle.2.circlepath")
-                    .font(.system(size: 24, weight: .bold))
-                    .foregroundStyle(.white)
-                    .frame(width: 68, height: 68)
-                    .glassEffect(.clear.interactive(), in: .circle)
-                    .contentShape(Circle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(AppLanguage.text("Tonel", "Barrel roll"))
-            .padding(.trailing, field.safe.trailing + 22)
-            .padding(.bottom, field.safe.bottom + 30)
-        }
     }
 
     private func glassButton(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
@@ -241,11 +222,10 @@ struct SquadronGame: View {
             VStack(spacing: PZSpace.sm) {
                 Text(Squadron.title).font(.system(size: 34, weight: .black, design: .rounded)).foregroundStyle(Squadron.color)
                 Label(usesTilt ? AppLanguage.text("Inclina para volar", "Tilt to fly")
-                      : usesStick ? AppLanguage.text("Joystick para volar", "Joystick to fly")
-                      : AppLanguage.text("Arrastra para volar", "Drag to fly"), systemImage: mode.icon)
+                      : usesSlide ? ArcadeControl.slideHint
+                      : AppLanguage.text("El avión sigue a tu dedo", "The plane follows your finger"), systemImage: mode.icon)
                 if usesTilt { Label(ArcadeControl.tiltHint, systemImage: "scope") }
-                Label(usesStick ? AppLanguage.text("Botón de la derecha: tonel", "Right-hand button: barrel roll")
-                                : AppLanguage.text("Toca para hacer un tonel", "Tap to barrel roll"), systemImage: "arrow.triangle.2.circlepath")
+                Label(AppLanguage.text("Toca para hacer un tonel", "Tap to barrel roll"), systemImage: "arrow.triangle.2.circlepath")
                 Text(AppLanguage.text("Toca para empezar", "Tap to start"))
                     .font(PZFont.caption).foregroundStyle(PZColor.inkSecondary).padding(.top, PZSpace.xs)
                 if best > 0 {
@@ -263,7 +243,7 @@ struct SquadronGame: View {
         case .paused:
             card {
                 Text(AppLanguage.text("Pausa", "Paused")).font(.system(size: 28, weight: .heavy, design: .rounded)).foregroundStyle(PZColor.ink)
-                Button(AppLanguage.text("Seguir", "Resume")) { control.last = nil; control.stick.release(); control.tilt.recalibrate(); phase = .playing }
+                Button(AppLanguage.text("Seguir", "Resume")) { control.last = nil; control.slide.release(); control.tilt.recalibrate(); phase = .playing }
                     .buttonStyle(.borderedProminent).tint(Squadron.color).foregroundStyle(.black)
                 ArcadeControlPicker(color: Squadron.color)
                 Button(AppLanguage.text("Salir", "Exit")) { dismiss() }.tint(PZColor.inkSecondary)
@@ -296,17 +276,17 @@ struct SquadronGame: View {
                 guard phase == .playing, field.logical.width > 0 else { return }
                 if control.touchBegan == nil { control.touchBegan = v.time; control.moved = false }
                 if hypot(v.translation.width, v.translation.height) >= 10 { control.moved = true }
-                if usesStick { control.stick.move(from: v.startLocation, to: v.location, rest: ArcadeStick.rest(in: field.full, safe: field.safe)) } else if !usesTilt { control.finger = v.location }
+                if usesSlide { control.slide.move(to: v.location) } else if !usesTilt { control.finger = v.location }
             }
             .onEnded { v in
                 let began = control.touchBegan
                 control.finger = nil; control.moved = false; control.touchBegan = nil
-                control.stick.release()
+                control.slide.release()
                 switch phase {
                 case .ready: begin()
                 case .playing:
-                    // Toque corto y sin moverse = tonel. Con el joystick, solo el botón: los golpecitos para afinar lo disparaban.
-                    if !usesStick, hypot(v.translation.width, v.translation.height) < 10, let began, v.time.timeIntervalSince(began) < 0.3 {
+                    // Toque corto y sin moverse = tonel.
+                    if hypot(v.translation.width, v.translation.height) < 10, let began, v.time.timeIntervalSince(began) < 0.3 {
                         world.requestRoll()
                     }
                 case .paused, .over: break
@@ -324,11 +304,10 @@ struct SquadronGame: View {
         let lo = min(hi, max(world.topInset + 110, field.logical.height * 0.42))
         let spanX = max(1, field.logical.width - 34), spanY = max(1, hi - lo)
         if usesTilt { control.tilt.step(x: &control.x, y: &control.y, dt: dt); return }
-        if usesStick {
-            let v = control.stick.vector
-            control.x = min(1, max(0, control.x + v.dx * 210 * dt / spanX))
-            // En pantallas cortas (exterior del Duo) hay la mitad de recorrido: de punta a punta, 0,95 s como poco.
-            control.y = min(1, max(0, control.y + v.dy * min(170, spanY / 0.95) * dt / spanY))
+        if usesSlide {
+            let v = control.slide.take(width: field.full.width, dt: dt)
+            control.x = min(1, max(0, control.x + v.dx / field.scale / spanX))
+            control.y = min(1, max(0, control.y + v.dy / field.scale / spanY))
             return
         }
         guard let finger = control.finger, let began = control.touchBegan,
@@ -346,7 +325,7 @@ struct SquadronGame: View {
         control.tilt.recalibrate()
         score = 0; record = false
         control.x = 0.5; control.y = 1; control.last = nil
-        control.finger = nil; control.moved = false; control.touchBegan = nil; control.stick.release()
+        control.finger = nil; control.moved = false; control.touchBegan = nil; control.slide.release()
         phase = .playing
     }
 

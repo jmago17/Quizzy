@@ -48,7 +48,7 @@ private final class AliensControl {
     var x: CGFloat = 0.5
     var finger: CGFloat?
     var last: Date?
-    let stick = ArcadeStick(horizontal: true)
+    let slide = ArcadeSlide()
     let tilt = ArcadeTilt()
 }
 
@@ -64,7 +64,7 @@ struct AliensGame: View {
     @State private var redraw = 0
     @AppStorage(PhoneAliens.bestKey, store: PuzzleProgress.shared.defaults) private var best = 0
     @AppStorage(ArcadeControl.key) private var mode = ArcadeControl.initial
-    private var usesStick: Bool { mode == .stick }
+    private var usesSlide: Bool { mode == .slide }
     private var usesTilt: Bool { mode == .tilt && ArcadeTilt.available }
     @Environment(\.scenePhase) private var scene
     @Environment(\.dismiss) private var dismiss
@@ -98,7 +98,7 @@ struct AliensGame: View {
             .ignoresSafeArea()
             .onAppear { apply(layout, restart: true) }
             .onChange(of: layout) { _, new in control.tilt.recalibrate(); apply(new, restart: phase == .ready || phase == .over) }
-            .onChange(of: mode) { control.stick.release(); control.finger = nil; apply(field, restart: phase == .ready) }
+            .onChange(of: mode) { control.slide.release(); control.finger = nil; apply(field, restart: phase == .ready) }
         }
         .background(Color(hex: 0x0B0E18).ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
@@ -129,7 +129,7 @@ struct AliensGame: View {
         world.drawsHUD = false
         world.speedScale = 1.6
         world.topInset = (layout.safe.top + 50) / layout.scale
-        world.bottomInset = (layout.safe.bottom + max(110, usesStick ? ArcadeStick.reserve(in: layout.full) + 14 : 0)) / layout.scale
+        world.bottomInset = (layout.safe.bottom + (mode == .finger ? 80 : 48)) / layout.scale
         world.drawsBackground = false
         world.sideMargin = layout.originX / layout.scale
         if restart {
@@ -163,7 +163,7 @@ struct AliensGame: View {
                  at: CGPoint(x: left, y: y), anchor: .leading)
         world.boosts.drawBars(in: &ctx, origin: CGPoint(x: left, y: y + 17), width: 70, height: 5)
         ctx.draw(Text(AppLanguage.text("Oleada \(world.wave)", "Wave \(world.wave)")).font(.system(size: 12, weight: .bold, design: .rounded))
-                    .foregroundColor(.white.opacity(0.6)), at: CGPoint(x: size.width / 2, y: y))
+                    .foregroundColor(.white.opacity(0.6)), at: CGPoint(x: min(size.width / 2, right - CGFloat(max(3, world.lives)) * 24 - 36), y: y))   // en el Duo lo tapaban los corazones
         for i in 0..<max(0, world.lives) {
             let x = right - CGFloat(i) * 24 - 10, s: CGFloat = 2.1
             var heart = Path()
@@ -172,7 +172,7 @@ struct AliensGame: View {
             heart.addCurve(to: CGPoint(x: x, y: y + 4 * s), control1: CGPoint(x: x + 3 * s, y: y - 6 * s), control2: CGPoint(x: x + 7 * s, y: y))
             ctx.fill(heart, with: .color(Color(hex: 0xF0766B)))
         }
-        if usesStick { control.stick.draw(in: &ctx, size: size, safe: field.safe) }
+        if usesSlide { control.slide.draw(in: &ctx) }
     }
 
     // MARK: Botones y paneles
@@ -212,8 +212,8 @@ struct AliensGame: View {
             VStack(spacing: PZSpace.sm) {
                 Text(PhoneAliens.title).font(.system(size: 34, weight: .black, design: .rounded)).foregroundStyle(PhoneAliens.color)
                 Label(usesTilt ? AppLanguage.text("Inclina para mover la nave", "Tilt to move the ship")
-                      : usesStick ? AppLanguage.text("Joystick para mover la nave", "Joystick to move the ship")
-                      : AppLanguage.text("Desliza para mover la nave", "Slide to move the ship"), systemImage: mode.icon)
+                      : usesSlide ? ArcadeControl.slideHint
+                      : AppLanguage.text("La nave sigue a tu dedo", "The ship follows your finger"), systemImage: mode.icon)
                 if usesTilt { Label(ArcadeControl.tiltHint, systemImage: "scope") }
                 Label(AppLanguage.text("Dispara sola", "It fires by itself"), systemImage: "scope")
                 Label(AppLanguage.text("Nodriza cada 5 oleadas", "Mothership every 5 waves"), systemImage: "exclamationmark.triangle.fill")
@@ -234,7 +234,7 @@ struct AliensGame: View {
         case .paused:
             card {
                 Text(AppLanguage.text("Pausa", "Paused")).font(.system(size: 28, weight: .heavy, design: .rounded)).foregroundStyle(PZColor.ink)
-                Button(AppLanguage.text("Seguir", "Resume")) { control.last = nil; control.stick.release(); control.tilt.recalibrate(); phase = .playing }
+                Button(AppLanguage.text("Seguir", "Resume")) { control.last = nil; control.slide.release(); control.tilt.recalibrate(); phase = .playing }
                     .buttonStyle(.borderedProminent).tint(PhoneAliens.color).foregroundStyle(.black)
                 ArcadeControlPicker(color: PhoneAliens.color)
                 Button(AppLanguage.text("Salir", "Exit")) { dismiss() }.tint(PZColor.inkSecondary)
@@ -266,11 +266,11 @@ struct AliensGame: View {
         DragGesture(minimumDistance: 0)
             .onChanged { v in
                 guard phase == .playing else { return }
-                if usesStick { control.stick.move(from: v.startLocation, to: v.location, rest: ArcadeStick.rest(in: field.full, safe: field.safe)) } else if !usesTilt { control.finger = v.location.x }
+                if usesSlide { control.slide.move(to: v.location) } else if !usesTilt { control.finger = v.location.x }
             }
             .onEnded { _ in
                 control.finger = nil
-                control.stick.release()
+                control.slide.release()
                 if phase == .ready { begin() }
             }
     }
@@ -282,8 +282,8 @@ struct AliensGame: View {
             control.tilt.step(x: &control.x, y: &level, dt: dt)
             return
         }
-        if usesStick {
-            control.x = min(1, max(0, control.x + control.stick.vector.dx * max(230, field.logical.width - 32) * dt / max(1, field.logical.width - 32)))
+        if usesSlide {
+            control.x = min(1, max(0, control.x + control.slide.take(width: field.full.width, dt: dt).dx / field.scale / max(1, field.logical.width - 32)))
             return
         }
         guard let finger = control.finger, field.logical.width > 0 else { return }
@@ -298,7 +298,7 @@ struct AliensGame: View {
     private func begin() {
         control.tilt.recalibrate()
         score = 0; record = false
-        control.x = 0.5; control.last = nil; control.finger = nil; control.stick.release()
+        control.x = 0.5; control.last = nil; control.finger = nil; control.slide.release()
         phase = .playing
     }
 

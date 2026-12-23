@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Compila `ArcadeStick` y `TiltAim` (sin la parte de SwiftUI ni el sensor) para macOS y comprueba su respuesta al pulgar."""
+"""Compila `ArcadeSlide` y `TiltAim` (sin la parte de SwiftUI ni el sensor) para macOS y comprueba su respuesta."""
 import os, subprocess, tempfile
 from pathlib import Path
 root = Path(__file__).resolve().parents[2]
 env = dict(os.environ, DEVELOPER_DIR=os.environ.get('DEVELOPER_DIR', '/Applications/Xcode-beta.app/Contents/Developer'))
-with tempfile.TemporaryDirectory(prefix='quizzy-stick-') as t:
-    code = (root / 'Quizzy/Games/ArcadeStick.swift').read_text().replace('#if os(iOS)', '', 1).split('/// «Dedo | Joystick')[0]
+with tempfile.TemporaryDirectory(prefix='quizzy-slide-') as t:
+    code = (root / 'Quizzy/Games/ArcadeSlide.swift').read_text().replace('#if os(iOS)', '', 1).split('/// «Dedo | Deslizar')[0]
     tilt = (root / 'Quizzy/Games/ArcadeTilt.swift').read_text()
     code += tilt[tilt.index('/// De grados a sitio'):tilt.index('/// El sensor de un arcade')]
     src = Path(t) / 'Checks.swift'

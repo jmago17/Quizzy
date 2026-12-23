@@ -4,38 +4,42 @@
 //  «Inclinar»: Escuadrón, Marcianitos y Goteras con el acelerómetro (Josu, 2026-12-23). El sensor es `TiltInput`, el
 //  del Laberinto de bola (ejes de la vista en iOS 27+: también en la interior del Duo y al girar).
 //  La inclinación marca la POSICIÓN, no la velocidad: al enderezar se vuelve al centro y nada se acumula.
-//  El centro es la postura al empezar o al seguir tras la pausa. Pruebas: `Tests/Stick`.
+//  El centro es la postura al empezar o al seguir tras la pausa. Pruebas: `Tests/Slide`.
 //
 
 import SwiftUI
 
 /// Con qué se manejan los arcades. Vale para los tres.
 enum ArcadeControl: String {
-    case finger, stick, tilt
+    case finger
+    /// El valor guardado es el del antiguo joystick: quien lo usaba pasa a «Deslizar».
+    case slide = "stick"
+    case tilt
 
     static let key = "arcade.control"
-    /// Hasta el build 202 era un sí/no («arcade.stick»): quien ya usaba el joystick lo conserva.
-    static var initial: ArcadeControl { UserDefaults.standard.bool(forKey: "arcade.stick") ? .stick : .finger }
+    /// Hasta el build 202 era un sí/no («arcade.stick»).
+    static var initial: ArcadeControl { UserDefaults.standard.bool(forKey: "arcade.stick") ? .slide : .finger }
 
     var icon: String {
         switch self {
         case .finger: "hand.draw.fill"
-        case .stick: "gamecontroller.fill"
+        case .slide: "arrow.left.and.right"
         case .tilt: "iphone.gen3.radiowaves.left.and.right"
         }
     }
     var title: String {
         switch self {
         case .finger: AppLanguage.text("Dedo", "Finger")
-        case .stick: "Joystick"
+        case .slide: AppLanguage.text("Deslizar", "Slide")
         case .tilt: AppLanguage.text("Inclinar", "Tilt")
         }
     }
+    static var slideHint: String { AppLanguage.text("Desliza el pulgar donde quieras", "Slide your thumb anywhere") }
     static var tiltHint: String { AppLanguage.text("El centro es tu postura al empezar", "Center is how you hold it at the start") }
-    static var offered: [ArcadeControl] { ArcadeTilt.available ? [.finger, .stick, .tilt] : [.finger, .stick] }
+    static var offered: [ArcadeControl] { ArcadeTilt.available ? [.finger, .slide, .tilt] : [.finger, .slide] }
 }
 
-/// De grados a sitio en el campo (0…1 en cada eje). Sin sensor ni reloj: lo prueba `Tests/Stick`.
+/// De grados a sitio en el campo (0…1 en cada eje). Sin sensor ni reloj: lo prueba `Tests/Slide`.
 struct TiltAim {
     /// Grados hasta el borde: a los lados y de punta a punta en vertical.
     static let side: CGFloat = 18, depth: CGFloat = 24

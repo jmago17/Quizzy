@@ -75,7 +75,7 @@ private final class LeaksControl {
     var x: CGFloat = 0.5
     var finger: CGFloat?
     var last: Date?
-    let stick = ArcadeStick(horizontal: true)
+    let slide = ArcadeSlide()
     let tilt = ArcadeTilt()
     /// Para el dibujo: hacia dónde camina y cuánto (balanceo).
     var walk: CGFloat = 0
@@ -101,7 +101,7 @@ struct LeaksGame: View {
     @State private var soakedUntil: CGFloat = -1
     @AppStorage(PhoneLeaks.bestKey, store: PuzzleProgress.shared.defaults) private var best = 0
     @AppStorage(ArcadeControl.key) private var mode = ArcadeControl.initial
-    private var usesStick: Bool { mode == .stick }
+    private var usesSlide: Bool { mode == .slide }
     private var usesTilt: Bool { mode == .tilt && ArcadeTilt.available }
     @Environment(\.scenePhase) private var scene
     @Environment(\.dismiss) private var dismiss
@@ -141,7 +141,7 @@ struct LeaksGame: View {
             .ignoresSafeArea()
             .onAppear { apply(layout, restart: true) }
             .onChange(of: layout) { _, new in control.tilt.recalibrate(); apply(new, restart: phase == .ready || phase == .over) }
-            .onChange(of: mode) { control.stick.release(); control.finger = nil; apply(field, restart: phase == .ready) }
+            .onChange(of: mode) { control.slide.release(); control.finger = nil; apply(field, restart: phase == .ready) }
         }
         .background(Color(hex: 0x1B1620).ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
@@ -168,8 +168,7 @@ struct LeaksGame: View {
         guard layout.logical.width > 0 else { return }
         let h = layout.logical.height
         world.pipeY = (layout.safe.top + 58) / layout.scale + 18
-        let reserve = usesStick ? ArcadeStick.reserve(in: layout.full) : 0
-        world.floorInset = max(34, min(h * (reserve > 0 ? 0.2 : 0.14), (layout.safe.bottom + max(70, reserve)) / layout.scale))
+        world.floorInset = max(34, min(h * 0.14, (layout.safe.bottom + 70) / layout.scale))
         world.barrelInset = LeaksArt.barrelWidth / 2 + 6
         world.bucketRise = plumberHeight * (1 - LeaksArt.mouthY)   // la boca del cubo, medida en el dibujo
         // Caída del reloj: de la tubería (36) al cubo (223 − 24 − 36) ≈ 127 pt.
@@ -217,7 +216,7 @@ struct LeaksGame: View {
             heart.addCurve(to: CGPoint(x: x, y: y + 4 * s), control1: CGPoint(x: x + 3 * s, y: y - 6 * s), control2: CGPoint(x: x + 7 * s, y: y))
             ctx.fill(heart, with: .color(Color(hex: 0xF0766B)))
         }
-        if usesStick { control.stick.draw(in: &ctx, size: size, safe: field.safe) }
+        if usesSlide { control.slide.draw(in: &ctx) }
     }
 
     private func drawScene(_ ctx: inout GraphicsContext, size: CGSize) {
@@ -384,8 +383,8 @@ struct LeaksGame: View {
             VStack(spacing: PZSpace.sm) {
                 Text(PhoneLeaks.title).font(.system(size: 34, weight: .black, design: .rounded)).foregroundStyle(PhoneLeaks.color)
                 Label(usesTilt ? AppLanguage.text("Inclina para mover el cubo", "Tilt to move the bucket")
-                      : usesStick ? AppLanguage.text("Joystick para mover el cubo", "Joystick to move the bucket")
-                      : AppLanguage.text("Desliza para mover el cubo", "Slide to move the bucket"), systemImage: mode.icon)
+                      : usesSlide ? ArcadeControl.slideHint
+                      : AppLanguage.text("El cubo sigue a tu dedo", "The bucket follows your finger"), systemImage: mode.icon)
                 if usesTilt { Label(ArcadeControl.tiltHint, systemImage: "scope") }
                 Label(AppLanguage.text("Caben 3 gotas: vacíalo en un bidón", "It holds 3 drops: empty it into a barrel"), systemImage: "drop.fill")
                 Label(AppLanguage.text("Lleno, vale más", "Fuller pays more"), systemImage: "star.fill")
@@ -406,7 +405,7 @@ struct LeaksGame: View {
         case .paused:
             card {
                 Text(AppLanguage.text("Pausa", "Paused")).font(.system(size: 28, weight: .heavy, design: .rounded)).foregroundStyle(PZColor.ink)
-                Button(AppLanguage.text("Seguir", "Resume")) { control.last = nil; control.stick.release(); control.tilt.recalibrate(); phase = .playing }
+                Button(AppLanguage.text("Seguir", "Resume")) { control.last = nil; control.slide.release(); control.tilt.recalibrate(); phase = .playing }
                     .buttonStyle(.borderedProminent).tint(PhoneLeaks.color).foregroundStyle(.black)
                 ArcadeControlPicker(color: PhoneLeaks.color)
                 Button(AppLanguage.text("Salir", "Exit")) { dismiss() }.tint(PZColor.inkSecondary)
@@ -438,12 +437,12 @@ struct LeaksGame: View {
             .onChanged { v in
                 if phase == .ready { return }
                 guard phase == .playing else { return }
-                if usesStick { control.stick.move(from: v.startLocation, to: v.location, rest: ArcadeStick.rest(in: field.full, safe: field.safe)) } else if !usesTilt { control.finger = v.location.x }
+                if usesSlide { control.slide.move(to: v.location) } else if !usesTilt { control.finger = v.location.x }
             }
             .onEnded { _ in
                 if phase == .ready { begin(); return }
                 control.finger = nil
-                control.stick.release()
+                control.slide.release()
             }
     }
 
@@ -454,9 +453,8 @@ struct LeaksGame: View {
             control.tilt.step(x: &control.x, y: &level, dt: dt)
             return
         }
-        if usesStick {
-            // Más deprisa en campos anchos: de punta a punta, unos 0,9 s como mucho.
-            control.x = min(1, max(0, control.x + control.stick.vector.dx * max(210, span * 1.1) * dt / span))
+        if usesSlide {
+            control.x = min(1, max(0, control.x + control.slide.take(width: field.full.width, dt: dt).dx / field.scale / span))
             return
         }
         guard let finger = control.finger else { return }
@@ -470,7 +468,7 @@ struct LeaksGame: View {
     private func begin() {
         control.tilt.recalibrate()
         score = 0; record = false
-        control.x = 0.5; control.last = nil; control.finger = nil; control.stick.release()
+        control.x = 0.5; control.last = nil; control.finger = nil; control.slide.release()
         soakedUntil = -1
         phase = .playing
     }

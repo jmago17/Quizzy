@@ -24,7 +24,6 @@
 		1DD1F4EECE4F07CAB14AD49C /* CrosswordGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77F424B57393C61142DFAA39 /* CrosswordGame.swift */; };
 		1E4444D83E4DB65A261FA170 /* MurdokuCast.swift in Sources */ = {isa = PBXBuildFile; fileRef = F077CA8354D6EA13C3BA072D /* MurdokuCast.swift */; };
 		20704AE5E75EE382B0E77E6F /* PuzzleGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85429906C99A8786AE5176E8 /* PuzzleGenerator.swift */; };
-		23142E6D672C2B95041F4AD0 /* ArcadeStick.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC5E30D0AE197C416B6E72B0 /* ArcadeStick.swift */; };
 		244A975F5ED585BF6A93B526 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 78F811762FB29E84E49EC8E4 /* Assets.xcassets */; };
 		25DF446E4F8E473C3A4A3A38 /* answer_words.json in Resources */ = {isa = PBXBuildFile; fileRef = 0EE4BF8589A9F754CEECFB35 /* answer_words.json */; };
 		2B38C2574B1E3A3A44857BBD /* QuizzyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 050F89CE51471C557796D851 /* QuizzyApp.swift */; };
@@ -73,6 +72,7 @@
 		9962F77808F9B6AB4D0D438B /* GameCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90DDAD3D8FF367755BBD4C4F /* GameCenter.swift */; };
 		A001CCB054D4FAF0CCC608D0 /* KuizzyPass.swift in Sources */ = {isa = PBXBuildFile; fileRef = 420FB0FF41734CAABBE3A8AC /* KuizzyPass.swift */; };
 		A252BEB67B5EF2F09ED3397E /* WatchLeaksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF5791D7A4939B0936590EFC /* WatchLeaksView.swift */; };
+		A365B546CB0EA3D1621DB310 /* ArcadeSlide.swift in Sources */ = {isa = PBXBuildFile; fileRef = B56E8D7FB4340E3819D87E2C /* ArcadeSlide.swift */; };
 		A37DF38433A3F678AA4960E6 /* QuizzyWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = A2BB51A686D1E68A5DAE73CB /* QuizzyWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A77C6C9CC7D0234C70C94CBB /* WatchPlanesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49F051ABB495E2CD5EA5BF69 /* WatchPlanesView.swift */; };
 		A967790631AD49F0636474B3 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 3A91EAD9A9EB08D38DD7434C /* InfoPlist.strings */; };
@@ -216,6 +216,7 @@
 		AC60AD80E92C975D04DE00D3 /* AliensGame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AliensGame.swift; sourceTree = "<group>"; };
 		B05AF7F9EA6395B9969DB2A0 /* WatchTurretView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchTurretView.swift; sourceTree = "<group>"; };
 		B37399FC8DB8DA46D8FC1A6C /* DecoderCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DecoderCore.swift; sourceTree = "<group>"; };
+		B56E8D7FB4340E3819D87E2C /* ArcadeSlide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArcadeSlide.swift; sourceTree = "<group>"; };
 		BC8611FB9A08130DCBB636CB /* WatchAliensView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchAliensView.swift; sourceTree = "<group>"; };
 		BDAF4C54C48B9918C50CB4C4 /* WatchJumpView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchJumpView.swift; sourceTree = "<group>"; };
 		C27EBB92CCDFA25C2A4816A5 /* WatchEchoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchEchoView.swift; sourceTree = "<group>"; };
@@ -231,7 +232,6 @@
 		DFF0B2E276D44C2776AA84D7 /* QuizzyWatch.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = QuizzyWatch.entitlements; sourceTree = "<group>"; };
 		E2A57BFA352CF0BCA576AFE9 /* Quizzy.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Quizzy.entitlements; sourceTree = "<group>"; };
 		E592FF157C263DA6705FAD60 /* WatchMazeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchMazeView.swift; sourceTree = "<group>"; };
-		EC5E30D0AE197C416B6E72B0 /* ArcadeStick.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArcadeStick.swift; sourceTree = "<group>"; };
 		EEC10ADEA188FA746CDE922D /* MurdokuHard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MurdokuHard.swift; sourceTree = "<group>"; };
 		F077CA8354D6EA13C3BA072D /* MurdokuCast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MurdokuCast.swift; sourceTree = "<group>"; };
 		F0B0403F733C46A7DFF98C3E /* ArrowsBoard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArrowsBoard.swift; sourceTree = "<group>"; };
@@ -265,7 +265,7 @@
 				AC60AD80E92C975D04DE00D3 /* AliensGame.swift */,
 				F195A13656D1370F855535D5 /* AnygramDefaultData.swift */,
 				595C5F0F175E39DD26890AED /* AnygramPrefetch.swift */,
-				EC5E30D0AE197C416B6E72B0 /* ArcadeStick.swift */,
+				B56E8D7FB4340E3819D87E2C /* ArcadeSlide.swift */,
 				801EB0B454609B304BA120F3 /* ArcadeTilt.swift */,
 				F0B0403F733C46A7DFF98C3E /* ArrowsBoard.swift */,
 				DE909C635A284FD8E5DA1E67 /* ArrowsGame.swift */,
@@ -522,7 +522,7 @@
 				94482512A2B0051B0B732427 /* AnygramDefaultData.swift in Sources */,
 				C7B6E7C9C4691B3E7759E9A8 /* AnygramPrefetch.swift in Sources */,
 				EB152D9CAB609C3214EF387A /* AppLanguage.swift in Sources */,
-				23142E6D672C2B95041F4AD0 /* ArcadeStick.swift in Sources */,
+				A365B546CB0EA3D1621DB310 /* ArcadeSlide.swift in Sources */,
 				E02DA479D049114BDAE07496 /* ArcadeTilt.swift in Sources */,
 				F931835964D69431B576F629 /* ArrowsBoard.swift in Sources */,
 				5B75442FC155E283C161ACB4 /* ArrowsGame.swift in Sources */,
