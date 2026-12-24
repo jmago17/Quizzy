@@ -1713,3 +1713,5 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   - **Pendiente, fuera de este repo:** la web (`app-sites/kuizzy`, `index.html` y `prensa.html`) puede seguir hablando de doce pasatiempos o de Elemental. La captura de la portada del
     reloj (es-ES) enseña aún Laberinto entre los pasatiempos.
   - **Sin verificar:** la ficha vista en la tienda; envíos a las tablas nuevas con cuenta real; sensor de «Inclinar» en un iPhone real.
+- 2026-12-24 (3) — **1.3.3 aprobada y YA EN LA TIENDA** (salió sola, 09:58 UTC); las 3 tablas nuevas, `LIVE`. **Sin archivar aún** las tres viejas (`murdoku`, `wordsearch.es`, `murdle`): quien
+  siga en 1.3.2 envía ahí; preguntado a Josu cuándo. Web (`app-sites/kuizzy`) actualizada en disco (textos, capturas, `og.jpg`, ZIP de prensa); despliegue pendiente de `wrangler login`.
