@@ -178,6 +178,13 @@ final class AlienWorld: ArcadeWorld {
 
     var isMotherWave: Bool { extras && wave % 5 == 0 }
 
+    /// Ritmo de velocidades y frecuencias. En el iPhone sube al 60 % que en el reloj: allí hay además
+    /// tiradores, escuadrillas y nodriza, y la 2.ª oleada triplicaba los golpes de la 1.ª. Cada oleada estrena
+    /// UNA cosa: 2 bombas en picado (la mitad) y blindados, 3 tiradores, 4 escuadrillas, 5 nodriza, 6 blindados de 3.
+    private var pace: CGFloat { extras ? 1 + CGFloat(wave - 1) * 0.6 : CGFloat(wave) }
+    /// La primera nodriza es de aprendizaje: menos casco y dispara más despacio.
+    private var motherEase: CGFloat { wave <= 5 ? 1.35 : 1 }
+
     func reset(size: CGSize) {
         self.size = size
         shots = []; bombs = []; sparks = []; pickups = []; boosts.clear()
@@ -199,15 +206,15 @@ final class AlienWorld: ArcadeWorld {
             ? (0..<rows).map { r in Array(r == 2 ? ".########." : "..........") }
             : set[(wave - 1) % set.count].map(Array.init)
         enemies = (0..<rows).flatMap { r in (0..<cols).compactMap { shape[r][$0] == "#" ? Enemy(col: $0, row: r) : nil } }
-        // Blindados: ninguno en la 1.ª oleada; luego cada vez más, y desde la 4.ª algunos de 3.
-        let share = wave < 2 ? 0 : min(0.5, 0.12 + Double(wave) * 0.05)
+        // Blindados: ninguno en la 1.ª oleada; luego cada vez más, y desde la 4.ª (iPhone, 6.ª) algunos de 3.
+        let share = wave < 2 ? 0 : min(0.5, extras ? Double(wave - 1) * 0.06 : 0.12 + Double(wave) * 0.05)
         for i in enemies.indices {
-            if Double.random(in: 0..<1) < share { enemies[i].hp = wave >= 4 && Bool.random() ? 3 : 2 }
+            if Double.random(in: 0..<1) < share { enemies[i].hp = wave >= (extras ? 6 : 4) && Bool.random() ? 3 : 2 }
             enemies[i].pos = slot(enemies[i])
         }
-        if extras, wave >= 2 {
+        if extras, wave >= 3 {
             // Tiradores: unos pocos, más con la oleada.
-            let count = min(6, 1 + wave / 2)
+            let count = min(6, (wave - 1) / 2)
             for i in enemies.indices.shuffled().prefix(count) {
                 enemies[i].shooter = true
                 enemies[i].hp = max(enemies[i].hp, 2)
@@ -216,7 +223,8 @@ final class AlienWorld: ArcadeWorld {
         }
         if isMotherWave {
             let n = wave / 5
-            mother = Mother(pos: CGPoint(x: size.width / 2, y: -40), hp: 60 + 25 * n, maxHP: 60 + 25 * n)
+            let hp = n == 1 ? 60 : 60 + 25 * n
+            mother = Mother(pos: CGPoint(x: size.width / 2, y: -40), hp: hp, maxHP: hp)
         }
         if entries {
             // Entran por filas, alternando el lado, en fila india; luego se colocan.
@@ -284,14 +292,14 @@ final class AlienWorld: ArcadeWorld {
             event = .bonus
         }
 
-        // Picados: más frecuentes y más a la vez según la oleada. Con `extras`, desde la 3.ª, en escuadrilla.
+        // Picados: más frecuentes y más a la vez según la oleada. Con `extras`, desde la 4.ª, en escuadrilla.
         diveT -= dt
         if diveT <= 0, !enemies.isEmpty {
             let divers = enemies.filter { $0.mode != .slot }.count
-            let cap = min(1 + wave / 2, extras ? 6 : 4)
+            let cap = extras ? min(1 + wave / 3, 6) : min(1 + wave / 2, 4)
             if divers < cap, let i = enemies.indices.filter({ enemies[$0].mode == .slot }).randomElement() {
                 var squad = [i]
-                if extras, wave >= 3 {
+                if extras, wave >= 4 {
                     let wings = enemies.indices.filter { enemies[$0].mode == .slot && enemies[$0].row == enemies[i].row && abs(enemies[$0].col - enemies[i].col) == 1 }
                     squad += wings.prefix(max(0, min(2, cap - divers - 1)))
                 }
@@ -300,13 +308,13 @@ final class AlienWorld: ArcadeWorld {
                     enemies[j].fromX = enemies[j].pos.x; enemies[j].toX = px + (enemies[j].pos.x - enemies[i].pos.x)
                 }
             }
-            diveT = max(0.7, 2.8 - CGFloat(wave) * 0.2) * CGFloat.random(in: 0.7...1.3)
+            diveT = max(0.7, 2.8 - pace * 0.2) * CGFloat.random(in: 0.7...1.3)
         }
         // Bombas sueltas desde la formación.
         bombT -= dt
         if bombT <= 0 {
             if let e = enemies.filter({ $0.mode == .slot }).randomElement() { bombs.append(Bomb(p: CGPoint(x: e.pos.x, y: e.pos.y + 6))) }
-            bombT = max(1.2, 4.4 - CGFloat(wave) * 0.3) * CGFloat.random(in: 0.7...1.3)
+            bombT = max(1.2, 4.4 - pace * 0.3) * CGFloat.random(in: 0.7...1.3)
         }
 
         for i in enemies.indices {
@@ -317,7 +325,7 @@ final class AlienWorld: ArcadeWorld {
                 if enemies[i].shooter {
                     enemies[i].shootT -= dt
                     if enemies[i].shootT <= 0 {
-                        enemies[i].shootT = max(1.8, 4.2 - CGFloat(wave) * 0.15) * CGFloat.random(in: 0.8...1.2)
+                        enemies[i].shootT = max(1.8, 4.2 - pace * 0.15) * CGFloat.random(in: 0.8...1.2)
                         aim(from: enemies[i].pos, speed: 150 * speedScale)
                     }
                 }
@@ -333,11 +341,13 @@ final class AlienWorld: ArcadeWorld {
             case .dive:
                 enemies[i].t += dt
                 let t = enemies[i].t, k = min(1, t / 1.1)
-                enemies[i].pos.y += (58 + CGFloat(wave) * 6) * speedScale * dt
+                enemies[i].pos.y += (58 + pace * 6) * speedScale * dt
                 enemies[i].pos.x = enemies[i].fromX + (enemies[i].toX - enemies[i].fromX) * k * k * (3 - 2 * k) + sin(t * 6) * 12
-                // En la primera oleada los que bajan en picado no sueltan bomba (para aprender a esquivar).
+                // En la primera oleada los que bajan en picado no sueltan bomba (para aprender a esquivar);
+                // en la segunda del iPhone, solo la mitad.
                 if !enemies[i].fired, t > 0.45, wave > 1 {
                     enemies[i].fired = true
+                    if extras, wave == 2, Bool.random() { continue }
                     bombs.append(Bomb(p: CGPoint(x: enemies[i].pos.x, y: enemies[i].pos.y + 6)))
                 }
                 if enemies[i].pos.y > size.height + 10 { enemies[i].pos.y = -10; enemies[i].mode = .back }
@@ -360,7 +370,7 @@ final class AlienWorld: ArcadeWorld {
             if m.pos.y < homeY { m.pos.y = min(homeY, m.pos.y + 50 * dt) } else {
                 m.pos.x = size.width / 2 + sin(m.t * 0.6) * (size.width / 2 - 44)
                 m.fanT -= dt; m.aimT -= dt
-                let rage: CGFloat = m.hp * 2 < m.maxHP ? 0.7 : 1     // a media vida, más rápida
+                let rage: CGFloat = (m.hp * 2 < m.maxHP ? 0.7 : 1) * motherEase     // a media vida, más rápida
                 if m.fanT <= 0 {
                     m.fanT = 2.2 * rage
                     for k in -2...2 { bombs.append(Bomb(p: CGPoint(x: m.pos.x, y: m.pos.y + 14), vx: CGFloat(k) * 34, vy: 120 * speedScale)) }
@@ -374,7 +384,7 @@ final class AlienWorld: ArcadeWorld {
         }
 
         for i in bombs.indices {
-            bombs[i].p.y += (bombs[i].vy ?? (86 + CGFloat(wave) * 8) * speedScale) * dt
+            bombs[i].p.y += (bombs[i].vy ?? (86 + pace * 8) * speedScale) * dt
             bombs[i].p.x += bombs[i].vx * dt
         }
         bombs.removeAll { $0.p.y > size.height + 6 || $0.p.x < -10 - sideMargin || $0.p.x > size.width + 10 + sideMargin }

@@ -1695,3 +1695,11 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   - Marcianitos en la exterior del Duo: los corazones tapaban «Oleada N».
   - Verificado: `Slide` (16; antes `Stick`), `Squadron`, `Aliens`, `Leaks`, `GamesLanguage fingerprint`; `ArcadeStickUITests` (5) en iPhone y `testPlanes` + `testAliens`
     en un simulador del Duo (borrado), con capturas. **Sin verificar:** pulgar de verdad, iPad.
+- 2026-12-24 — **Marcianitos (iPhone): la dificultad ya no sube de golpe.** Josu: «¿puede pasarle como a Escuadrón?». Sí: medido con el piloto (200 partidas por
+  oleada, solo sirve para comparar), los golpes/min pasaban de 1,4 a 4,1 en la 2.ª oleada (se estrenaban a la vez bombas en picado, tiradores y blindados)
+  y a 7,0 en la 4.ª.
+  - Una novedad por oleada: 2 blindados y bombas en picado (la mitad de los picados), 3 tiradores, 4 escuadrillas, 5 nodriza, 6 blindados de 3. Velocidades y
+    frecuencias, al 60 % del ritmo (`pace`). Primera nodriza: casco 60 (antes 85) y dispara un 35 % más despacio (`motherEase`); la 2.ª no cambia.
+  - Ahora: 1,5 · 2,7 · 2,8 · 4,1 · nodriza · 5,4 · 7,3 · 6,3 · 7,7. La primera nodriza, de 78 a 52 s y de 4,8 a 3,4 golpes. **El reloj no cambia** (todo va con `extras`).
+  - Misma tabla de Game Center: los récords nuevos salen algo más fáciles (Josu avisado).
+  - Verificado: `Aliens` (16, con la curva fijada), `Squadron`, `Leaks`, `Slide`, `Echo`, `FreeTier`, `GamesLanguage`, build. **Sin verificar:** si jugando se nota bien.

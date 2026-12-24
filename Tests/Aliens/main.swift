@@ -72,6 +72,18 @@ struct Run { var seconds: CGFloat = 0; var maxWave = 1; var mothersSeen = 0; var
         check(m.mothersDown == 1, "iPhone: la 2.ª nodriza (oleada 10) también cae, en \(Int(m.seconds)) s")
         unsetenv("QW_WAVE")
 
+        // 3b. Curva del iPhone: una novedad por oleada y sin saltos (la 2.ª triplicaba a la 1.ª y la 4.ª daba 7 golpes/min).
+        func at(_ wave: Int) -> AlienWorld { setenv("QW_WAVE", "\(wave)", 1); defer { unsetenv("QW_WAVE") }; return makeWorld(phone: true, size: phone) }
+        check(at(2).census.shooters == 0 && at(3).census.shooters == 1 && at(9).census.shooters == 4, "iPhone: tiradores desde la oleada 3, 4 en la 9")
+        check(at(5).mother?.maxHP == 60 && at(10).mother?.maxHP == 110, "iPhone: la primera nodriza tiene menos casco (60) que la segunda (110)")
+        func rate(_ wave: Int) -> Double {
+            var hits = 0, time: CGFloat = 0
+            for _ in 0..<120 { let r = play(at(wave), size: phone, seconds: 150, untilWave: wave + 1); hits += r.hits; time += r.seconds }
+            return Double(hits) / Double(time) * 60
+        }
+        let r2 = rate(2), r4 = rate(4), r9 = rate(9)
+        check(r2 < 3.6 && r4 < 5.5 && r9 > r4, String(format: "iPhone: golpes/min del piloto en las oleadas 2, 4 y 9: %.1f, %.1f, %.1f", r2, r4, r9))
+
         // 4. Sin inmortalidad: el piloto (torpe) pierde, pero no al instante. Informativo + mínimo.
         unsetenv("QW_GOD")
         var lasted: [Int] = [], waves: [Int] = []
