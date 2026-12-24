@@ -49,9 +49,9 @@ No se encontró ningún medio en español dedicado a pasatiempos que reseñe app
 
 Hola, Álvaro, Guille:
 
-Soy un desarrollador independiente (Marome Apps). Acabo de publicar Kuizzy, una colección de doce pasatiempos con una partida
-nueva cada día: la palabra en seis intentos, crucigramas, sopa de letras, anagramas y dos misterios de asesinato que
-se resuelven por deducción.
+Soy un desarrollador independiente (Marome Apps). Acabo de publicar Kuizzy, una colección de nueve pasatiempos con una partida
+nueva cada día: la palabra en seis intentos, crucigramas, sopa de letras, anagramas y un misterio de asesinato que
+se resuelve por deducción.
 
 Os escribo por la parte del reloj. Leí vuestra selección de juegos para Apple Watch, y Kuizzy lleva dentro varios
 arcades hechos para la Corona Digital (uno de aviones, uno de coches, otro de recoger goteras), además de la palabra
@@ -75,8 +75,8 @@ Marome Apps
 
 Hola, Alf:
 
-Soy un desarrollador independiente (Marome Apps) y lector de Faq-mac. Acabo de publicar Kuizzy: doce pasatiempos con una partida
-nueva cada día (palabra en seis intentos, crucigramas, sopa de letras, anagramas y dos misterios de deducción) para
+Soy un desarrollador independiente (Marome Apps) y lector de Faq-mac. Acabo de publicar Kuizzy: nueve pasatiempos con una partida
+nueva cada día (palabra en seis intentos, crucigramas, sopa de letras, anagramas y un misterio de deducción) para
 iPhone y iPad, y una app de reloj con arcades que se manejan con la Corona Digital.
 
 Gratis, sin anuncios, sin registro y sin recoger ningún dato. Lo diario no se paga; lo demás es un pago único de
@@ -96,7 +96,7 @@ Marome Apps
 
 Su página de contacto pide expresamente que no se les envíe nada escrito por un LLM. Notas para tu correo:
 
-- Lo que les interesa es el ingenio del pasatiempo, no la app. El gancho son **Elemental y Sabueso**, los misterios de
+- Lo que les interesa es el ingenio del pasatiempo, no la app. El gancho es **Sabueso**, el misterio de
   deducción: cuenta cómo se genera un caso nuevo cada día y por qué tiene solución única.
 - Ya han cubierto juegos porque el autor les escribió (Deletreados, 2022) y siguen publicando puzles
   («King −Man», 28 nov 2026; «Hashimania», 18 nov 2026). Firma Alvy.
@@ -113,8 +113,8 @@ Hola, Cristian:
 Soy un desarrollador independiente (Marome Apps). Leí vuestra lista de juegos gratis para iPhone sin anuncios, y creo que el mío
 encaja en ella.
 
-Kuizzy reúne doce pasatiempos con una partida nueva cada día: la palabra en seis intentos, crucigramas, sopa de
-letras, anagramas, un código de colores y dos misterios de asesinato que se resuelven por deducción. En el Apple Watch
+Kuizzy reúne nueve pasatiempos con una partida nueva cada día: la palabra en seis intentos, crucigramas, sopa de
+letras, anagramas, un código de colores y un misterio de asesinato que se resuelve por deducción. En el Apple Watch
 añade arcades que se manejan con la Corona Digital.
 
 No tiene anuncios, ni registro, ni recoge datos. Lo diario es gratis y lo demás se desbloquea con un pago único de
@@ -138,8 +138,8 @@ Hola, Yúbal:
 Soy un desarrollador independiente (Marome Apps). Te escribo por tu recopilación de apps de pasatiempos gratis en Xataka Basics:
 acabo de publicar una que quizá te sirva cuando la actualices.
 
-Kuizzy junta en una sola app doce pasatiempos con una partida nueva cada día: autodefinido, mini crucigrama, sopa de
-letras, la palabra en seis intentos, anagramas y dos misterios de deducción. Está hecha en español desde el principio,
+Kuizzy junta en una sola app nueve pasatiempos con una partida nueva cada día: crucigrama, sopa de
+letras, la palabra en seis intentos, anagramas y un misterio de deducción. Está hecha en español desde el principio,
 con su léxico y su Ñ, no traducida.
 
 Es gratis y no tiene anuncios, registro ni recogida de datos. Lo diario no se paga; el resto es un pago único de
@@ -156,15 +156,15 @@ Marome Apps
 ## 6. Xataka Móvil
 
 **Para:** prensa@xatakamovil.com
-**Asunto:** Otra palabra diaria en español, y once pasatiempos más: Kuizzy para iPhone
+**Asunto:** Otra palabra diaria en español, y ocho pasatiempos más: Kuizzy para iPhone
 
 Hola, Juan:
 
 Soy un desarrollador independiente (Marome Apps). Leí tu artículo sobre las alternativas a la palabra diaria en español y acabo de
 publicar una más, con compañía.
 
-Kuizzy tiene su palabra en seis intentos y, además, once pasatiempos con partida nueva cada día: crucigramas, sopa de
-letras, anagramas, un código de colores y dos misterios de asesinato que se resuelven por deducción.
+Kuizzy tiene su palabra en seis intentos y, además, ocho pasatiempos con partida nueva cada día: crucigramas, sopa de
+letras, anagramas, un código de colores y un misterio de asesinato que se resuelve por deducción.
 
 Es gratis, sin anuncios, sin registro y sin recoger datos. Lo diario no se paga; lo demás es un pago único de 1,99 €,
 sin suscripción. Aviso: solo está en iPhone, iPad y Apple Watch.
@@ -187,8 +187,8 @@ Hola:
 Soy un desarrollador independiente español (Marome Apps). Acabo de publicar Kuizzy en la App Store, por si encaja en vuestras
 noticias de iOS.
 
-Son doce pasatiempos con una partida nueva cada día, la misma para todos: la palabra en seis intentos, crucigramas,
-sopa de letras, anagramas, un código de colores y dos misterios de asesinato que se resuelven por deducción. En el
+Son nueve pasatiempos con una partida nueva cada día, la misma para todos: la palabra en seis intentos, crucigramas,
+sopa de letras, anagramas, un código de colores y un misterio de asesinato que se resuelve por deducción. En el
 Apple Watch hay además varios arcades que se manejan con la Corona Digital.
 
 Gratis, sin anuncios y sin registro. Lo diario no se paga; lo demás es un pago único de 1,99 €, sin suscripción.
@@ -212,8 +212,8 @@ Hola, Sergio:
 Soy un desarrollador independiente (Marome Apps). Acabo de publicar Kuizzy y creo que puede encajar en alguno de tus vídeos de
 apps gratis.
 
-Son doce pasatiempos con una partida nueva cada día (palabra en seis intentos, crucigramas, sopa de letras, anagramas y
-dos misterios de deducción) para iPhone y iPad. Lo que mejor se ve en vídeo es el reloj: varios arcades que se manejan
+Son nueve pasatiempos con una partida nueva cada día (palabra en seis intentos, crucigramas, sopa de letras, anagramas y
+un misterio de deducción) para iPhone y iPad. Lo que mejor se ve en vídeo es el reloj: varios arcades que se manejan
 girando la Corona Digital.
 
 Gratis, sin anuncios, sin registro y sin recoger datos. Lo diario no se paga; lo demás es un pago único de 1,99 €.
@@ -233,7 +233,7 @@ Marome Apps
 
 Hola:
 
-Soy un desarrollador independiente (Marome Apps). Os paso el enlace de Kuizzy, que publiqué el 2 de diciembre: doce pasatiempos
+Soy un desarrollador independiente (Marome Apps). Os paso el enlace de Kuizzy, que publiqué el 2 de diciembre: nueve pasatiempos
 con una partida nueva cada día para iPhone y iPad, y arcades para el Apple Watch que se manejan con la Corona Digital.
 Gratis, sin anuncios y sin registro; pago único de 1,99 € para desbloquearlo todo.
 
@@ -253,7 +253,7 @@ Hola, Javier:
 Soy un desarrollador independiente (Marome Apps). Leí tu entrevista a los hermanos Abril, de Nada Studio, y te escribo por si te
 sirve otro caso pequeño.
 
-Acabo de publicar Kuizzy, doce pasatiempos diarios en español para iPhone, iPad y Apple Watch. He ido contra la
+Acabo de publicar Kuizzy, nueve pasatiempos diarios en español para iPhone, iPad y Apple Watch. He ido contra la
 corriente del género: sin anuncios, sin registro, sin recoger datos y sin suscripción. Lo diario es gratis y lo demás
 cuesta 1,99 € una sola vez.
 
@@ -271,14 +271,14 @@ Buzones: prensa@hipertextual.com · prensa@vidaextra.com · prensa@genbeta.com �
 México) · 3DJuegos (su página de contacto muestra dos direcciones distintas para notas de prensa: compruébala en
 https://www.3djuegos.com/contacto) · FayerWayer solo publica un buzón corporativo (info@metroworldnews.com).
 
-**Asunto:** Kuizzy: doce pasatiempos diarios en español, gratis y sin anuncios (iPhone, iPad y Apple Watch)
+**Asunto:** Kuizzy: nueve pasatiempos diarios en español, gratis y sin anuncios (iPhone, iPad y Apple Watch)
 
 Hola:
 
 Soy un desarrollador independiente (Marome Apps). El 2 de diciembre publiqué Kuizzy en la App Store.
 
-Qué es: doce pasatiempos con una partida nueva cada día, la misma para todos. La palabra en seis intentos,
-crucigramas, sopa de letras, anagramas, un código de colores y dos misterios de asesinato que se resuelven por
+Qué es: nueve pasatiempos con una partida nueva cada día, la misma para todos. La palabra en seis intentos,
+crucigramas, sopa de letras, anagramas, un código de colores y un misterio de asesinato que se resuelve por
 deducción. En el Apple Watch, además, arcades que se manejan con la Corona Digital.
 
 Qué la distingue: está hecha en español desde el principio; no tiene anuncios, registro ni recogida de datos; y no

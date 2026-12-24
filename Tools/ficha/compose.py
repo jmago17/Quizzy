@@ -27,7 +27,7 @@ def font(size, weight):
 T = {
  'es': {
   'murdoku': ('MISTERIO', 'Resuelve un asesinato\npor pura deducción', (232, 168, 92)),
-  'hub': ('DOCE PASATIEMPOS', 'Una partida nueva\ncada día', (142, 190, 240)),
+  'hub': ('NUEVE PASATIEMPOS', 'Una partida nueva\ncada día', (142, 190, 240)),
   'wordle': ('PALABRO', 'La palabra del día,\nen seis intentos', (150, 200, 120)),
   'anygram': ('ANYGRAM', 'Encuentra todos\nlos anagramas', (95, 205, 190)),
   'decoder': ('DECODER', 'Descifra el código\nde colores', (240, 170, 70)),

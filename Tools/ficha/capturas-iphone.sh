@@ -11,6 +11,8 @@ xcrun simctl install $U ${APP:-$D/dd/Build/Products/Debug-iphonesimulator/Quizzy
 xcrun simctl status_bar $U override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
 xcrun simctl ui $U appearance dark
 for k in anygram murdoku murdle decoder wordle arrows crossword minicross wordsearch maze fleet sudoku quartiles; do for key in "nr.seenRules.$k" "nr.seenRules.en.$k" "pz.rules.seen.$k"; do xcrun simctl spawn $U defaults write $BID "$key" -bool true; done; done
+# Ojo: NR_GAME abre el juego cuando están todos los diarios generados. Con el .app Debug normal tarda más que estas esperas y
+# sale la portada: compilar con SWIFT_OPTIMIZATION_LEVEL=-O y pasarlo en APP=.
 shot() { # idioma nombre espera VAR=valor...
   local lang=$1 name=$2 wait=$3; shift 3
   xcrun simctl terminate $U $BID 2>/dev/null

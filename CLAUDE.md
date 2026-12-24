@@ -1703,3 +1703,13 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   - Ahora: 1,5 · 2,7 · 2,8 · 4,1 · nodriza · 5,4 · 7,3 · 6,3 · 7,7. La primera nodriza, de 78 a 52 s y de 4,8 a 3,4 golpes. **El reloj no cambia** (todo va con `extras`).
   - Misma tabla de Game Center: los récords nuevos salen algo más fáciles (Josu avisado).
   - Verificado: `Aliens` (16, con la curva fijada), `Squadron`, `Leaks`, `Slide`, `Echo`, `FreeTier`, `GamesLanguage`, build. **Sin verificar:** si jugando se nota bien.
+- 2026-12-24 (2) — **Versión 1.3.3 ENVIADA a revisión** (08:37 UTC, envío `d1da3d59-4523-4c57-9927-23ab06c90d60`, `WAITING_FOR_REVIEW`; pedido de Josu). Versión
+  `6c603c20-6256-4550-8fc7-17bfc5295083`, publicación automática, **build 209** («External TestFlight Build», `c412403`; no añadido a «Público»). Etiqueta **`v1.3.3`**.
+  Lleva las 3 tablas nuevas (Eco, Sabueso Medio, Sopa 10×10). `asc validate`: 0 errores, 0 avisos.
+  - **PENDIENTE cuando esté publicada:** archivar `kuizzy.daily.murdoku`, `kuizzy.daily.wordsearch.es` y `kuizzy.daily.murdle`.
+  - Textos en `metadata/version/1.3.3/`: nueve pasatiempos, sección Arcade, fuera Elemental, lo gratis y lo de pago al día. Notas de revisión al día. `docs/PRENSA.md` igual.
+  - Capturas: rehechas portada y Sabueso (iPhone e iPad, es-ES y en-US); el resto se conserva. El `.app` Debug normal tarda más que las esperas de `Tools/ficha` en generar
+    los diarios y salía la portada en todas: compilar con `SWIFT_OPTIMIZATION_LEVEL=-O`.
+  - **Pendiente, fuera de este repo:** la web (`app-sites/kuizzy`, `index.html` y `prensa.html`) puede seguir hablando de doce pasatiempos o de Elemental. La captura de la portada del
+    reloj (es-ES) enseña aún Laberinto entre los pasatiempos.
+  - **Sin verificar:** la ficha vista en la tienda; envíos a las tablas nuevas con cuenta real; sensor de «Inclinar» en un iPhone real.
