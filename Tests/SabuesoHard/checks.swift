@@ -102,9 +102,19 @@ let last = MurdokuPuzzle.generate(seed: 20_261_223 * 131 + 241, level: .medium)
 check(last.title == "El último aplauso" && last.clues.count == 9 && last.killer == "Elías", "cambió el diario del 23")
 check(last.clueText(last.clues[7]) == "Lucía estaba en la estancia Tramoya, junto a la lámpara.", last.clueText(last.clues[7]))
 
+// El del 2026-12-25 tampoco (el primero con el límite de pistas vagas es el del 26).
+let vague = MurdokuPuzzle.generate(seed: 20_261_225 * 131 + 241, level: .medium)
+check(vague.title == "La noche de Mare Tranquillitatis" && vague.clues.count == 9 && vague.vagueness > 0
+      && vague.clueText(vague.clues[1]) == "Quien llevaba la llave inglesa estaba al norte de quien llevaba el cuchillo.", "cambió el diario del 25")
 let range = Int(CommandLine.arguments[1])!..<Int(CommandLine.arguments[2])!
+// Los diarios de los dos años siguientes, sin pistas vagas de más ni repetidas (repartidos entre los procesos).
+let part = min(3, range.lowerBound / max(1, range.count))
+for year in [2026, 2027, 2028] { for month in 1...12 { for day in 1...31 where year * 10_000 + month * 100 + day > 20_261_225 && day % 4 == part {
+    let p = MurdokuPuzzle.generate(seed: UInt64(year * 10_000 + month * 100 + day) * 131 + 241, level: .medium)
+    check(p.vagueness == 0 && p.repetitions == 0, "diario \(year)-\(month)-\(day): vagas \(p.vagueness), repetidas \(p.repetitions)")
+} } }
 for level in [MurdokuPuzzle.Level.medium, .hard] {
-var repeated = 0, counts: [Int: Int] = [:], itemClues = 0, soloKiller = 0, looseWithoutItems = 0, compared = 0, linked = 0, rounds = 0, slow = 0.0, total = 0.0
+var repeated = 0, vagues = 0, counts: [Int: Int] = [:], itemClues = 0, soloKiller = 0, looseWithoutItems = 0, compared = 0, linked = 0, rounds = 0, slow = 0.0, total = 0.0
 for s in range {
     let seed = UInt64(s) &* 0x9E37_79B9 &+ UInt64(s)
     let t0 = Date()
@@ -123,6 +133,7 @@ for s in range {
     for clue in p.clues { let t = p.clueText(clue); check(!t.contains(" de el ") && !t.contains(" a el ") && t.hasSuffix("."), "texto: \(t)") }
 
     if p.repetitions > 0, seed > 2_654_220_454 { repeated += 1 }
+    if level == .medium, p.vagueness > 0, seed > 20_261_225 * 131 + 241 { vagues += 1 }
 
     // Fuerza bruta.
     let blocked = Set(p.objects.filter { $0.kind.blocksPerson }.map(\.cell) + [p.victim])
@@ -146,5 +157,6 @@ for s in range {
 }
 let n = range.count
 check(repeated * 100 <= n, "\(level): \(repeated)/\(n) casos con pistas que se pisan")
-print("\(level) \(range): pistas \(counts.sorted { $0.key < $1.key }.map { "\($0.key):\($0.value)" }.joined(separator: " ")); de objeto \(Double(itemClues) / Double(n)); comparaciones \(Double(compared) / Double(n)); «llevaba» \(Double(linked) / Double(n)); necesitan los objetos \(looseWithoutItems)/\(n); asesino delatado \(soloKiller)/\(n); con pistas que se pisan \(repeated)/\(n); generar media \(Int(total / Double(n) * 1000)) ms, máx \(Int(slow * 1000)) ms")
+check(vagues * 100 <= n, "\(level): \(vagues)/\(n) casos con pistas vagas de más")
+print("\(level) \(range): pistas \(counts.sorted { $0.key < $1.key }.map { "\($0.key):\($0.value)" }.joined(separator: " ")); de objeto \(Double(itemClues) / Double(n)); comparaciones \(Double(compared) / Double(n)); «llevaba» \(Double(linked) / Double(n)); necesitan los objetos \(looseWithoutItems)/\(n); asesino delatado \(soloKiller)/\(n); con pistas que se pisan \(repeated)/\(n); vagas de más \(vagues)/\(n); generar media \(Int(total / Double(n) * 1000)) ms, máx \(Int(slow * 1000)) ms")
 }

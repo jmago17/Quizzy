@@ -1715,3 +1715,12 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   - **Sin verificar:** la ficha vista en la tienda; envíos a las tablas nuevas con cuenta real; sensor de «Inclinar» en un iPhone real.
 - 2026-12-24 (3) — **1.3.3 aprobada y YA EN LA TIENDA** (salió sola, 09:58 UTC); las 3 tablas nuevas, `LIVE`. **Sin archivar aún** las tres viejas (`murdoku`, `wordsearch.es`, `murdle`): quien
   siga en 1.3.2 envía ahí; preguntado a Josu cuándo. Web (`app-sites/kuizzy`) actualizada en disco (textos, capturas, `og.jpg`, ZIP de prensa); despliegue pendiente de `wrangler login`.
+- 2026-12-25 — **Sabueso Medio: menos pistas abstractas; versión 1.3.4.** Josu, por el diario de hoy: «las pistas son algo abstractas». Cierto y no solo hoy: 4 de sus 8 pistas
+  no señalaban casi nada y ninguna dejaba a alguien en una o dos casillas. Medido en 200 diarios: 3 o más vagas en el 68 %, objeto contra objeto en el 51 %, sin arranque en el 22 %.
+  - Vaga = compara a dos, o deja 9 casillas o más (`vagueness`). Medio: como mucho dos, ninguna de objeto contra objeto y al menos una pista que deje una o dos casillas.
+  - Se limita al REPARTIR las pistas (`candidate`), no solo descartando casos: así genera en ~45 ms de media y 0,24 s el peor (Mac; antes 137 ms y 0,9 s). **Descartado:** solo
+    contarlo como defecto (0,7 s de media y volvían las repetidas en un 6 %).
+  - Desde el diario del 26 (`lastVagueSeed`); hasta el del 25, idénticos. Fácil y Difícil no cambian. El Medio sale algo más fácil. Con 1.3.3 y 1.3.4 a la vez, el
+    diario es distinto en cada versión y comparten tabla (`kuizzy.daily.murdoku.medium`); Josu avisado.
+  - Verificado: `SabuesoHard` 400 por nivel (fuerza bruta) y todos los diarios hasta fin de 2028; `GamesLanguage` (`all`, `fingerprint`), `FreeTier`, build. **Sin verificar:** si jugando se
+    nota mejor, tiempo de generación en iPhone real; no se ha abierto en el simulador (no cambia la interfaz).

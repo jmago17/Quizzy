@@ -92,8 +92,10 @@ extension MurdokuPuzzle {
     static func generateWithItems(seed: UInt64, level: Level) -> MurdokuPuzzle {
         var rng = SeededGenerator(seed: seed ^ (level == .hard ? 0x5341_4255_4553_4F48 : 0x5341_4255_4553_4F4D))
         var fallback: (puzzle: MurdokuPuzzle, flaws: Int)?
-        let patience = seed > lastLooseSeed ? 240 : 80
-        for attempt in 0..<400 {
+        // El Medio con las pistas vagas limitadas descarta más escenas, pero cada intento cuesta mucho menos.
+        let strict = level == .medium && seed > lastVagueSeed
+        let patience = strict ? 1_500 : seed > lastLooseSeed ? 240 : 80
+        for attempt in 0..<(strict ? 2_000 : 400) {
             guard let candidate = candidate(seed: seed, level: level, rng: &rng) else { continue }
             if candidate.flaws == 0 { return candidate.puzzle }
             if fallback == nil || candidate.flaws < fallback!.flaws { fallback = candidate }
@@ -179,11 +181,21 @@ extension MurdokuPuzzle {
             func compares(_ clue: Clue) -> Bool { clue.ownToken == nil }
             let links = rng.shuffled((0..<size).filter { $0 != weapon }).prefix(2)
                 .map { Clue.item(.carried(person: holders[$0], item: $0)) }
-            let relations = rng.shuffled(woven.filter(compares))
-            bearings = rng.shuffled(bearings)
             let plan = direct + woven.filter { !compares($0) }
-            clues = relations.dropFirst(5) + bearings.dropFirst(3)
-                + rng.shuffled(plan + links + relations.prefix(5) + bearings.prefix(3))
+            if seed > lastVagueSeed {
+                // Las vagas se limitan ya al repartir: nada de objeto contra objeto y una sola «no estaba en…» o parecida.
+                let relations = rng.shuffled(woven.filter { compares($0) && $0.namesPerson }).prefix(3)
+                let own = rng.shuffled(plan + bearings)
+                let wide = own.filter { deduction.reach($0) >= wideReach }.prefix(1)
+                let narrow = own.filter { deduction.reach($0) < wideReach }
+                clues = rng.shuffled(links + relations + wide + narrow.filter(\.isBeside).prefix(2)
+                    + narrow.filter(\.isBearing).prefix(3) + narrow.filter { !$0.isBeside && !$0.isBearing })
+            } else {
+                let relations = rng.shuffled(woven.filter(compares))
+                bearings = rng.shuffled(bearings)
+                clues = relations.dropFirst(5) + bearings.dropFirst(3)
+                    + rng.shuffled(plan + links + relations.prefix(5) + bearings.prefix(3))
+            }
         }
         guard deduction.solves(clues) else { return nil }
         // Quitar todo lo que sobre: lo que queda hace falta.
@@ -221,11 +233,25 @@ extension MurdokuPuzzle {
                                    solution: scene.solution, items: items, itemSolution: itemCells)
         // Los casos hasta el diario del 2026-12-23 se quedan como estaban (ese día ya se estaba jugando).
         if seed > lastLooseSeed { flaws += puzzle.repetitions }
+        if level == .medium, seed > lastVagueSeed { flaws += puzzle.vagueness }
         return (puzzle, flaws)
     }
 
     /// Semilla del Sabueso diario del 2026-12-23 (`PuzzleSeed.daily`).
     private static let lastLooseSeed: UInt64 = 20_261_223 * 131 + 241
+    /// La del 2026-12-25: hasta ese día el Medio no limitaba las pistas vagas.
+    private static let lastVagueSeed: UInt64 = 20_261_225 * 131 + 241
+    /// Desde cuántas casillas libres (de unas 20) una pista apenas señala nada.
+    private static let wideReach = 9
+
+    /// Defectos de un Medio demasiado abstracto (2026-12-25): más de dos pistas vagas (comparar a dos, o dejar 9 casillas o más),
+    /// comparar dos objetos sin nombrar a nadie, o ninguna que deje a alguien o algo en una o dos casillas para empezar.
+    var vagueness: Int {
+        let reach = clues.filter { $0.ownToken != nil }.map { zone(of: $0, placed: { _ in nil })?.count ?? 25 }
+        let compared = clues.filter { $0.tokens.count == 2 && !$0.isLink }
+        return max(0, compared.count + reach.filter { $0 >= Self.wideReach }.count - 2)
+            + compared.filter { !$0.namesPerson }.count + (reach.contains { $0 <= 2 } ? 0 : 1)
+    }
 
     /// Pistas que se pisan (2026-12-23): dos que señalan la misma casilla única, más de dos «junto a», o decir quién
     /// llevaba un objeto cuando otra pista ya lo deja a él, o al objeto, en una o dos casillas.
@@ -304,6 +330,14 @@ extension MurdokuPuzzle.Clue {
         default: false
         }
     }
+    /// «Al norte del sofá» y las otras tres direcciones respecto a un mueble.
+    var isBearing: Bool {
+        switch self {
+        case .northOfObject, .southOfObject, .westOfObject, .eastOfObject: true
+        default: false
+        }
+    }
+    var namesPerson: Bool { tokens.contains { if case .person = $0 { true } else { false } } }
     /// «X llevaba Y».
     var isLink: Bool { if case .item(.carried) = self { true } else { false } }
 }
@@ -339,6 +373,11 @@ struct MurdokuDeduction {
     /// Solo mira si quedan situados los sospechosos.
     func solvesPeople(_ clues: [MurdokuPuzzle.Clue]) -> Bool {
         domains(clues).prefix(5).allSatisfy { $0.nonzeroBitCount == 1 }
+    }
+
+    /// Casillas libres que deja una pista por sí sola; las que comparan a dos no señalan ninguna.
+    func reach(_ clue: MurdokuPuzzle.Clue) -> Int {
+        if case .cells(_, let mask) = rule(clue) { (mask & free).nonzeroBitCount } else { 25 }
     }
 
     /// Vueltas completas de razonamiento hasta cerrar el caso: medida relativa de dificultad.
