@@ -102,22 +102,18 @@ private struct Shell {
 }
 
 @MainActor private final class PZFireworksShow: NSObject, MTKViewDelegate {
-    /// El guion: salva de entrada, un diálogo de lado a lado y traca final con un sauce grande.
+    /// El guion: salva de entrada, réplica a los lados y traca final con un sauce grande. Unos 4 s: con 6,4 se hacía largo (Josu).
     private static let program: [Shell] = [
         .init(time: 0.00, x: 0.50, y: 0.27, size: 1.15, kind: .peony, color: 0),
-        .init(time: 0.22, x: 0.20, y: 0.36, size: 0.75, kind: .crackle, color: 2),
-        .init(time: 0.36, x: 0.81, y: 0.18, size: 0.80, kind: .saturn, color: 1),
-        .init(time: 1.00, x: 0.27, y: 0.17, size: 0.95, kind: .crossette, color: 3),
-        .init(time: 1.28, x: 0.74, y: 0.33, size: 1.00, kind: .palm, color: 4),
-        .init(time: 1.75, x: 0.47, y: 0.20, size: 0.95, kind: .peony, color: 1),
-        .init(time: 2.05, x: 0.17, y: 0.30, size: 0.85, kind: .saturn, color: 0),
-        .init(time: 2.60, x: 0.80, y: 0.22, size: 1.00, kind: .peony, color: 2),
-        .init(time: 2.72, x: 0.22, y: 0.19, size: 1.00, kind: .peony, color: 0),
-        .init(time: 2.84, x: 0.62, y: 0.38, size: 0.80, kind: .crackle, color: 3),
-        .init(time: 2.96, x: 0.36, y: 0.37, size: 0.80, kind: .crossette, color: 1),
-        .init(time: 3.12, x: 0.50, y: 0.20, size: 1.45, kind: .willow, color: 4),
+        .init(time: 0.15, x: 0.20, y: 0.36, size: 0.75, kind: .crackle, color: 2),
+        .init(time: 0.28, x: 0.81, y: 0.18, size: 0.80, kind: .saturn, color: 1),
+        .init(time: 0.75, x: 0.27, y: 0.17, size: 0.95, kind: .crossette, color: 3),
+        .init(time: 0.92, x: 0.74, y: 0.33, size: 1.00, kind: .palm, color: 4),
+        .init(time: 1.32, x: 0.80, y: 0.20, size: 1.00, kind: .peony, color: 2),
+        .init(time: 1.42, x: 0.21, y: 0.24, size: 1.00, kind: .peony, color: 0),
+        .init(time: 1.60, x: 0.50, y: 0.20, size: 1.45, kind: .willow, color: 4),
     ]
-    private static let length: Float = 6.4
+    private static let length: Float = 4.0
     private static let maxStars = 4000
     private static let gravity: Float = 150
 
@@ -232,7 +228,7 @@ private struct Shell {
         let store = buffers[frame % 3]
         let count = upload(to: store)
         // La estela pierde dos tercios de su luz cada 0,2 s; el velo entra rápido y se retira durante el sauce.
-        let veil = night * ramp(0, 0.35) * (1 - ramp(4.6, 6.2))
+        let veil = night * ramp(0, 0.35) * (1 - ramp(2.7, 3.8))
         var u = GPUUniforms(size: size, fade: exp(-dt / 0.2), veil: veil)
         let (old, new) = (trails[(frame + 1) % 2], trails[frame % 2])
 
@@ -345,7 +341,7 @@ private struct Shell {
         // Sale de abajo, algo hacia el centro, y la mecha dura lo justo para llegar casi parado a su altura.
         let goal = SIMD2(size.x * (shell.x + .random(in: -0.03...0.03)), size.y * (shell.y + .random(in: -0.02...0.02)))
         let start = SIMD2(goal.x + (size.x / 2 - goal.x) * 0.35, size.y + 10)
-        let t = Float.random(in: 0.6...0.72), g = Self.gravity * 2.2
+        let t = Float.random(in: 0.5...0.6), g = Self.gravity * 2.2
         let v = SIMD2((goal.x - start.x) / t, (goal.y - start.y) / t - g * t / 2)
         rockets.append(Rocket(position: start, velocity: v, last: start, fuse: t, shell: shell))
     }
@@ -410,7 +406,7 @@ private struct Shell {
         case .willow:
             for _ in 0..<150 {
                 let b = ball()
-                out.append(star(c, b.way * v * Float.random(in: 0.55...1), gold, to: SIMD3(1, 0.42, 0.10), radius: 2.5, life: .random(in: 2.0...2.8),
+                out.append(star(c, b.way * v * Float.random(in: 0.55...1), gold, to: SIMD3(1, 0.42, 0.10), radius: 2.5, life: .random(in: 1.3...1.75),
                                 drag: 2.3, gravity: 0.75, bright: b.near, tail: Bool.random() ? .embers : .twinkle))
             }
         }

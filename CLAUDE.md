@@ -1734,6 +1734,7 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     en `fill` (`t<persona>-<objeto>`) y entra en Deshacer. `Grid` la hacía más ancha que la pantalla: filas con `HStack`.
   - **Fuegos** (`PZFireworks.swift` y `.metal`; antes dentro de `PZResultSheet`): estelas continuas (textura que se apaga), resplandor, colores vivos del tono del juego (antes el tono apagado de la
     tarjeta), seis explosiones, guion con traca final y pantalla oscurecida detrás (`night`; menos en «Caso cerrado», que tapaba quién fue). Se apagan al cerrar el resultado. `NR_FUEGOS=<juego>` los lanza solos.
+    Josu, tras probar el build 214: «un poco larga». De 6,4 s a 4: ocho cohetes en vez de doce, más seguidos, y el sauce final cae antes. Visto en vídeo en un simulador de iPhone.
   - **Fallo que ya estaba (también en 1.3.3):** tras pedir otra partida DESDE DENTRO de un juego y volver, su tarjeta de la portada no abría: `route` cambia con la pantalla abierta y SwiftUI no lo
     vacía al volver. `show(_:)`. Afectaba a todos los que piden otra desde dentro.
   - Un `Menu` no dibuja la pastilla de los botones de resultado (sale un cuadro amarillo): `confirmationDialog`.
