@@ -103,6 +103,7 @@ struct PuzzlesScreen: View {
     /// Nivel del próximo «Otro sudoku» (Fácil, Medio o Rápido).
     @State private var sudokuNext: SudokuLevel = .medium
     @State private var murdokuNext: MurdokuPuzzle.Level = .daily
+    @State private var wordSearchNext: WordSearchSize = .medium
     @AppStorage(Squadron.bestKey, store: PuzzleProgress.shared.defaults) private var squadronBest = 0
     @AppStorage(PhoneAliens.bestKey, store: PuzzleProgress.shared.defaults) private var aliensBest = 0
     @AppStorage(PhoneLeaks.bestKey, store: PuzzleProgress.shared.defaults) private var leaksBest = 0
@@ -243,12 +244,18 @@ struct PuzzlesScreen: View {
             if kind == .sudoku, case .s(let p)? = route { sudokuNext = SudokuGame.choices.contains(p.level) ? p.level : .medium }
             // Sabueso: otro del mismo nivel.
             if kind == .murdoku, case .k(let p)? = route { murdokuNext = p.level }
+            if kind == .wordsearch, case .w(let p)? = route { wordSearchNext = .of(side: p.size) }
             newPuzzle(kind, openWhenReady: true)
         }
         .onReceive(NotificationCenter.default.publisher(for: .pzNewMurdoku)) { note in
             guard let raw = note.object as? String, let level = MurdokuPuzzle.Level(rawValue: raw), offered.contains(.murdoku) else { return }
             murdokuNext = level
             newPuzzle(.murdoku, openWhenReady: true)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .pzNewWordSearch)) { note in
+            guard let raw = note.object as? String, let size = WordSearchSize(rawValue: raw), offered.contains(.wordsearch) else { return }
+            wordSearchNext = size
+            newPuzzle(.wordsearch, openWhenReady: true)
         }
         .onReceive(NotificationCenter.default.publisher(for: .pzNewSudoku)) { note in
             guard let raw = note.object as? String, let level = SudokuLevel(rawValue: raw), offered.contains(.sudoku) else { return }
@@ -293,6 +300,11 @@ struct PuzzlesScreen: View {
             if let raw = ProcessInfo.processInfo.environment["NR_MURDOKU_LEVEL"], let level = MurdokuPuzzle.Level(rawValue: raw) {
                 route = .k(MurdokuPuzzle.generate(seed: 20261222, level: level))
             }
+            // NR_FUEGOS=<juego>: solo los fuegos artificiales, con el color de ese juego (capturas).
+            if let raw = ProcessInfo.processInfo.environment["NR_FUEGOS"], let kind = PuzzleKind(rawValue: raw) {
+                try? await Task.sleep(for: .seconds(2))   // en el iPad la escena aún no está activa
+                PZFireworks.launch(tint: UIColor(PZ.color(kind)))
+            }
             // NR_CROSS_BIG=1 abre un crucigrama grande de 9×9 (el de los domingos), para capturas.
             if ProcessInfo.processInfo.environment["NR_CROSS_BIG"] == "1",
                let p = MiniCrosswordGenerator.generate(seed: 20261215) {
@@ -328,6 +340,8 @@ struct PuzzlesScreen: View {
                     Menu(AppLanguage.text("Nuevo Sudoku", "New Sudoku"), systemImage: kind.symbol) { sudokuChoices }
                 } else if kind == .murdoku {
                     Menu(AppLanguage.text("Nuevo \(kind.title)", "New \(kind.title)"), systemImage: kind.symbol) { murdokuChoices }
+                } else if kind == .wordsearch {
+                    Menu(AppLanguage.text("Nueva Sopa de letras", "New Word Search"), systemImage: kind.symbol) { wordSearchChoices }
                 } else {
                     Button(AppLanguage.text("Nuevo \(kind.title)", "New \(kind.title)"), systemImage: kind.symbol) { newPuzzle(kind) }
                 }
@@ -485,6 +499,14 @@ struct PuzzlesScreen: View {
         return spent > 5 ? AppLanguage.text("En curso · \(PuzzleTiming.clock(TimeInterval(spent)))", "In progress · \(PuzzleTiming.clock(TimeInterval(spent)))") : nil
     }
 
+    /// Si dentro de la partida se pidió otra, `route` cambió con la pantalla abierta y al volver SwiftUI no lo vacía:
+    /// asignar lo mismo no hacía nada y la tarjeta no abría (2026-12-26).
+    private func show(_ item: AnyPuzzle) {
+        guard route != nil else { route = item; return }
+        route = nil
+        Task { @MainActor in route = item }
+    }
+
     private func openArcade(_ game: PhoneArcade) {
         guard !arcadeLocked(game) else {
             paywall = PaywallRequest(reason: arcadeLockReason)
@@ -493,7 +515,7 @@ struct PuzzlesScreen: View {
         if let kind = game.puzzleKind {
             // Como un arcade: si la partida ya acabó, otra; si está a medias, se sigue.
             guard let item = puzzle(kind) else { return }
-            if progress.isDone(item.id) { newPuzzle(kind, openWhenReady: true) } else { route = item }
+            if progress.isDone(item.id) { newPuzzle(kind, openWhenReady: true) } else { show(item) }
             return
         }
         arcadeGame = game
@@ -507,7 +529,7 @@ struct PuzzlesScreen: View {
         let dailyID = progress.todaysPuzzleID(kind)
             ?? progress.dailyID(kind: kind, seed: PuzzleSeed.daily(kind: kind))
         guard item.id == dailyID, progress.isDoneToday(kind) else {
-            route = item
+            show(item)
             return
         }
         let best = progress.best(kind)
@@ -570,7 +592,7 @@ struct PuzzlesScreen: View {
         guard PuzzleKind.offered(in: language).contains(kind) else { return nil }
         switch kind {
         case .quartiles:  return ProceduralPuzzleGenerator.quartiles(seed: seed).map(AnyPuzzle.q)
-        case .wordsearch: return ProceduralPuzzleGenerator.wordSearch(seed: seed).map(AnyPuzzle.w)
+        case .wordsearch: return ProceduralPuzzleGenerator.wordSearch(seed: seed, size: dayIndex.map(WordSearchSize.daily) ?? .medium).map(AnyPuzzle.w)
         case .crossword:  return ProceduralPuzzleGenerator.crossword(seed: seed).map(AnyPuzzle.c)
         case .maze:       return .m(MazePuzzle.generate(seed: seed))
         case .wordle:
@@ -598,8 +620,8 @@ struct PuzzlesScreen: View {
         for kind in available where generated[kind] == nil {
             if let saved = PuzzleSnapshotStore.load(kind: kind, language: language, day: day,
                                                     defaults: progress.defaults) {
-                // Sopa guardada con el tamaño viejo y sin empezar: se cambia por la nueva hoy mismo.
-                if case .wordSearch(let p) = saved, p.size != WordSearchPuzzle.standardSize, progress.state(kind) == .fresh { continue }
+                // Sopa guardada con otro tamaño que el de hoy (versión anterior) y sin empezar: se cambia hoy mismo.
+                if case .wordSearch(let p) = saved, p.size != WordSearchSize.daily(dayIndex: day).side, progress.state(kind) == .fresh { continue }
                 let puzzle: AnyPuzzle
                 switch saved {
                 case .quartiles(let p): puzzle = .q(p)
@@ -678,6 +700,8 @@ struct PuzzlesScreen: View {
             Menu(AppLanguage.text("Generar otro", "Generate another"), systemImage: "sparkles") { sudokuChoices }
         } else if kind == .murdoku {
             Menu(AppLanguage.text("Generar otro", "Generate another"), systemImage: "sparkles") { murdokuChoices }
+        } else if kind == .wordsearch {
+            Menu(AppLanguage.text("Generar otra", "Generate another"), systemImage: "sparkles") { wordSearchChoices }
         } else {
             Button(AppLanguage.text("Generar otro", "Generate another"), systemImage: "sparkles") { newPuzzle(kind) }
         }
@@ -703,6 +727,14 @@ struct PuzzlesScreen: View {
         }
     }
 
+    /// Sopa fuera del diario: pequeña, mediana o grande.
+    private var wordSearchChoices: some View {
+        WordSearchSizeButtons {
+            wordSearchNext = $0
+            newPuzzle(.wordsearch)
+        }
+    }
+
     private func newPuzzle(_ kind: PuzzleKind, openWhenReady: Bool = false) {
         // Partidas fuera del diario: de pago (2026-11-30).
         // El arcade gratis de hoy se juega sin límite, como los demás arcades.
@@ -712,7 +744,9 @@ struct PuzzlesScreen: View {
                 return
             }
             paywall = PaywallRequest(reason: AppLanguage.text(
-                "El \(kind.title) de hoy es gratis. Para jugar otro, y todos los que quieras, desbloquea Kuizzy completo.",
+                kind == .wordsearch || kind == .fleet
+                    ? "La \(kind.title) de hoy es gratis. Para jugar otra, y todas las que quieras, desbloquea Kuizzy completo."
+                    : "El \(kind.title) de hoy es gratis. Para jugar otro, y todos los que quieras, desbloquea Kuizzy completo.",
                 "Today's \(kind.title) is free. To play another, as many as you like, unlock Kuizzy Complete."))
             return
         }
@@ -726,7 +760,7 @@ struct PuzzlesScreen: View {
             let recentWords: Set<String> = kind == .wordle
                 ? Set(progress.recentWordleAnswers(language: language)) : Set<String>()
             let defaults = progress.defaults
-            let sudokuLevel = sudokuNext, murdokuLevel = murdokuNext
+            let sudokuLevel = sudokuNext, murdokuLevel = murdokuNext, wordSearchSize = wordSearchNext
             let game: AnyPuzzle? = await Task.detached(priority: .userInitiated) {
                 switch kind {
                 case .wordle:
@@ -737,6 +771,8 @@ struct PuzzlesScreen: View {
                     return Self.make(kind, seed: seed, language: language)
                 case .murdoku:
                     return .k(MurdokuPuzzle.generate(seed: seed, level: murdokuLevel))
+                case .wordsearch:
+                    return ProceduralPuzzleGenerator.wordSearch(seed: seed, size: wordSearchSize).map(AnyPuzzle.w)
                 default:
                     return Self.make(kind, seed: seed, language: language, sudoku: sudokuLevel)
                 }

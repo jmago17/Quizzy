@@ -104,7 +104,14 @@ enum PuzzleKind: String, CaseIterable, Identifiable, Sendable {
     }
     /// Serie de tiempos del diario cuando no es la del juego. Sabueso: la de Medio (igual que `MurdokuPuzzle.Level.daily.sample`;
     /// aquí escrita porque el reloj no lleva ese modelo).
-    var dailySample: String { self == .murdoku ? "murdoku-medium" : rawValue }
+    /// Sopa: la del tamaño que toca hoy.
+    var dailySample: String {
+        switch self {
+        case .murdoku: "murdoku-medium"
+        case .wordsearch: WordSearchSize.daily(dayIndex: PuzzleSeed.dayIndex()).sample
+        default: rawValue
+        }
+    }
     var difficulty: String {
         switch self {
         case .quartiles:  return AppLanguage.text("Difícil", "Hard")
@@ -175,9 +182,29 @@ struct QuartilePuzzle: Codable, Identifiable, Sendable {
 
 // MARK: - Word search
 
+/// Tamaños de la Sopa (2026-12-26). El diario los alterna; en las sueltas se elige.
+enum WordSearchSize: String, CaseIterable, Sendable {
+    case small, medium, large
+
+    var side: Int { switch self { case .small: 8; case .medium: 10; case .large: 12 } }
+    var count: Int { switch self { case .small: 6; case .medium: 8; case .large: 10 } }
+    var title: String {
+        switch self {
+        case .small: AppLanguage.text("Pequeña", "Small")
+        case .medium: AppLanguage.text("Mediana", "Medium")
+        case .large: AppLanguage.text("Grande", "Large")
+        }
+    }
+    var menuTitle: String { "\(title) · \(side) × \(side)" }
+    /// Serie de tiempos propia: si no, el récord sería siempre de una pequeña. La mediana conserva la del juego.
+    var sample: String { self == .medium ? PuzzleKind.wordsearch.rawValue : "wordsearch-\(rawValue)" }
+
+    /// El del diario: uno distinto cada día, igual para todos.
+    static func daily(dayIndex: Int) -> WordSearchSize { allCases[((dayIndex % 3) + 3) % 3] }
+    static func of(side: Int) -> WordSearchSize { allCases.first { $0.side == side } ?? .medium }
+}
+
 struct WordSearchPuzzle: Codable, Identifiable, Sendable {
-    /// 10×10 con 8 palabras desde el 2026-12-22 (antes 14×14 con 10: «tiene muchas letras»).
-    static let standardSize = 10, standardCount = 8
     let id: String
     let size: Int
     let grid: [[String]]

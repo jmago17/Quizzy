@@ -15,8 +15,13 @@ func spanishWideChecks() {
     let answerSet = Set(PuzzleLexicon.answerWords)
     let seeds = (UInt64(1)...40).map { $0 &* 7919 }
     var crosswordFails = 0, miniFails = 0
-    for seed in seeds {
-        let w = ProceduralPuzzleGenerator.wordSearch(seed: seed)!
+    // Los diarios alternan tamaño (2026-12-26) y siempre salen: dos años, y otras 60 semillas de cada uno.
+    for day in 0..<730 { check(ProceduralPuzzleGenerator.wordSearch(seed: UInt64(day) &* 104_729, size: .daily(dayIndex: day)) != nil, "Sopa: día \(day) sin tablero") }
+    check((-3..<6).map { WordSearchSize.daily(dayIndex: $0).side } == [8, 10, 12, 8, 10, 12, 8, 10, 12], "Sopa: no alterna")
+    check(Set(WordSearchSize.allCases.map(\.sample)).count == 3, "Sopa: tiempos mezclados")
+    for (seed, size) in (seeds + (UInt64(1)...20).map { $0 &* 104_729 }).flatMap({ s in WordSearchSize.allCases.map { (s, $0) } }) {
+        let w = ProceduralPuzzleGenerator.wordSearch(seed: seed, size: size)!
+        check(w.size == size.side && w.grid.count == size.side && w.words.count == size.count && w.words.allSatisfy { $0.word.count <= min(8, size.side - 1) }, "Sopa \(size): medidas")
         for word in w.words {
             check(answerSet.contains(word.word), "Sopa: \(word.word) no está en answer_words")
             check(word.cells.map { w.grid[$0[0]][$0[1]] }.joined() == word.word)
@@ -27,9 +32,11 @@ func spanishWideChecks() {
         check(w.grid.joined().allSatisfy { onlySpanishLetters($0) })
         // Las tres direcciones, repartidas: ninguna se lleva más de la mitad.
         let ways = Dictionary(grouping: w.words) { [$0.cells[1][0] - $0.cells[0][0], $0.cells[1][1] - $0.cells[0][1]] }.mapValues(\.count)
-        print("SOPA \(seed) → \(ways[[0, 1]] ?? 0) ↓ \(ways[[1, 0]] ?? 0) ↘ \(ways[[1, 1]] ?? 0)")
+        print("SOPA \(size) \(seed) → \(ways[[0, 1]] ?? 0) ↓ \(ways[[1, 0]] ?? 0) ↘ \(ways[[1, 1]] ?? 0)")
         check(ways.count == 3 && ways.values.max()! <= 4, "Sopa \(seed): direcciones mal repartidas")
 
+    }
+    for seed in seeds {
         let q = ProceduralPuzzleGenerator.quartiles(seed: seed)!
         for t in q.targets { check(answerSet.contains(t), "Quartiles: \(t) no está en answer_words") }
 

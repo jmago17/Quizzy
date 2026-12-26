@@ -6,6 +6,39 @@
 import SwiftUI
 import Combine
 
+extension Notification.Name {
+    /// «Otra sopa» con tamaño (`object` = `WordSearchSize.rawValue`).
+    static let pzNewWordSearch = Notification.Name("kuizzy.wordsearch.new")
+}
+
+/// Los tres tamaños, para los menús de «otra sopa».
+struct WordSearchSizeButtons: View {
+    var locked = false
+    let pick: (WordSearchSize) -> Void
+    var body: some View {
+        ForEach(WordSearchSize.allCases, id: \.self) { size in
+            if locked { Button(size.menuTitle, systemImage: "lock.fill") { pick(size) } }
+            else { Button(size.menuTitle) { pick(size) } }
+        }
+    }
+}
+
+/// Aparte y `Equatable`: el reloj de la partida rehace la barra cada segundo y un menú abierto perdía toques (visto en Sabueso).
+private struct WordSearchMoreMenu: View, Equatable {
+    let locked: Bool
+    static func == (a: Self, b: Self) -> Bool { a.locked == b.locked }
+    var body: some View {
+        Menu {
+            Section(AppLanguage.text("Otra sopa", "Another word search")) {
+                WordSearchSizeButtons(locked: locked) {
+                    NotificationCenter.default.post(name: .pzNewWordSearch, object: $0.rawValue)
+                }
+            }
+        } label: { Image(systemName: "ellipsis.circle") }
+        .accessibilityLabel(AppLanguage.text("Más opciones", "More options"))
+    }
+}
+
 struct WordSearchGame: View {
     @AppStorage(AppLanguage.storageKey) private var languageSelection = "system"
     let puzzle: WordSearchPuzzle
@@ -74,6 +107,7 @@ struct WordSearchGame: View {
         }
         
         .toolbar {
+            ToolbarItem(placement: .topBarTrailing) { WordSearchMoreMenu(locked: !FreeTier.unlocked).equatable() }
             PZHintToolbarItem(kind: .wordsearch,
                              isAvailable: !finished && hits.count < puzzle.words.count,
                              used: progress.hintsUsed(puzzle.id)) { revealNextWord() }
@@ -103,11 +137,11 @@ struct WordSearchGame: View {
     private func finishGame() {
         guard !finished else { return }
         finished = true
-        let finalElapsed = elapsed
+        let finalElapsed = elapsed, sample = WordSearchSize.of(side: puzzle.size).sample
         let avg = PuzzleTiming.average(kind: .wordsearch,
-            itemCount: puzzle.words.count, boardSize: puzzle.size)
+            itemCount: puzzle.words.count, boardSize: puzzle.size, sample: sample)
         progress.setElapsed(puzzle.id, finalElapsed)
-        progress.recordTime(TimeInterval(finalElapsed), kind: .wordsearch, puzzleID: puzzle.id)
+        progress.recordTime(TimeInterval(finalElapsed), kind: .wordsearch, puzzleID: puzzle.id, sample: sample)
         resultMessage = AppLanguage.text("\(PuzzleTiming.clock(TimeInterval(finalElapsed))) · \(PuzzleTiming.comparison(elapsed: TimeInterval(finalElapsed), average: avg.seconds, personal: avg.personal, kind: .wordsearch))\n\(puzzle.words.count) palabras encontradas", "\(PuzzleTiming.clock(TimeInterval(finalElapsed))) · \(PuzzleTiming.comparison(elapsed: TimeInterval(finalElapsed), average: avg.seconds, personal: avg.personal, kind: .wordsearch))\n\(puzzle.words.count) words found")
         progress.markDone(puzzle.id)
         progress.noteDayIfComplete()

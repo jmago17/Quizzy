@@ -220,7 +220,7 @@ struct GamesLanguageChecks {
         progress.markDone(esID)
         progress.rememberTodaysPuzzleID(esID, kind: kind)
         progress.rememberWordleAnswer("CASAS", language: .spanish)
-        progress.recordTime(40, kind: kind, puzzleID: esID)
+        progress.recordTime(40, kind: kind, puzzleID: esID, sample: kind.dailySample)
         let oldDictionary = testDefaults.dictionary(forKey: "newsraider.puzzles")! as NSDictionary
         AppLanguage.setSelection("en", in: testDefaults)
         // Desde el 2026-12-20 la interfaz en inglés NO cambia el juego: sigue el diario español, con su progreso.
@@ -234,7 +234,7 @@ struct GamesLanguageChecks {
         progress.setFound(enID, ["HOUSE"])
         progress.rememberTodaysPuzzleID(enID, kind: kind)
         progress.rememberWordleAnswer("HOUSE", language: .english)
-        progress.recordTime(65, kind: kind, puzzleID: enID)
+        progress.recordTime(65, kind: kind, puzzleID: enID, sample: kind.dailySample)
         AppLanguage.setSelection("es", in: testDefaults)
         precondition(progress.isDoneToday(kind))
         precondition(progress.found(esID) == ["CASA"] && progress.fill(esID) == ["0,0": "C"])

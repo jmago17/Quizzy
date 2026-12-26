@@ -22,6 +22,7 @@ Path(sys.argv[1], 'main.swift').write_text('\n'.join([
     block(m, 'struct MurdokuSetting'), block(m, 'struct MurdokuPuzzle'),
     bare((R/'Games/MurdokuHard.swift').read_text()), bare((R/'Games/MurdokuCast.swift').read_text()),
     bare((R/'Games/MurdokuItems.swift').read_text()),
+    block((R/'Games/MurdokuTable.swift').read_text(), 'struct MurdokuCarryNotes'),
     Path('Tests/SabuesoHard/checks.swift').read_text()]))
 P
 xcrun swiftc -O -swift-version 5 "$W/main.swift" -o "$W/t"

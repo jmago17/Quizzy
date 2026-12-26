@@ -74,6 +74,7 @@
 		A252BEB67B5EF2F09ED3397E /* WatchLeaksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF5791D7A4939B0936590EFC /* WatchLeaksView.swift */; };
 		A365B546CB0EA3D1621DB310 /* ArcadeSlide.swift in Sources */ = {isa = PBXBuildFile; fileRef = B56E8D7FB4340E3819D87E2C /* ArcadeSlide.swift */; };
 		A37DF38433A3F678AA4960E6 /* QuizzyWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = A2BB51A686D1E68A5DAE73CB /* QuizzyWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A73B5AD7DFE37FF56BFE8C2C /* PZFireworks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D569DCB09F87E43AE6CFCC0 /* PZFireworks.swift */; };
 		A77C6C9CC7D0234C70C94CBB /* WatchPlanesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49F051ABB495E2CD5EA5BF69 /* WatchPlanesView.swift */; };
 		A967790631AD49F0636474B3 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 3A91EAD9A9EB08D38DD7434C /* InfoPlist.strings */; };
 		AB0BF3C160A5CC027D4500FF /* answer_words.json in Resources */ = {isa = PBXBuildFile; fileRef = 0EE4BF8589A9F754CEECFB35 /* answer_words.json */; };
@@ -100,6 +101,8 @@
 		DCBB460522681D9AE3D58B7C /* PuzzleStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C691B1260601D1CC96717CC /* PuzzleStats.swift */; };
 		E02DA479D049114BDAE07496 /* ArcadeTilt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 801EB0B454609B304BA120F3 /* ArcadeTilt.swift */; };
 		E2A68C672F290342881E462A /* PuzzleTiming.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B7BFD54DB46ED769E4078CF /* PuzzleTiming.swift */; };
+		E3154086302AD56047501634 /* MurdokuTable.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5A06E1A248238F73A5D882C /* MurdokuTable.swift */; };
+		E66246AB673F08F30782F76B /* PZFireworks.metal in Sources */ = {isa = PBXBuildFile; fileRef = AA9D4397C9352A44DA00A4E2 /* PZFireworks.metal */; };
 		E70FE42A3119D4F9D42B69D0 /* QuizzySettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF5D7D49A17E60BE64E4A06F /* QuizzySettingsView.swift */; };
 		E75CDD4C7AFF2C5B9FF6ABD3 /* MurdokuItems.swift in Sources */ = {isa = PBXBuildFile; fileRef = 403B990C0C69344020456CDC /* MurdokuItems.swift */; };
 		E7DAFA0BFEB1FA0FA33D52C5 /* PuzzlesScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29369D91159633C83208076F /* PuzzlesScreen.swift */; };
@@ -180,6 +183,7 @@
 		49C0BA04581BCC84A19E8FDB /* TiltMazeModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TiltMazeModel.swift; sourceTree = "<group>"; };
 		49F051ABB495E2CD5EA5BF69 /* WatchPlanesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchPlanesView.swift; sourceTree = "<group>"; };
 		4C691B1260601D1CC96717CC /* PuzzleStats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PuzzleStats.swift; sourceTree = "<group>"; };
+		4D569DCB09F87E43AE6CFCC0 /* PZFireworks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PZFireworks.swift; sourceTree = "<group>"; };
 		4D6364423E6526E66FC5EBBE /* WordleModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordleModel.swift; sourceTree = "<group>"; };
 		537754935390417C9128E456 /* MurdokuPortraits.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MurdokuPortraits.swift; sourceTree = "<group>"; };
 		575BBF76FD7B8BBE108EF8CC /* QuartilesGame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuartilesGame.swift; sourceTree = "<group>"; };
@@ -210,8 +214,10 @@
 		9E3C545CFA9A590DAC0247B8 /* MurdokuItemArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MurdokuItemArt.swift; sourceTree = "<group>"; };
 		9EE22BF5F73CF77EF7A52123 /* GameCenterBoards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameCenterBoards.swift; sourceTree = "<group>"; };
 		A2BB51A686D1E68A5DAE73CB /* QuizzyWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = QuizzyWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A5A06E1A248238F73A5D882C /* MurdokuTable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MurdokuTable.swift; sourceTree = "<group>"; };
 		A91B0A0BE2349BB2C67B09A9 /* WatchPassView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchPassView.swift; sourceTree = "<group>"; };
 		A96F6EDE07429F0E81BCD717 /* wordle_answers.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = wordle_answers.json; sourceTree = "<group>"; };
+		AA9D4397C9352A44DA00A4E2 /* PZFireworks.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = PZFireworks.metal; sourceTree = "<group>"; };
 		AB43149F4D80847867CC2C70 /* WatchDecoderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchDecoderView.swift; sourceTree = "<group>"; };
 		AC60AD80E92C975D04DE00D3 /* AliensGame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AliensGame.swift; sourceTree = "<group>"; };
 		B05AF7F9EA6395B9969DB2A0 /* WatchTurretView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchTurretView.swift; sourceTree = "<group>"; };
@@ -288,6 +294,7 @@
 				9E3C545CFA9A590DAC0247B8 /* MurdokuItemArt.swift */,
 				403B990C0C69344020456CDC /* MurdokuItems.swift */,
 				537754935390417C9128E456 /* MurdokuPortraits.swift */,
+				A5A06E1A248238F73A5D882C /* MurdokuTable.swift */,
 				D9087334214533F8FB49EF42 /* PuzzleDesignSystem.swift */,
 				85429906C99A8786AE5176E8 /* PuzzleGenerator.swift */,
 				9C3BE70B74BCDE639A2B7668 /* PuzzleModels.swift */,
@@ -295,6 +302,8 @@
 				29369D91159633C83208076F /* PuzzlesScreen.swift */,
 				4C691B1260601D1CC96717CC /* PuzzleStats.swift */,
 				0B7BFD54DB46ED769E4078CF /* PuzzleTiming.swift */,
+				AA9D4397C9352A44DA00A4E2 /* PZFireworks.metal */,
+				4D569DCB09F87E43AE6CFCC0 /* PZFireworks.swift */,
 				7B013A502A43F40714E2916C /* PZResultSheet.swift */,
 				64F6DBBFBD1C8E201B7652AC /* PZRules.swift */,
 				1E7D5FEC94B05B436560DDF6 /* PZShaders.metal */,
@@ -550,6 +559,9 @@
 				C00B16453A7ABD8A1748F4A9 /* MurdokuItemArt.swift in Sources */,
 				E75CDD4C7AFF2C5B9FF6ABD3 /* MurdokuItems.swift in Sources */,
 				48AF0378FD056AFE84730305 /* MurdokuPortraits.swift in Sources */,
+				E3154086302AD56047501634 /* MurdokuTable.swift in Sources */,
+				E66246AB673F08F30782F76B /* PZFireworks.metal in Sources */,
+				A73B5AD7DFE37FF56BFE8C2C /* PZFireworks.swift in Sources */,
 				94044F0A4E8B4E3E953BBA9B /* PZResultSheet.swift in Sources */,
 				BD7B861F5E4ABA29AD032AD5 /* PZRules.swift in Sources */,
 				83F9FC9D517DD0C16C3FF56A /* PZShaders.metal in Sources */,

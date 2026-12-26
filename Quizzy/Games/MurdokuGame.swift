@@ -653,6 +653,7 @@ struct MurdokuGame: View {
         let confirmed: [Int: GridCell]
         let candidates: Set<String>
         let itemCells: [Int: GridCell]
+        let carry: MurdokuCarryNotes
     }
 
     /// Global "nobody is here" marks — one flat set of "x-row-col" keys, NOT
@@ -670,6 +671,8 @@ struct MurdokuGame: View {
     /// Con objetos: objeto -> casilla de quien lo llevaba. Es un dato de la casilla, no de la persona:
     /// se puede poner antes de saber quién está ahí, y no se mueve si se mueve al sospechoso.
     @State private var itemCells: [Int: GridCell] = [:]
+    /// Con objetos: la tabla «quién llevaba qué».
+    @State private var carry = MurdokuCarryNotes()
     @State private var tool: Tool = .place
     @State private var selected = 0
     /// Con objetos: objeto elegido. Mientras no sea nil, el tablero coloca o anota ese objeto.
@@ -817,6 +820,14 @@ struct MurdokuGame: View {
     private func sidebar(titled: Bool) -> some View {
         VStack(spacing: MurdokuTheme.sectionGap) {
             cluesCard
+            if hasItems {
+                MurdokuTableCard(puzzle: puzzle, notes: carry, people: confirmed, items: itemCells) { pair in
+                    pushUndo()
+                    carry.cycle(pair)
+                    saveMarks()
+                    PZHaptics.tick()
+                }
+            }
             caseFileCard(titled: titled)
             floorPlanCard
         }
@@ -1700,7 +1711,7 @@ struct MurdokuGame: View {
     }
 
     private func pushUndo() {
-        undoStack.append(Snapshot(excluded: excluded, confirmed: confirmed, candidates: candidates, itemCells: itemCells))
+        undoStack.append(Snapshot(excluded: excluded, confirmed: confirmed, candidates: candidates, itemCells: itemCells, carry: carry))
         if undoStack.count > 50 { undoStack.removeFirst(undoStack.count - 50) }
     }
 
@@ -1714,6 +1725,7 @@ struct MurdokuGame: View {
         confirmed = last.confirmed
         candidates = last.candidates
         itemCells = last.itemCells
+        carry = last.carry
         conflictCell = nil
         saveMarks()
         PZHaptics.tick()
@@ -1851,6 +1863,7 @@ struct MurdokuGame: View {
             return GridCell(row: row, col: col)
         }
         for person in puzzle.suspects.indices { confirmed[person] = cell(confirmedKey(person)) }
+        carry = MurdokuCarryNotes(stored: stored)
         itemCells = [:]
         for item in puzzle.items.indices { itemCells[item] = cell(itemKey(item)) }
     }
@@ -1861,6 +1874,7 @@ struct MurdokuGame: View {
         for key in candidates { fill[key] = "1" }
         for (person, cell) in confirmed { fill[confirmedKey(person)] = "\(cell.row)-\(cell.col)" }
         for (item, cell) in itemCells { fill[itemKey(item)] = "\(cell.row)-\(cell.col)" }
+        fill.merge(carry.stored) { $1 }
         for index in checkedClues { fill["k\(index)"] = "1" }
         progress.setFill(puzzle.id, fill)
     }

@@ -1724,3 +1724,19 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
     diario es distinto en cada versión y comparten tabla (`kuizzy.daily.murdoku.medium`); Josu avisado.
   - Verificado: `SabuesoHard` 400 por nivel (fuerza bruta) y todos los diarios hasta fin de 2028; `GamesLanguage` (`all`, `fingerprint`), `FreeTier`, build. **Sin verificar:** si jugando se
     nota mejor, tiempo de generación en iPhone real; no se ha abierto en el simulador (no cambia la interfaz).
+- 2026-12-26 — **Sopa en tres tamaños, tabla en Sabueso, fuegos artificiales nuevos y una tarjeta que no abría.** Los tres primeros, pedidos por Josu.
+  - **Sopa** (`WordSearchSize`): 8×8 con 6 palabras, 10×10 con 8, 12×12 con 10. El diario alterna (`dayIndex % 3`; hoy, grande). Al pedir otra se elige: «+» y pulsación larga
+    de la portada, «…» de la partida y «Jugar otra sopa» del resultado. La mediana por semilla no cambia. Tiempos y récord por tamaño (la mediana sigue en `wordsearch`); el récord de
+    la portada es el del tamaño de hoy. Una de hoy ya guardada con otro tamaño y sin empezar se cambia. **Tabla de Game Center:** la misma (`daily.wordsearch.10.es`, se vacía
+    cada día); hasta que todos actualicen, quien siga en 1.3.3 compite ahí con 10×10 todos los días. Josu avisado.
+  - **Sabueso, «Quién llevaba qué»** (`MurdokuTable.swift`, bajo las pistas, Medio y Difícil). Josu: lo abstracto era que «se ha perdido la tabla persona objeto» (la de Elemental; aquí se había
+    descartado el 22). Toque: × → ✓ → vacío. Lo que dice el mapa o un ✓ de la misma fila o columna sale solo y tenue; las contradicciones, en coral. No cuenta para resolver. Se guarda
+    en `fill` (`t<persona>-<objeto>`) y entra en Deshacer. `Grid` la hacía más ancha que la pantalla: filas con `HStack`.
+  - **Fuegos** (`PZFireworks.swift` y `.metal`; antes dentro de `PZResultSheet`): estelas continuas (textura que se apaga), resplandor, colores vivos del tono del juego (antes el tono apagado de la
+    tarjeta), seis explosiones, guion con traca final y pantalla oscurecida detrás (`night`; menos en «Caso cerrado», que tapaba quién fue). Se apagan al cerrar el resultado. `NR_FUEGOS=<juego>` los lanza solos.
+  - **Fallo que ya estaba (también en 1.3.3):** tras pedir otra partida DESDE DENTRO de un juego y volver, su tarjeta de la portada no abría: `route` cambia con la pantalla abierta y SwiftUI no lo
+    vacía al volver. `show(_:)`. Afectaba a todos los que piden otra desde dentro.
+  - Un `Menu` no dibuja la pastilla de los botones de resultado (sale un cuadro amarillo): `confirmationDialog`.
+  - Verificado: `GamesLanguage` (`all`, `spanish-wide` con 730 diarios y 60 semillas por tamaño, `fingerprint` idéntica), `SabuesoHard`, `FreeTier`, `ReviewPrompt`, `Arrows`, `Fleet`, `Sudoku`; con toques en un simulador
+    temporal: Sopa resuelta y los menús, venta sin pagar, tabla, partida entera de Sabueso Medio, tarjetas; vídeo de los fuegos en iPhone y iPad. **Sin verificar:** fluidez de los fuegos en un iPhone
+    real, exterior del Duo, VoiceOver en la tabla.

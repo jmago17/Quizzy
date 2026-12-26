@@ -265,7 +265,7 @@ struct MurdokuClosedSheet: View {
                 return
             }
             withAnimation(.spring(duration: 0.45, bounce: 0.35).delay(0.2)) { stamped = true }
-            PZFireworks.launch(tint: UIColor(PZ.murdoku))
+            PZFireworks.launch(tint: UIColor(PZ.murdoku), night: 0.25)   // que se lea quién fue
         }
     }
 
@@ -389,7 +389,10 @@ struct MurdokuClosedSheet: View {
             .foregroundStyle(MurdokuTheme.accent)
             .buttonStyle(.plain)
         }
-        .onDisappear { PZPendingNav.flush() }
+        .onDisappear {
+            PZFireworks.finish()
+            PZPendingNav.flush()
+        }
     }
 }
 #endif

@@ -51,8 +51,8 @@ enum PuzzleTiming {
     }
 
     @MainActor
-    static func average(kind: PuzzleKind, itemCount: Int, boardSize: Int = 0) -> (seconds: TimeInterval, personal: Bool) {
-        if let personal = PuzzleProgress.shared.personalAverage(kind) {
+    static func average(kind: PuzzleKind, itemCount: Int, boardSize: Int = 0, sample: String? = nil) -> (seconds: TimeInterval, personal: Bool) {
+        if let personal = PuzzleProgress.shared.personalAverage(kind, sample: sample) {
             return (personal, true)
         }
         return (reference(kind: kind, itemCount: itemCount, boardSize: boardSize), false)

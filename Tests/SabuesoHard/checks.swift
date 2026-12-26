@@ -75,6 +75,21 @@ for theme in settings {
     check(out == Set(catalog.filter { !$0.notIn.contains(theme) }), "\(theme): no salen todos")
 }
 
+// Tabla «quién llevaba qué».
+do {
+    typealias P = MurdokuCarryNotes.Pair
+    var n = MurdokuCarryNotes()
+    let p = P(person: 1, item: 2), a = GridCell(row: 0, col: 0), b = GridCell(row: 1, col: 1)
+    func see(_ q: P, _ people: [Int: GridCell] = [:], _ items: [Int: GridCell] = [:]) -> MurdokuCarryNotes.Mark? { n.shown(q, people: people, items: items).mark }
+    check(see(p) == nil && see(p, [1: a], [2: a]) == .yes && see(p, [1: a], [2: b]) == .no, "tabla: mapa")
+    check(see(p, [1: a], [0: a]) == .no && see(p, [0: a], [2: a]) == .no && see(p, [1: a], [0: b]) == nil, "tabla: casilla ocupada")
+    n.cycle(p); check(see(p) == .no && n.shown(p, people: [1: a], items: [2: a]).clash, "tabla: no")
+    n.cycle(p); check(see(p) == .yes && see(P(person: 1, item: 0)) == .no && see(P(person: 3, item: 2)) == .no && see(P(person: 3, item: 0)) == nil, "tabla: sí")
+    check(MurdokuCarryNotes(stored: n.stored) == n && n.stored == ["t1-2": "1"], "tabla: guardar")
+    n.marks[P(person: 1, item: 0)] = .yes; check(n.shown(p, people: [:], items: [:]).clash, "tabla: dos síes")
+    n.cycle(p); check(n.marks[p] == nil, "tabla: quitar")
+}
+
 /// La zona que se sombrea al tocar una pista = las casillas libres que la cumplen según `holds`, moviendo a quien nombra
 /// (en las que comparan a dos, a cada uno con el otro en su sitio).
 func checkZones(_ p: MurdokuPuzzle, _ truth: [GridCell]) {

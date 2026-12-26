@@ -239,12 +239,13 @@ enum ProceduralPuzzleGenerator {
     }
 
     // MARK: Word search
-    static func wordSearch(seed: UInt64, size: Int = WordSearchPuzzle.standardSize, count: Int = WordSearchPuzzle.standardCount) -> WordSearchPuzzle? {
+    static func wordSearch(seed: UInt64, size option: WordSearchSize = .medium) -> WordSearchPuzzle? {
+        let size = option.side, count = option.count
         var rng = SeededGenerator(seed: seed)
         // Curated frequent words keep the hidden words recognisable even as
         // the grid grows — a bigger haystack should not also hide obscure
         // needles.
-        let candidates = PuzzleLexicon.answerWords.filter { (4...min(8, size)).contains($0.count) && isGoodSeed($0) }
+        let candidates = PuzzleLexicon.answerWords.filter { (4...min(8, size - 1)).contains($0.count) && isGoodSeed($0) }
         var grid = Array(repeating: Array<String?>(repeating: nil, count: size), count: size)
         var placed: [PlacedWord] = []
         // Solo en el sentido de lectura: a la derecha, hacia abajo y en diagonal hacia abajo. Nada del revés (2026-12-22).
