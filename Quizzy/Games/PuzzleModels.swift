@@ -302,14 +302,18 @@ enum PuzzleLoader {
 @MainActor
 final class PuzzleProgress: ObservableObject {
     static let shared = PuzzleProgress()
-    let defaults = UserDefaults(suiteName: "quizzy.games")
-        ?? .standard
+    let defaults: UserDefaults
     private let key = "newsraider.puzzles"
     private let timingKey = "newsraider.puzzleTimings"
 
     @Published private(set) var state: [String: [String: AnyCodableBox]] = [:]
 
-    private init() { load() }
+    /// Fuera de los tests, solo `shared`.
+    init(defaults: UserDefaults = UserDefaults(suiteName: "quizzy.games")
+        ?? .standard) {
+        self.defaults = defaults
+        load()
+    }
 
     /// Spanish keeps every historical key. Language-free games (maze, arrows, sudoku) share progress.
     nonisolated static func languageKey(_ key: String, language: PuzzleLanguage,
@@ -483,8 +487,15 @@ final class PuzzleProgress: ObservableObject {
     }
 
     /// Wipes progress, timings, streaks and the Wordle history — a clean slate
-    /// for testing the daily flow end to end.
+    /// for testing the daily flow end to end. También en iCloud y, desde ahí, en los demás aparatos.
     func resetAllProgress() {
+        resetLocalProgress()
+        #if os(iOS)
+        CloudSync.shared.wipe()
+        #endif
+    }
+
+    func resetLocalProgress() {
         defaults.removeObject(forKey: key)
         defaults.removeObject(forKey: timingKey)
         defaults.removeObject(forKey: "newsraider.puzzleFullDays")
@@ -492,7 +503,7 @@ final class PuzzleProgress: ObservableObject {
         defaults.removeObject(forKey: "newsraider.triviaRecent")
         defaults.removeObject(forKey: "en|newsraider.wordleRecent")
         defaults.removeObject(forKey: "en|newsraider.puzzleFullDays")
-        defaults.removeObject(forKey: "newsraider.dailyPuzzleIDs")
+        // `dailyPuzzleIDs` se queda: solo dice qué partida es la de hoy, y sin él no se sincronizaría hasta reabrir la app.
         defaults.removeObject(forKey: "newsraider.puzzleSnapshots.v1")
         DecoderStore(defaults: defaults).wipeAll()
         objectWillChange.send()

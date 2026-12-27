@@ -57,7 +57,7 @@ struct QuizzySettingsView: View {
                     Button(AppLanguage.text("Borrar progreso y estadísticas", "Clear progress and statistics"),
                            systemImage: "trash", role: .destructive) { confirmingReset = true }
                 } footer: {
-                    Text(AppLanguage.text("Todo se guarda solo en este dispositivo.", "Everything is stored on this device only."))
+                    Text(AppLanguage.text("Tu progreso se guarda en este dispositivo y, si usas iCloud, en tu cuenta: el iPhone y el iPad siguen la misma partida. Borrarlo lo borra en todos.", "Your progress is stored on this device and, if you use iCloud, in your account, so your iPhone and iPad continue the same games. Clearing it clears it everywhere."))
                 }
                 .listRowBackground(PZColor.surface)
             }

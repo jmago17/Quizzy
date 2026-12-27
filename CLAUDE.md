@@ -1752,3 +1752,16 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   - El diario ya guardado hoy no cambia. Quien siga en una versión anterior tiene otro crucigrama y comparte tabla de Game Center. **Cambiar el banco o las formas cambia los diarios futuros.**
   - Verificado: `GamesLanguage` (`all`, `fingerprint`, `spanish-wide` con 400 diarios sin repetir), `FreeTier`, build; en el simulador, el diario y dos «Generar otro» distintos
     (`rotador/UITests/CrucigramaUITests`, fuera del repo). **Sin verificar:** tiempo de generación en un iPhone real; si gustan las definiciones nuevas.
+- 2026-12-27 (2) — **El progreso se sincroniza entre iPhone y iPad por iCloud.** Josu: «si abro la app con otro dispositivo, puedo empezar los juegos desde 0. No mola». Todo vivía en
+  `UserDefaults`. Almacén clave-valor de iCloud (`NSUbiquitousKeyValueStore`): sin registro ni servidor. **Descartado:** CloudKit (de más para ~16 KB al día).
+  - `CloudSync.swift` (`CloudMerger`, sin UIKit, probado con dos aparatos simulados) y `CloudSyncService.swift` (cuándo). Viajan los diarios de hoy CON su tablero (dos versiones de la app
+    pueden generar otro con el mismo id), Decoder Infinito, racha, tiempos y récords arcade. No viajan: partidas extra a medias, ajustes, ni nada del reloj (sus diarios son otros).
+  - Fusión sin relojes: vector de versiones por aparato. Si lo de la nube desciende de lo último visto, manda (también al borrar una letra o empezar de nuevo); si jugaron por separado, gana la más
+    avanzada (terminada > casillas > tiempo). Un diario terminado en un aparato sale hecho en el otro y no vuelve a contar tiempo ni a enviarse a Game Center.
+  - Si cambia la partida que está abierta, se rehace la pantalla (`cloudRevision`). Con Decoder abierto no se toca el Infinito: lo reescribe al cerrarse.
+  - «Borrar progreso» borra también en iCloud y en los demás aparatos ya sincronizados (marca `wipe`); el texto de Ajustes lo dice.
+  - Permiso `ICLOUD` añadido por API al identificador `com.maromeapps.quizzies` (solo el del iPhone).
+  - **Un juego nuevo** que guarde fuera de `entry` (`found`/`fill`) tiene que añadirse a `localDaily`/`write`, como Decoder. Gancho DEBUG `NR_CLOUD_TEST=1` (con `NR_GAME=wordle`): «otro aparato» a los 25 s.
+  - Verificado: `GamesLanguage` (`all`, `cloud`, `spanish-wide`, `fingerprint`), `FreeTier`, build; en el simulador, Palabro abierto que recibe dos intentos de fuera.
+    **Sin verificar:** iCloud de verdad entre dos aparatos reales (el simulador no tiene cuenta) y cuánto tarda en llegar.
+  - **PENDIENTE con la versión pública:** la web (`app-sites/kuizzy`, `privacy.html`, `index.html` y sus versiones en inglés) dice que las partidas se quedan solo en el dispositivo; deja de ser cierto.

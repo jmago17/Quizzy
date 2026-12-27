@@ -96,6 +96,8 @@ struct PuzzlesScreen: View {
     @State private var preparingKind: PuzzleKind?
     @State private var error: String?
     @State private var route: AnyPuzzle?
+    /// Sube cuando otro aparato cambia la partida abierta: la pantalla se rehace con lo nuevo.
+    @State private var cloudRevision = 0
     @State private var completedResult: PZResult?
     /// Arcade (Escuadrón y, desde 2026-12-06, Marcianitos): no son puzzles diarios, así que no pasan por `route`/`AnyPuzzle`.
     @State private var arcadeOpen = false
@@ -117,6 +119,19 @@ struct PuzzlesScreen: View {
 
     var body: some View {
         PZBarAxisReader { screen(columnBar: $0) }
+            .onReceive(CloudSync.shared.changes) { reload($0) }
+            .onChange(of: route) { cloudRouteChanged() }
+    }
+
+    /// Decoder escribe al desaparecer: al cerrar una partida se sincroniza cuando ya se ha ido.
+    private func cloudRouteChanged() {
+        if case .r? = route { CloudSync.shared.decoderOpen = true; return }
+        Task {
+            try? await Task.sleep(for: .seconds(1))
+            if case .r? = route { return }
+            CloudSync.shared.decoderOpen = false
+            CloudSync.shared.sync()
+        }
     }
 
     /// `columnBar`: barra del sistema en vertical (exterior del Duo). Desde 2026-12-14 (Josu: «mueve eso
@@ -281,6 +296,7 @@ struct PuzzlesScreen: View {
             generated = cachedGames[generationLanguage] ?? [:]
             generating.removeAll()
             await generateDailyGames()
+            CloudSync.shared.sync()   // ya se sabe qué partida es la de hoy en cada juego
             #if DEBUG
             // NR_GAME=wordle opens a game directly — verification aid only.
             if let want = ProcessInfo.processInfo.environment["NR_GAME"],
@@ -613,6 +629,35 @@ struct PuzzlesScreen: View {
         }
     }
 
+    /// Otro aparato ha avanzado en estos diarios.
+    private func reload(_ changes: [CloudMerger.Change]) {
+        for change in changes {
+            let kind = change.kind
+            var item = generated[kind].flatMap { $0.id == change.oldID ? $0 : nil }
+            if let saved = PuzzleSnapshotStore.load(kind: kind, language: AppLanguage.puzzles, day: PuzzleSeed.dayIndex(), defaults: progress.defaults) {
+                item = Self.item(saved, kind: kind)
+            }
+            guard let item else { continue }
+            if generated[kind] == nil || generated[kind]?.id == change.oldID {   // si la tarjeta tiene ya «otro», se respeta
+                generated[kind] = item
+                cachedGames[AppLanguage.puzzles] = generated
+            }
+            if let open = route, open.id == change.oldID || open.id == item.id {
+                route = item
+                cloudRevision += 1
+            }
+        }
+    }
+
+    private static func item(_ saved: PuzzleSnapshotStore.Grid, kind: PuzzleKind) -> AnyPuzzle {
+        switch saved {
+        case .quartiles(let p): .q(p)
+        case .wordSearch(let p): .w(p)
+        case .crossword(let p): kind == .minicross ? .x(p) : .c(p)
+        case .anygram(let p): .a(p)
+        }
+    }
+
     @MainActor private func generateDailyGames() async {
         let language = AppLanguage.puzzles
         let token = generationToken
@@ -623,13 +668,7 @@ struct PuzzlesScreen: View {
                                                     defaults: progress.defaults) {
                 // Sopa guardada con otro tamaño que el de hoy (versión anterior) y sin empezar: se cambia hoy mismo.
                 if case .wordSearch(let p) = saved, p.size != WordSearchSize.daily(dayIndex: day).side, progress.state(kind) == .fresh { continue }
-                let puzzle: AnyPuzzle
-                switch saved {
-                case .quartiles(let p): puzzle = .q(p)
-                case .wordSearch(let p): puzzle = .w(p)
-                case .crossword(let p): puzzle = kind == .minicross ? .x(p) : .c(p)
-                case .anygram(let p): puzzle = .a(p)
-                }
+                let puzzle = Self.item(saved, kind: kind)
                 generated[kind] = puzzle
                 progress.rememberTodaysPuzzleID(puzzle.id, kind: kind)
             }
@@ -860,7 +899,7 @@ struct PuzzlesScreen: View {
             case .s(let p): SudokuGame(puzzle: p)
             }
         }
-        .id(item.id) // cada partida es una vista nueva: no hereda el estado de la anterior del mismo juego
+        .id("\(item.id)#\(cloudRevision)") // cada partida es una vista nueva: no hereda el estado de la anterior del mismo juego
         .overlay {
             if let kind = preparingKind {
                 ZStack {

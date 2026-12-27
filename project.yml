@@ -39,6 +39,8 @@ targets:
       path: Quizzy/Quizzy.entitlements
       properties:
         com.apple.developer.game-center: true
+        # Progreso entre iPhone y iPad (CloudSync.swift, 2026-12-27).
+        com.apple.developer.ubiquity-kvstore-identifier: $(TeamIdentifierPrefix)$(CFBundleIdentifier)
     dependencies:
       # App del reloj, dentro de la de iOS (mismo TestFlight). Desde 2026-11-20.
       - target: QuizzyWatch

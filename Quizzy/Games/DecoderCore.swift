@@ -746,6 +746,14 @@ struct DecoderStore {
         }
     }
 
+    /// Partida traída de otro aparato (`CloudMerger`).
+    func restore(id: String, guesses: [[Int]], hints: [Int]) {
+        guard DecoderGame.isCurrentID(id), !guesses.isEmpty || !hints.isEmpty else { return }
+        defaults.set(sessions.merging([id: guesses], uniquingKeysWith: { $1 }), forKey: Self.sessionsKey)
+        defaults.set((defaults.stringArray(forKey: Self.orderKey) ?? []).filter { $0 != id } + [id], forKey: Self.orderKey)
+        if !hints.isEmpty { defaults.set(self.hints.merging([id: hints], uniquingKeysWith: { $1 }), forKey: Self.hintsKey) }
+    }
+
     /// Clears the board of one game ("start over"). Results are NOT touched.
     func clear(id: String) {
         var all = sessions

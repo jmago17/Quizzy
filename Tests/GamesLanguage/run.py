@@ -5,7 +5,7 @@ Only platform guards/UI declarations are removed; algorithms and banks are produ
 from pathlib import Path
 import os, subprocess, tempfile, shutil, argparse
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--mode", choices=["all", "english", "spanish", "progress", "spanish-anygram", "spanish-wide", "fingerprint"], default="all")
+parser.add_argument("--mode", choices=["all", "english", "spanish", "progress", "spanish-anygram", "spanish-wide", "fingerprint", "cloud"], default="all")
 parser.add_argument("--runtime-timeout", type=int, default=180)
 parser.add_argument("--compile-timeout", type=int, default=180)
 args = parser.parse_args()
@@ -47,9 +47,10 @@ sources.append(_pass[_pass.index('enum FreeTier'):_pass.index('/// Estado de la 
 for name, types in [('MurdokuGame.swift',['struct MurdokuSetting','struct MurdokuPuzzle'])]:
     text=(games/name).read_text()
     sources += [block(text,t) for t in types]
+sources.append(core('../Support/CloudSync.swift'))  # iCloud: fusión entre aparatos (2026-12-27)
 sources += [core('MurdokuHard.swift'), core('MurdokuCast.swift'), core('MurdokuItems.swift')]
 sources.append((Path(__file__).parent/'main.swift').read_text())
-for name in ['logic_checks.swift','word_checks.swift','spanish_wide.swift']:
+for name in ['logic_checks.swift','word_checks.swift','spanish_wide.swift','cloud_checks.swift']:
     p=Path(__file__).parent/name
     if p.exists(): sources.append(p.read_text())
 env=dict(os.environ, DEVELOPER_DIR=os.environ.get('DEVELOPER_DIR', '/Applications/Xcode-beta.app/Contents/Developer'))

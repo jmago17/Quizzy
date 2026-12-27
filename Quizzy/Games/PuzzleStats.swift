@@ -10,7 +10,7 @@ import Foundation
 extension PuzzleProgress {
 
     /// Marks today's puzzle of `kind` as finished, keyed by day.
-    private var todayKey: String {
+    var todayKey: String {
         let c = Calendar(identifier: .gregorian)
             .dateComponents([.year, .month, .day], from: PuzzleSeed.effectiveDate())
         return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
