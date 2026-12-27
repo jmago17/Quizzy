@@ -146,10 +146,10 @@ struct GamesLanguageChecks {
             let day = Int(seed % 400)
             for d in day..<(day + 7) {   // una semana entera: grande cada día
                 let big = MiniCrosswordGenerator.daily(dayIndex: d)!
-                precondition(big.rows == 9 && big.cols == 9 && big.entries.count >= 25, "big crossword day \(d): \(big.rows)x\(big.cols) \(big.entries.count)")
+                precondition(big.rows == 9 && big.cols == 9 && big.entries.count >= 24, "big crossword day \(d): \(big.rows)x\(big.cols) \(big.entries.count)")
             }
             let extra = MiniCrosswordGenerator.generate(seed: seed &* 7 &+ 3)!
-            precondition(extra.rows == 9 && extra.entries.count >= 25)
+            precondition(extra.rows == 9 && extra.entries.count >= 24)
             stage("Spanish crossword and Mini seed \(seed)")
             let crosswords = [ProceduralPuzzleGenerator.crossword(seed: seed),
                               MiniCrosswordGenerator.daily(dayIndex: Int(seed)),

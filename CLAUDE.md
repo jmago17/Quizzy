@@ -1741,3 +1741,14 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   - Verificado: `GamesLanguage` (`all`, `spanish-wide` con 730 diarios y 60 semillas por tamaño, `fingerprint` idéntica), `SabuesoHard`, `FreeTier`, `ReviewPrompt`, `Arrows`, `Fleet`, `Sudoku`; con toques en un simulador
     temporal: Sopa resuelta y los menús, venta sin pagar, tabla, partida entera de Sabueso Medio, tarjetas; vídeo de los fuegos en iPhone y iPad. **Sin verificar:** fluidez de los fuegos en un iPhone
     real, exterior del Duo, VoiceOver en la tabla.
+- 2026-12-27 — **Crucigrama: las palabras se repetían mucho, y «Generar otro» daba el mismo.** Josu: «Ara, ebrio, eco, pacto, era, aérea…». Medido en 180 diarios: el 49 % de las palabras
+  de cada uno había salido en los 7 días anteriores (ARO, cada 2,7 días). Tres causas:
+  - **Formas:** unos 13 huecos de 3 letras al día para un banco de 118. Ocho formas 9×9 nuevas (`bigShapes`), 24–28 palabras de 3 a 7 letras y solo 2–6 huecos de 3. **Descartado:** cruce > 75 %, no se llenan.
+  - **Sin memoria entre días:** ahora ninguna palabra (ni su plural, `family`) vuelve en 8 días (`restDays`). El diario sigue dependiendo solo de la fecha (Game Center): bloques de 8 días, los
+    pares miran su bloque y los impares también los dos vecinos (`neighbours`). Descartado guardar lo visto en cada aparato: daría diarios distintos.
+  - **Banco:** 568 palabras de 3–5 letras con definición a mano (`Tools/lexicon/clue_additions_2.py`): 1.601 → 2.169.
+  - Resultado, 365 diarios: ninguna antes de 9 días; la más repetida (OTAN), 28 veces al año. Hasta 0,13 s por diario (Mac, -O); la búsqueda va ahora con bytes.
+  - **Bug que ya estaba:** `make(.minicross)` sin `dayIndex` devolvía el diario de HOY. Ahora usa la semilla y evita los 8 últimos creados en el aparato (`recentCrosswordWords`).
+  - El diario ya guardado hoy no cambia. Quien siga en una versión anterior tiene otro crucigrama y comparte tabla de Game Center. **Cambiar el banco o las formas cambia los diarios futuros.**
+  - Verificado: `GamesLanguage` (`all`, `fingerprint`, `spanish-wide` con 400 diarios sin repetir), `FreeTier`, build; en el simulador, el diario y dos «Generar otro» distintos
+    (`rotador/UITests/CrucigramaUITests`, fuera del repo). **Sin verificar:** tiempo de generación en un iPhone real; si gustan las definiciones nuevas.

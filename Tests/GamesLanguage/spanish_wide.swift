@@ -50,7 +50,28 @@ func spanishWideChecks() {
     }
     check(crosswordFails == 0, "Autodefinido: \(crosswordFails)/40 semillas sin tablero")
     check(miniFails == 0, "Mini: \(miniFails)/40 semillas sin tablero")
-    for day in 0..<400 { _ = MiniCrosswordGenerator.daily(dayIndex: day)! }
+    // Ninguna palabra vuelve antes de `restDays` días (2026-12-27: ARO salía cada tres), y ninguna domina.
+    var lastDay: [String: Int] = [:], timesSeen: [String: Int] = [:]
+    for day in 360..<760 {
+        for word in Set(MiniCrosswordGenerator.daily(dayIndex: day)!.entries.map { MiniCrosswordGenerator.family($0.word) }) {
+            if let last = lastDay[word] { check(day - last > MiniCrosswordGenerator.restDays, "Crucigrama: \(word) los días \(last) y \(day)") }
+            lastDay[word] = day
+            timesSeen[word, default: 0] += 1
+        }
+    }
+    let top = timesSeen.max { ($0.value, $0.key) < ($1.value, $1.key) }!
+    check(top.value <= 400 / 12, "Crucigrama: \(top.key) sale \(top.value) veces en 400 días")
+    // El mismo día da el mismo tablero aunque se pida en otro orden (Game Center compara tiempos).
+    let sample = [401, 377, 392].map { ($0, MiniCrosswordGenerator.daily(dayIndex: $0)!.solution) }
+    _ = MiniCrosswordGenerator.daily(dayIndex: 2000)   // vacía la caché
+    for (day, solution) in sample.reversed() { check(MiniCrosswordGenerator.daily(dayIndex: day)!.solution == solution, "Crucigrama: día \(day) cambia") }
+    // «Jugar otro» no repite palabras de los ocho últimos.
+    var recent: [[String]] = []
+    for seed in seeds {
+        let words = MiniCrosswordGenerator.generate(seed: seed, avoiding: recent)!.entries.map(\.word)
+        check(Set(words.map(MiniCrosswordGenerator.family)).isDisjoint(with: recent.joined().map(MiniCrosswordGenerator.family)), "Jugar otro: repite")
+        recent = Array(([words] + recent).prefix(8))
+    }
     for answer in PuzzleLexicon.wordleAnswers {
         check(answer.count == 5 && onlySpanishLetters(answer) && PuzzleLexicon.wordSet.contains(answer),
                      "Wordle: \(answer) no se puede escribir/aceptar")

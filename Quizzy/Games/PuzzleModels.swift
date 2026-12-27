@@ -444,6 +444,15 @@ final class PuzzleProgress: ObservableObject {
         defaults.set(Array(recent.suffix(300)), forKey: Self.languageKey("newsraider.wordleRecent", language: language))
     }
 
+    /// Palabras de los últimos 8 crucigramas creados en este aparato (diarios y «otro»), el último primero.
+    func recentCrosswordWords() -> [[String]] {
+        defaults.array(forKey: "newsraider.crosswordRecent") as? [[String]] ?? []
+    }
+
+    func rememberCrosswordWords(_ words: [String]) {
+        defaults.set(Array(([words] + recentCrosswordWords()).prefix(8)), forKey: "newsraider.crosswordRecent")
+    }
+
     // MARK: Hints
 
     /// Hints taken on a puzzle. Each one costs `PZHintButton.penalty` seconds,

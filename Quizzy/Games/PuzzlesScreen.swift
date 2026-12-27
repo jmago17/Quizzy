@@ -600,8 +600,9 @@ struct PuzzlesScreen: View {
             return .d(WordlePuzzle.generate(seed: seed))
         case .anygram:    return AnygramPuzzle.generate(seed: seed).map(AnyPuzzle.a)
         case .fleet:      return .b(FleetGenerator.generate(seed: seed))
-        case .minicross:  return MiniCrosswordGenerator.daily(dayIndex: dayIndex ?? PuzzleSeed.dayIndex())
-            .map(AnyPuzzle.x) ?? MiniCrosswordGenerator.generate(seed: seed).map(AnyPuzzle.x)
+        case .minicross:
+            if let dayIndex, let daily = MiniCrosswordGenerator.daily(dayIndex: dayIndex) { return .x(daily) }
+            return MiniCrosswordGenerator.generate(seed: seed).map(AnyPuzzle.x)
         case .murdoku:    return .k(MurdokuPuzzle.generate(seed: seed, level: .daily))
         case .trivia, .numbers, .ladder, .hashtag, .murdle: return nil   // retirados: solo se conservan los case para decodificar datos antiguos
         case .decoder:    return .r(DecoderGame.make(seed: seed, spanish: language == .spanish))
@@ -759,6 +760,7 @@ struct PuzzlesScreen: View {
             let seed = PuzzleSeed.random()
             let recentWords: Set<String> = kind == .wordle
                 ? Set(progress.recentWordleAnswers(language: language)) : Set<String>()
+            let recentCrosswords = kind == .minicross ? progress.recentCrosswordWords() : []
             let defaults = progress.defaults
             let sudokuLevel = sudokuNext, murdokuLevel = murdokuNext, wordSearchSize = wordSearchNext
             let game: AnyPuzzle? = await Task.detached(priority: .userInitiated) {
@@ -769,6 +771,8 @@ struct PuzzlesScreen: View {
                     // Si hay uno ya preparado, instantáneo; si no, se genera (unos segundos en español).
                     if let ready = AnygramPrefetch.take(language: language, defaults: defaults) { return .a(ready) }
                     return Self.make(kind, seed: seed, language: language)
+                case .minicross:
+                    return MiniCrosswordGenerator.generate(seed: seed, avoiding: recentCrosswords).map(AnyPuzzle.x)
                 case .murdoku:
                     return .k(MurdokuPuzzle.generate(seed: seed, level: murdokuLevel))
                 case .wordsearch:
@@ -809,6 +813,8 @@ struct PuzzlesScreen: View {
         switch game {
         case .d(let wordle):
             progress.rememberWordleAnswer(wordle.answer, language: PuzzleLanguage.from(puzzleID: wordle.id))
+        case .x(let crossword):
+            progress.rememberCrosswordWords(crossword.entries.map(\.word))
         default:
             break
         }
