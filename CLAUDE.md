@@ -1765,3 +1765,11 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   - Verificado: `GamesLanguage` (`all`, `cloud`, `spanish-wide`, `fingerprint`), `FreeTier`, build; en el simulador, Palabro abierto que recibe dos intentos de fuera.
     **Sin verificar:** iCloud de verdad entre dos aparatos reales (el simulador no tiene cuenta) y cuánto tarda en llegar.
   - **PENDIENTE con la versión pública:** la web (`app-sites/kuizzy`, `privacy.html`, `index.html` y sus versiones en inglés) dice que las partidas se quedan solo en el dispositivo; deja de ser cierto.
+- 2026-12-28 — **Game Center: PRUEBA en Anygram para que el aviso «un amigo te ha superado» diga el juego.** Josu: la notificación da el tiempo pero no el juego.
+  El texto lo pone Apple y no se ha encontrado forma documentada de cambiarlo; los nombres de las 27 tablas activas están bien. Truco: el sufijo de la puntuación.
+  - Solo `kuizzy.daily.anygram.es` (`4808219f-bac1-4b69-a80f-625ae7fa2467`): sufijo singular y plural «en Anygram» (es-ES, `7466813b-9b2f-4233-967a-4373d7802e6a`) e
+    «in Anygram» (en-US, `8f0fff6a-2699-4c95-89e6-1c2012e73397`), con `asc game-center leaderboards localizations update --id … --formatter-suffix … --formatter-suffix-singular …`.
+    La API lo acepta sobre la versión `LIVE`, sin crear versión de tabla ni enviar nada. Antes no tenía sufijo. Sin cambios de código.
+  - **Descartado:** notificación propia (pide servidor y la de Apple llegaría igual).
+  - **Sin verificar:** que el sufijo salga en la notificación, que se vea en una tabla de tiempo (`ELAPSED_TIME_SECOND`) y cuánto tarda en propagarse.
+  - **PENDIENTE:** que un amigo supere un tiempo de Anygram. Si sale, ponerlo en las demás; si no, quitarlo (se repite en cada fila de la clasificación).
