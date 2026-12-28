@@ -1779,3 +1779,10 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   - **Una tabla nueva** tiene que llevar también su sufijo.
   - Verificado: releídos por API los 54 textos (27 tablas × 2 idiomas). **Sin verificar:** que el sufijo salga en la notificación (hace falta que un amigo supere un tiempo).
     **PENDIENTE:** si no sale, quitarlo de todas.
+- 2026-12-28 (2) — **Versión 1.3.4 ENVIADA a revisión** (15:42 UTC, envío `0f38728f-5ceb-478b-8b17-69032ba63582`, `WAITING_FOR_REVIEW`; pedido de Josu, que confirma que **iCloud funciona**).
+  Versión `09bc427f-ba09-4770-8b17-249ab09835b8`, publicación automática, **build 223** («External TestFlight Build», `f8d1422`; mismo código que el 219, que es `INTERNAL_ONLY` y no vale para
+  la tienda; no añadido a «Público»). Etiqueta **`v1.3.4`**. Sin tablas nuevas. `asc validate`: 0 errores, 0 avisos.
+  - Textos en `metadata/version/1.3.4/` (novedades, Sopa en tres tamaños, privacidad con iCloud). Notas de revisión con la sincronización. Capturas heredadas de la 1.3.3, sin rehacer.
+  - **PENDIENTE, urgente antes de que se publique:** desplegar la web (`app-sites/kuizzy`, corregida en disco: iCloud y Game Center en `privacy.html` y `en/privacy.html`, frase de `index.html`;
+    incluye lo atrasado de la 1.3.3). Falta `wrangler login`, que tiene que aceptar Josu en el navegador; el intento de hoy caducó. Proyecto de Pages: `kuizzy-web`.
+  - `asc submit preflight` ya no existe: `asc validate`.
