@@ -1765,12 +1765,17 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   - Verificado: `GamesLanguage` (`all`, `cloud`, `spanish-wide`, `fingerprint`), `FreeTier`, build; en el simulador, Palabro abierto que recibe dos intentos de fuera.
     **Sin verificar:** iCloud de verdad entre dos aparatos reales (el simulador no tiene cuenta) y cuánto tarda en llegar.
   - **PENDIENTE con la versión pública:** la web (`app-sites/kuizzy`, `privacy.html`, `index.html` y sus versiones en inglés) dice que las partidas se quedan solo en el dispositivo; deja de ser cierto.
-- 2026-12-28 — **Game Center: prueba en Anygram, EN MARCHA, para que el aviso «un amigo te ha superado» diga el juego.** Josu: la notificación da el tiempo pero no el juego.
+- 2026-12-28 — **Game Center: sufijo «en <juego>» en las 27 tablas activas, para que el aviso «un amigo te ha superado» diga el juego.** Josu: la notificación da el tiempo pero no el juego.
   El texto lo pone Apple y no se ha encontrado forma documentada de cambiarlo; los nombres de las 27 tablas activas están bien. Truco: el sufijo de la puntuación.
-  - Solo `kuizzy.daily.anygram.es` (`4808219f-bac1-4b69-a80f-625ae7fa2467`): sufijo singular y plural «en Anygram» (es-ES, `7466813b-9b2f-4233-967a-4373d7802e6a`) e
+  - Se empezó solo por `kuizzy.daily.anygram.es` (`4808219f-bac1-4b69-a80f-625ae7fa2467`): sufijo singular y plural «en Anygram» (es-ES, `7466813b-9b2f-4233-967a-4373d7802e6a`) e
     «in Anygram» (en-US, `8f0fff6a-2699-4c95-89e6-1c2012e73397`), con `asc game-center leaderboards localizations update --id … --formatter-suffix … --formatter-suffix-singular …`.
     La API lo acepta sobre la versión `LIVE`, sin crear versión de tabla ni enviar nada. Antes no tenía sufijo. Sin cambios de código.
   - **Descartado:** notificación propia (pide servidor y la de Apple llegaría igual).
-  - **Quitado y vuelto a poner el mismo día:** el sufijo sí se ve en la clasificación (Josu lo vio) y queda como una ñapa, repetido en cada fila. Aun así Josu lo prefiere a que el aviso no diga el juego: sigue PUESTO en Anygram.
+  - **Quitado y vuelto a poner el mismo día:** el sufijo sí se ve en la clasificación (Josu lo vio) y queda como una ñapa, repetido en cada fila. Aun así Josu lo prefiere a que el aviso no diga el juego: PUESTO, y después en todas las demás a petición suya.
     `asc` no sabe vaciar un sufijo (`""` da error): `PATCH /v1/gameCenterLeaderboardLocalizations/{id}` con `formatterSuffix` y `formatterSuffixSingular` a `null`.
-  - **Sin verificar:** que el sufijo salga en la notificación. **PENDIENTE:** que un amigo supere un tiempo de Anygram; si sale, ponerlo en las demás tablas; si no, quitarlo.
+  - **Máximo 15 caracteres** (la API rechaza más): por eso «en Sopa», «en Crucigrama», «en Sabueso» (también el Medio), y reloj e iPhone comparten texto en Escuadrón,
+    Goteras y Marcianitos. Flechazo pierde «niveles» y Flotilla «disparos» en español (en inglés queda «shots in Fleet»). Para restaurar: Flechazo `niveles`/`nivel`,
+    `levels`/`level`; Flotilla `disparos`/`disparo`, `shots`/`shot`; las demás no tenían sufijo.
+  - **Una tabla nueva** tiene que llevar también su sufijo.
+  - Verificado: releídos por API los 54 textos (27 tablas × 2 idiomas). **Sin verificar:** que el sufijo salga en la notificación (hace falta que un amigo supere un tiempo).
+    **PENDIENTE:** si no sale, quitarlo de todas.
