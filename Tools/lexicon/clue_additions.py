@@ -7,7 +7,7 @@ ADD = {
 "RON": "Licor de caña", "SOY": "Del verbo ser: yo ...", "UVA": "Fruto de la vid",
 "VIA": "Camino; carril del tren", "ZOO": "Parque con animales", "EÑE": "Letra de España",
 "ESE": "Nombre de la letra s", "ELE": "Nombre de la letra l", "EME": "Nombre de la letra m",
-"ERE": "Nombre de la letra r", "EFE": "Nombre de la letra f", "OLE": "Grito de ánimo en los toros",
+"ERE": "Siglas de un despido colectivo", "EFE": "Nombre de la letra f", "OLE": "Grito de ánimo en los toros",
 "PIO": "Sonido del pollito", "SIN": "Lo contrario de con", "CON": "Lo contrario de sin",
 "TUL": "Tejido fino de los velos", "REO": "Acusado", "LIO": "Enredo, follón", "TIA": "Hermana del padre",
 "HOZ": "Herramienta curva para segar", "COZ": "Patada de caballo", "TEZ": "Piel de la cara",

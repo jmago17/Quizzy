@@ -1786,3 +1786,7 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   - **PENDIENTE, urgente antes de que se publique:** desplegar la web (`app-sites/kuizzy`, corregida en disco: iCloud y Game Center en `privacy.html` y `en/privacy.html`, frase de `index.html`;
     incluye lo atrasado de la 1.3.3). Falta `wrangler login`, que tiene que aceptar Josu en el navegador; el intento de hoy caducó. Proyecto de Pages: `kuizzy-web`.
   - `asc submit preflight` ya no existe: `asc validate`.
+- 2026-12-29 — **Crucigrama: ERE ya no es «Nombre de la letra r».** Josu: «¿no sería erre?». Sí: la RAE solo da «erre». Pista nueva: «Siglas de un despido colectivo».
+  Cambia la pista, no la palabra: el banco es el mismo y los diarios no cambian (misma tabla de Game Center). **Descartado:** cambiar ERE por ERRE, que sí los cambiaría.
+  - Un crucigrama ya guardado puede conservar la pista vieja.
+  - Verificado: `GamesLanguage` (`all`, `fingerprint`, `spanish-wide`), `FreeTier`, build. **Sin verificar:** visto en pantalla.
