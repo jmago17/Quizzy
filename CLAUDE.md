@@ -1791,3 +1791,6 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   - Un crucigrama ya guardado puede conservar la pista vieja.
   - Verificado: `GamesLanguage` (`all`, `fingerprint`, `spanish-wide`), `FreeTier`, build. **Sin verificar:** visto en pantalla.
   - Versión **1.3.5** (`project.yml` y `.pbxproj`): la 1.3.4 ya está publicada y su tren, cerrado.
+  - «Internal TestFlight Build» lanzado con `main` en `8a9bf5a` → build **226** (1.3.5; solo interno).
+- 2026-12-29 (2) — **Web publicada** (`kuizzy-web`, despliegue `aa66278b`): iCloud y Game Center en privacidad y lo atrasado de la 1.3.3. Cierra los pendientes de web del 2026-12-27 (2) y 2026-12-28 (2).
+  Verificado: las 8 páginas ES/EN dan 200 y son idénticas a las del disco. **Sin verificar:** vista en navegador.
