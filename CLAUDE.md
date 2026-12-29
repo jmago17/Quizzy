@@ -1790,3 +1790,4 @@ Archivar con `-configuration Release -destination 'generic/platform=iOS'` y expo
   Cambia la pista, no la palabra: el banco es el mismo y los diarios no cambian (misma tabla de Game Center). **Descartado:** cambiar ERE por ERRE, que sí los cambiaría.
   - Un crucigrama ya guardado puede conservar la pista vieja.
   - Verificado: `GamesLanguage` (`all`, `fingerprint`, `spanish-wide`), `FreeTier`, build. **Sin verificar:** visto en pantalla.
+  - Versión **1.3.5** (`project.yml` y `.pbxproj`): la 1.3.4 ya está publicada y su tren, cerrado.
